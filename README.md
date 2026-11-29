@@ -6,8 +6,10 @@
 
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
 [![Avalonia](https://img.shields.io/badge/Avalonia-12-8B44AC)](https://avaloniaui.net/)
-[![Tests](https://img.shields.io/badge/tests-910%20passing-3DD68C)](#从源码构建)
+[![Tests](https://img.shields.io/badge/tests-985%20passing-3DD68C)](#从源码构建)
 [![License](https://img.shields.io/badge/License-MIT-3DD68C)](#协议)
+
+![工具墙](docs/images/tool-wall.png)
 
 ---
 
@@ -26,6 +28,8 @@
 - **标注模式**：固定到屏幕的图、滚动长图都能再次进入标注，工具条可自由拖动
 - **多屏**：覆盖整个虚拟桌面，跨屏框选
 
+![截图标注：工具条 + 文字样式栏，框选后可直接标注、取色、识别、复制](docs/images/annotation.png)
+
 ### 屏幕录制
 
 `Ctrl+Alt+Shift+R` 打开录制面板：区域 / 窗口 / 全屏。
@@ -40,11 +44,15 @@
 - **音频**：WASAPI 系统声音 + 麦克风，可分别开关
 - **其他**：延时开始、定时停止、光标高亮（半径 / 颜色 / 透明度 / 阴影）、图文水印、一键复制录屏文件
 
+![屏幕录制面板：区域 / 窗口 / 全屏，格式、质量、帧率、编码器、光标高亮、水印与音频](docs/images/recording.png)
+
 ### OCR 与翻译
 
 - 插件薄壳 + 独立 worker（PP-OCRv5），一张卡支持剪贴板单图、拖入多图、选图
 - 翻译可走在线 API 或本地模型（TranslateGemma 4B，首次使用自动下载）
 - 识别结果按行框显示，可逐行 / 逐字选择复制，支持表格转 HTML / Markdown
+
+![设置 › 模型：离线翻译模型，下载后不需要 API Key](docs/images/settings-models.png)
 
 ### 剪贴板
 
@@ -56,6 +64,8 @@
 - 保留天数与容量上限可配，收藏不受任何清理
 - 可选接管 `Win+V`：开启后 `Win+V` 打开 Sparrow 剪贴板；关闭立即恢复系统快捷键
 
+<img src="docs/images/clipboard.png" width="380" alt="剪贴板面板：文件、文本、图片分类，支持搜索与收藏">
+
 ### 文件搜索
 
 `Ctrl+Alt+F`（或连按两次 `Ctrl`）唤起本机文件搜索。
@@ -65,6 +75,8 @@
 - 首次建立索引需要管理员权限；可在 **设置 → 热键** 里选择索引盘、重建索引、安装 / 卸载索引服务
 - 索引文件位于 `%ProgramData%\Sparrow\indexes`，只含文件名、路径等元数据，不读取文件内容
 - 双击 `Ctrl` 与自定义热键可分别开关；热键留空表示只使用双击 `Ctrl`
+
+![文件搜索：NTFS MFT 索引，输入即搜，带路径和修改时间](docs/images/file-search.png)
 
 ### 局域网互传
 
@@ -95,9 +107,35 @@
 
 ## 下载安装
 
-从 [Releases](https://github.com/MQGXG/Sparrow/releases) 下载最新安装包。
+从 [Releases](https://github.com/MQGXG/Sparrow/releases) 下载最新的 `Sparrow-Setup-x.y.z.exe`。
 
-首次使用屏幕录制时，如果本机没有 FFmpeg，会自动下载到 `%LOCALAPPDATA%\Sparrow\ffmpeg`（约 80 MB，仅一次）。
+**系统要求**：Windows 10 2004（19041）及以上，x64。自包含发布，目标机不需要单独装 .NET。
+
+### 安装
+
+- 默认装到 `%LOCALAPPDATA%\Programs\Sparrow`，**当前用户安装，不需要管理员权限，不弹 UAC**
+- 安装包尚未代码签名，SmartScreen 可能提示「未知发布者」：点「更多信息 → 仍要运行」
+- 升级直接用新安装包覆盖安装，插件和设置都会保留
+
+### 卸载
+
+- 只删除程序目录；`%LOCALAPPDATA%\Sparrow` 下的设置、剪贴板历史、模型、录制文件**全部保留**
+- 如果装过文件搜索索引服务，卸载时会问你是否一并移除
+
+### 更新
+
+应用内：**设置 › 关于 › 更新** → 检查更新。它会读取 `update.json`、下载完整安装包并校验 SHA-256，
+然后由 PowerShell 助手等主进程退出后静默安装、重新拉起 Sparrow（只有安装版支持，开发态会提示不可用）。
+
+### 上手三步
+
+1. 装好启动后按 `Ctrl+Alt+S` 打开命令面板（也可以从托盘菜单进工作区）。
+2. 输入工具名，回车执行；输入内容默认取当前剪贴板。
+3. 结果直接可复制。截图是 `Ctrl+Alt+C`，录屏是 `Ctrl+Alt+Shift+R`。
+
+**首次 FFmpeg 下载**：第一次用屏幕录制或视频工具（裁剪 / 压缩 / 转 GIF / 抽帧）时，
+如果本机没有 FFmpeg，会自动下载到 `%LOCALAPPDATA%\Sparrow\ffmpeg`
+（下载包约 120 MB，解压后约 165 MB，仅一次）。
 
 ---
 
@@ -167,11 +205,14 @@ dotnet run --project src/Sparrow.App
 
 构建 App 时会先构建 `plugins/`，插件产物自动复制到 `src/Sparrow.App/bin/<配置>/net10.0-windows10.0.19041.0/plugins/`。
 
-一次构建全部（含 Release）：
+构建并直接启动开发态（默认 Debug）：
 
 ```powershell
 ./build/run.ps1
 ```
+
+需要 Release 时加 `-Configuration Release`。这个脚本只构建并启动，不生成安装包；
+要出安装包用 `./build/pack.ps1`。
 
 运行测试：
 
@@ -196,6 +237,14 @@ dotnet test tests/Sparrow.Tests/Sparrow.Tests.csproj
 
 **中文输入法下按回车不执行？**
 第一次回车让输入法上屏，第二次才是执行。
+
+---
+
+## 反馈
+
+- 问题与建议：[Issues](https://github.com/MQGXG/Sparrow/issues)
+- 当前是 **0.1.x 早期版本**：插件接口、设置项和快捷键默认值都还可能变动
+- 想加工具：见 [`docs/tool-development.md`](docs/tool-development.md)，一个目录就是一个插件
 
 ---
 
