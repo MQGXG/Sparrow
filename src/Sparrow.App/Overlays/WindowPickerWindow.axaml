@@ -9,7 +9,7 @@
         CanResize="False"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        Cursor="Cross"
+        Cursor="None"
         Focusable="True"
         RequestedThemeVariant="Dark">
 
@@ -35,5 +35,34 @@
       </StackPanel>
     </Border>
 
+    <!-- 跟随鼠标的图钉：与标题栏指示共用同一套图标 -->
+    <Canvas>
+      <Border x:Name="PinGlyph"
+              Width="32"
+              Height="32"
+              CornerRadius="16"
+              Background="{DynamicResource SurfaceGradientBrush}"
+              BorderBrush="{DynamicResource AccentBorderBrush}"
+              BorderThickness="1"
+              BoxShadow="0 3 10 0 #99000000"
+              IsHitTestVisible="False"
+              IsVisible="False">
+        <Viewbox Width="18" Height="18"
+                 Stretch="Uniform"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
+          <Canvas Width="16" Height="16">
+            <Path Data="{StaticResource IconPinBadge}"
+                  Fill="#40000000"
+                  Canvas.Left="0.5"
+                  Canvas.Top="0.6" />
+            <Path Data="{StaticResource IconPinBadge}"
+                  Fill="{DynamicResource AccentGradientBrush}"
+                  Stroke="{DynamicResource AccentPressedBrush}"
+                  StrokeThickness="0.3" />
+          </Canvas>
+        </Viewbox>
+      </Border>
+    </Canvas>
   </Grid>
 </Window>

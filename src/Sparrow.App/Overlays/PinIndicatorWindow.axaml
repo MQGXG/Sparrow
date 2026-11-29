@@ -34,25 +34,21 @@
             CornerRadius="16"
             BorderThickness="1" />
 
-    <!-- 常态：单色渐变图钉 + 钉帽高光 -->
+    <!-- 常态：斜向图钉 + 轻投影 -->
     <Panel x:Name="PinGlyph" IsHitTestVisible="False">
       <Viewbox Width="18" Height="18"
                Stretch="Uniform"
                HorizontalAlignment="Center"
                VerticalAlignment="Center">
-        <Canvas Width="24" Height="24">
+        <Canvas Width="16" Height="16">
           <Path Data="{StaticResource IconPinBadge}"
                 Fill="#40000000"
-                Canvas.Top="0.8" />
+                Canvas.Left="0.5"
+                Canvas.Top="0.6" />
           <Path Data="{StaticResource IconPinBadge}"
                 Fill="{DynamicResource AccentGradientBrush}"
                 Stroke="{DynamicResource AccentPressedBrush}"
-                StrokeThickness="0.4" />
-          <Path Data="{StaticResource IconPinBadgeGlint}"
-                Stroke="#FFFFFF"
-                StrokeThickness="1"
-                StrokeLineCap="Round"
-                Opacity="0.55" />
+                StrokeThickness="0.3" />
         </Canvas>
       </Viewbox>
     </Panel>
