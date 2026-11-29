@@ -83,7 +83,19 @@ public partial class WorkspaceViewModel : ObservableObject
 
     public ObservableCollection<ParameterViewModel> Parameters { get; } = [];
 
-    private List<HistoryEntryViewModel> _allHistory = [];
+    /// <summary>「继续上次」chips 最多保留多少条历史。</summary>
+    private const int RecentToolHistoryLimit = 32;
+
+    /// <summary>
+    /// chips 只需要工具名和时间。不要把完整 Output 留在内存里：
+    /// 之前每次执行都往这里塞一个含完整结果的 HistoryEntryViewModel，且从不裁剪。
+    /// </summary>
+    private sealed record RecentToolHistory(string ToolName, DateTimeOffset CreatedAt)
+    {
+        public string TimeLabel => CreatedAt.LocalDateTime.ToString("HH:mm:ss");
+    }
+
+    private List<RecentToolHistory> _allHistory = [];
 
     /// <summary>工具全集缓存，侧栏搜索在这上面过滤，不重新扫插件。</summary>
     private List<ToolEntry> _allTools = [];

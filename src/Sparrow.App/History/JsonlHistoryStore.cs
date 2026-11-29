@@ -93,11 +93,53 @@ public sealed class JsonlHistoryStore : IHistoryStore
     {
         lock (_gate)
         {
-            var entries = ReadAll();
-            return entries
-                .TakeLast(Math.Max(0, count))
-                .Reverse()
-                .ToArray();
+            if (count <= 0)
+                return [];
+
+            try
+            {
+                if (!File.Exists(_path))
+                    return [];
+
+                // 只保留最后 count 行原始 JSON，不把整个历史反序列化成对象。
+                // Output 可能很大：200 条各 1 MB 就是 200 MB，之前 Recent(200) 会把这些
+                // 全部留在内存里，而「继续上次」chips 只需要工具名和时间。
+                var lines = new Queue<string>(count);
+
+                foreach (var line in File.ReadLines(_path))
+                {
+                    if (string.IsNullOrWhiteSpace(line))
+                        continue;
+
+                    lines.Enqueue(line);
+                    if (lines.Count > count)
+                        lines.Dequeue();
+                }
+
+                var entries = new List<HistoryEntry>(lines.Count);
+
+                // 文件是追加写的，最后一行最新；返回顺序与旧实现一致：新 → 旧
+                foreach (var line in lines.Reverse())
+                {
+                    try
+                    {
+                        var entry = JsonSerializer.Deserialize<HistoryEntry>(line, JsonOptions);
+                        if (entry is not null)
+                            entries.Add(entry);
+                    }
+                    catch (JsonException)
+                    {
+                        // 单行损坏只丢这一条
+                    }
+                }
+
+                return entries;
+            }
+            catch (Exception ex)
+            {
+                _log.Warn($"读取历史失败：{ex.Message}");
+                return [];
+            }
         }
     }
 

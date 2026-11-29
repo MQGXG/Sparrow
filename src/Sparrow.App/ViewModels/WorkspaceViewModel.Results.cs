@@ -68,22 +68,6 @@ public partial class WorkspaceViewModel
             _clipboard.SetText(ResultText);
     }
 
-    /// <summary>点击历史记录：把内容放回结果区和剪贴板。</summary>
-    public void CopyHistory(HistoryEntryViewModel history)
-    {
-        ClearSvgResult();
-        HasImageResult = false;
-        ImageResultPng = null;
-        ClearStructuredResults();
-        ResultNotice = null;
-
-        ResultText = history.Entry.Output;
-        HasResult = true;
-        HasError = false;
-        ErrorText = null;
-        _clipboard.SetText(history.Entry.Output);
-    }
-
     public void ClearHistory()
     {
         _history.Clear();

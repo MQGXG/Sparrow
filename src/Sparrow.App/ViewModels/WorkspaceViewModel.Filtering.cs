@@ -178,8 +178,8 @@ public partial class WorkspaceViewModel
             IsDetailOpen = false;
             InputText = _clipboard.GetText() ?? string.Empty;
 
-            _allHistory = _history.Recent(200)
-                .Select(entry => new HistoryEntryViewModel(entry))
+            _allHistory = _history.Recent(RecentToolHistoryLimit)
+                .Select(entry => new RecentToolHistory(entry.ToolName, entry.CreatedAt))
                 .ToList();
 
             // 必须等 _allHistory 载入之后再拼「最近使用」，否则启动时永远是空的

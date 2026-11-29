@@ -395,7 +395,11 @@ public partial class WorkspaceViewModel
             elapsed);
 
         _history.Add(historyEntry);
-        _allHistory.Insert(0, new HistoryEntryViewModel(historyEntry));
+
+        _allHistory.Insert(0, new RecentToolHistory(historyEntry.ToolName, historyEntry.CreatedAt));
+        if (_allHistory.Count > RecentToolHistoryLimit)
+            _allHistory.RemoveAt(_allHistory.Count - 1);
+
         RebuildRecentTools();
     }
 
