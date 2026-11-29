@@ -1,4 +1,4 @@
-<#
+﻿<#
   开发启动脚本。
 
   现在 App 的 csproj 已经有构建期插件引用，`dotnet run --project` 也会构建插件；

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Sparrow.App.Plugins;
 using Sparrow.App.Services;
 using Sparrow.App.Services.LanShare;
+using Sparrow.App.Services.Updates;
 using Sparrow.App.Settings;
 using Sparrow.App.Shell;
 using Sparrow.Plugin.Sdk;
@@ -142,6 +143,9 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
 
     /// <summary>双击 Ctrl 文件搜索开关变化时通知宿主，立即安装/卸载全局钩子。</summary>
     public event Action<bool>? DoubleCtrlSearchEnabledChanged;
+
+    /// <summary>更新包已下载、更新助手已启动：宿主应立即退出，让安装器替换文件。</summary>
+    public event Action? UpdateReadyToInstall;
 
     private string _appearance;
 
@@ -857,7 +861,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     [ObservableProperty]
     private string _localModelMirror = string.Empty;
 
-    /// <summary>Velopack 更新源地址。</summary>
+    /// <summary>更新清单（update.json）地址；空 = 使用内置的 GitHub Releases 源。</summary>
     [ObservableProperty]
     private string _updateFeedUrl = string.Empty;
 
@@ -1459,30 +1463,37 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     }
 
     /// <summary>
-    /// 检查更新：Velopack 只在安装版里可用；开发态（dotnet run）会明确告知。
-    /// 地址留空或不是 http(s) 时直接返回提示，不去碰网络。
+    /// 检查更新：读 update.json → 比较版本 → 下载完整安装包并校验 SHA-256。
+    ///
+    /// 只有 Inno 安装版才允许原地升级；开发态和绿色版直接提示，
+    /// 避免把第二个副本装到别处。地址留空时使用内置的 GitHub Releases 源。
     /// </summary>
     public async Task CheckForUpdatesAsync()
     {
-        var url = UpdateFeedUrl.Trim();
+        if (IsCheckingUpdate)
+            return;
 
-        if (url.Length == 0)
+        var url = UpdateService.ResolveFeedUrl(UpdateFeedUrl);
+
+        // 先校验地址：地址本身有问题时，提示比「不是安装版」更有用，
+        // 也让这两条分支在开发态下可测。
+        if (!UpdateService.IsAllowedSource(url, out _))
         {
-            UpdateStatus = "未配置更新源";
+            UpdateStatus = "更新源必须是 HTTPS 地址";
             return;
         }
 
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var feed)
-            || (feed.Scheme != Uri.UriSchemeHttp && feed.Scheme != Uri.UriSchemeHttps))
+        if (!UpdateService.IsInstalledCopy())
         {
-            UpdateStatus = "更新源必须是 http(s) 地址";
+            UpdateStatus = "当前不是安装版，无法检查更新";
             return;
         }
 
         // 记住地址，下次进来直接可用
-        if (!string.Equals(url, _settings.UpdateFeedUrl, StringComparison.Ordinal))
+        var normalized = UpdateFeedUrl.Trim();
+        if (!string.Equals(normalized, _settings.UpdateFeedUrl, StringComparison.Ordinal))
         {
-            _settings = _settings with { UpdateFeedUrl = url };
+            _settings = _settings with { UpdateFeedUrl = normalized };
             _store.Save(_settings);
         }
 
@@ -1491,26 +1502,27 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
 
         try
         {
-            var manager = new Velopack.UpdateManager(url);
+            var current = UpdateService.CurrentVersion;
+            var manifest = await UpdateService
+                .FetchManifestAsync(url, CancellationToken.None);
 
-            if (!manager.IsInstalled)
+            if (!UpdateService.IsNewer(manifest.Version, current))
             {
-                UpdateStatus = "当前不是安装版，无法检查更新";
+                UpdateStatus = $"已是最新版本（{current.ToString(3)}）";
                 return;
             }
 
-            var update = await manager.CheckForUpdatesAsync();
-            if (update is null)
-            {
-                UpdateStatus = "已是最新版本";
-                return;
-            }
+            UpdateStatus = $"发现 {manifest.Version}，正在下载…";
 
-            UpdateStatus = $"发现 {update.TargetFullRelease.Version}，正在下载…";
-            await manager.DownloadUpdatesAsync(update);
+            var progress = new Progress<double>(ratio =>
+                UpdateStatus = $"正在下载 {ratio:P0}…");
 
-            UpdateStatus = "下载完成，正在重启…";
-            manager.ApplyUpdatesAndRestart(update);
+            var installer = await UpdateService
+                .DownloadAsync(manifest, progress, CancellationToken.None);
+
+            UpdateStatus = "下载完成，正在重启安装…";
+            UpdateService.LaunchInstaller(installer);
+            UpdateReadyToInstall?.Invoke();
         }
         catch (Exception ex)
         {

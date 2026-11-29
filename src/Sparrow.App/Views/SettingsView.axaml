@@ -1808,7 +1808,7 @@
 
             <Border Classes="hud-line" />
 
-            <!-- 更新：Velopack 安装版才可用 -->
+            <!-- 更新：只有 Inno 安装版才能原地升级 -->
             <Grid ColumnDefinitions="*,Auto" Margin="24,16" RowDefinitions="Auto,Auto" RowSpacing="8">
               <StackPanel Spacing="3">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -1830,8 +1830,8 @@
                           Spacing="8"
                           VerticalAlignment="Center">
                 <TextBox Text="{Binding UpdateFeedUrl, Mode=TwoWay}"
-                         Width="280"
-                         PlaceholderText="更新源地址（https://…）" />
+                         Width="300"
+                         PlaceholderText="update.json 地址（留空 = GitHub Releases）" />
                 <Button Classes="accent"
                         IsEnabled="{Binding IsNotCheckingUpdate}"
                         Click="OnCheckUpdateClick"

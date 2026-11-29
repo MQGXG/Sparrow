@@ -218,13 +218,16 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
-    public async Task 检查更新_未配置地址时直接提示()
+    public async Task 检查更新_地址留空时回落到内置源()
     {
         var (viewModel, _, _) = Create();
+        viewModel.UpdateFeedUrl = string.Empty;
 
         await viewModel.CheckForUpdatesAsync();
 
-        viewModel.UpdateStatus.ShouldBe("未配置更新源");
+        // 留空不再报「未配置」，而是回落到内置的 GitHub Releases 清单；
+        // 测试环境不是安装版，所以下一个提示是「当前不是安装版」。
+        viewModel.UpdateStatus.ShouldBe("当前不是安装版，无法检查更新");
         viewModel.IsCheckingUpdate.ShouldBeFalse();
     }
 
@@ -236,8 +239,8 @@ public sealed class SettingsViewModelTests
 
         await viewModel.CheckForUpdatesAsync();
 
-        viewModel.UpdateStatus.ShouldBe("更新源必须是 http(s) 地址");
-        store.Load().UpdateFeedUrl.ShouldBeEmpty();
+        viewModel.UpdateStatus.ShouldBe("更新源必须是 HTTPS 地址");
+        store.Load().UpdateFeedUrl.ShouldNotBe("ftp://example.com/updates");
     }
 
     [AvaloniaFact]

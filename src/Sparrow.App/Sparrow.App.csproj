@@ -46,7 +46,6 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Svg.Skia" />
     <PackageReference Include="System.Drawing.Common" />
-    <PackageReference Include="Velopack" />
     <!-- 本地翻译引擎：llama.cpp 的 .NET 封装 + CPU 后端（宿主能力，插件不各自引） -->
     <PackageReference Include="LLamaSharp" />
     <PackageReference Include="LLamaSharp.Backend.Cpu" />
@@ -72,7 +71,12 @@
     用 glob 而不是逐个列项目，加插件不需要改 App.csproj。
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\plugins\**\*.csproj" Exclude="..\..\plugins\**\bin\**;..\..\plugins\**\obj\**" ReferenceOutputAssembly="false" Private="false" />
+    <!--
+      只引用插件入口项目：plugins/<插件 ID>/<项目>.csproj。
+      不能用 ** 递归，否则会把插件私有的子项目（如 OCR 的 worker/）也当成
+      App 的直接依赖，同一个项目在并行构建里被编两次，obj 下的 dll 会互相锁住。
+    -->
+    <ProjectReference Include="..\..\plugins\*\*.csproj" Exclude="..\..\plugins\**\bin\**;..\..\plugins\**\obj\**" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

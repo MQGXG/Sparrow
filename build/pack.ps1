@@ -1,62 +1,93 @@
-<#
-  Sparrow 打包脚本：发布（自包含）→ Velopack 生成安装包 / 增量包。
+﻿<#
+  Sparrow 打包脚本：发布（自包含）→ Inno Setup 安装包 → 更新清单。
 
-  产物（artifacts/releases/）：
-    Sparrow-win-Setup.exe      ← 安装器（用户下载这个）
-    Sparrow-win-Portable.zip   ← 免安装版
-    Sparrow-<版本>-full.nupkg  ← 增量更新的基线
-    RELEASES                   ← 更新源索引（自托管时一起上传）
+  产物（artifacts/installer/）：
+    Sparrow-Setup-<版本>.exe     ← 动效 D（默认），用户下载这个
+    Sparrow-Setup-<版本>-c.exe   ← 动效 C（可选）
+    update.json                  ← 应用「检查更新」读取的清单
 
-  前置：dotnet tool install -g vpk
-  说明：安装版才走 Velopack 的更新钩子；直接 dotnet run 不受影响。
+  发布到 GitHub Releases 时，把这两个文件传到同一个 release：
+    Sparrow-Setup-<版本>.exe
+    update.json
+
+  示例：
+    .\build\pack.ps1 -Version 1.0.0
+    .\build\pack.ps1 -Version 1.0.0 -SkipOcr -Notes "修复…"
+    .\build\pack.ps1 -Version 1.0.0 -Motion C
 #>
 [CmdletBinding()]
 param(
     [string]$Version = '0.1.0',
+    [string]$Configuration = 'Release',
+    # 安装向导动效：D = 全窗背景动画（默认），C = 左侧竖图动画
+    [ValidateSet('C', 'D')]
+    [string]$Motion = 'D',
+    # 强制关闭动效，用静态外观
+    [switch]$NoMotion,
+    # 安装包在更新源上的目录；默认是 GitHub 的 latest release 资产
+    [string]$FeedBaseUrl = 'https://github.com/MQGXG/Sparrow/releases/latest/download',
+    [string]$Notes = '',
+    [string]$InnoPath = '',
     [switch]$SkipOcr,
-    [switch]$FrameworkDependent,
-    # 同一个版本重复打包时 Velopack 会拒绝；本地验证用 -Clean 清掉旧产物
-    [switch]$Clean
+    [switch]$SkipPublish,
+    [switch]$NoManifest
 )
 
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$publishDir = Join-Path $root 'artifacts/publish/win-x64'
-$releasesDir = Join-Path $root 'artifacts/releases'
 
-if ($Clean -and (Test-Path $releasesDir)) {
-    Remove-Item $releasesDir -Recurse -Force
-    Write-Host "  已清空旧发布产物（-Clean）"
+$innoArgs = @{
+    Version = $Version
+    Configuration = $Configuration
+    Motion = $Motion
+    NoMotion = $NoMotion
+    SkipOcr = $SkipOcr
+    SkipPublish = $SkipPublish
+}
+if ($InnoPath) { $innoArgs.InnoPath = $InnoPath }
+
+& (Join-Path $PSScriptRoot 'inno.ps1') @innoArgs
+
+$suffix = if ($Motion -eq 'D') { '' } else { '-' + $Motion.ToLowerInvariant() }
+$installer = Join-Path $root "artifacts/installer/Sparrow-Setup-$Version$suffix.exe"
+if (-not (Test-Path $installer -PathType Leaf)) {
+    throw "找不到安装包：$installer"
 }
 
-Write-Host '== 1/2 发布 ==' -ForegroundColor Cyan
-$args = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'publish.ps1'),
-    '-Version', $Version, '-NoZip')
-if ($SkipOcr) { $args += '-SkipOcr' }
-& pwsh @args
-if ($LASTEXITCODE -ne 0) { throw '发布失败' }
+if ($NoManifest) {
+    return
+}
 
-Write-Host '== 2/2 打包（Velopack） ==' -ForegroundColor Cyan
-$vpk = Join-Path $env:USERPROFILE '.dotnet/tools/vpk.exe'
-if (-not (Test-Path $vpk)) { throw '找不到 vpk，请先运行：dotnet tool install -g vpk' }
+Write-Host '== 生成 update.json ==' -ForegroundColor Cyan
 
-New-Item -ItemType Directory -Force $releasesDir | Out-Null
+$hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+$size = (Get-Item $installer).Length
 
-& $vpk pack `
-    --packId Sparrow `
-    --packVersion $Version `
-    --packDir $publishDir `
-    --mainExe Sparrow.App.exe `
-    --packTitle 'Sparrow' `
-    --packAuthors 'Sparrow' `
-    --icon (Join-Path $root 'src/Sparrow.App/Assets/sparrow.ico') `
-    --outputDir $releasesDir
+$installerUrl = ''
+if ($FeedBaseUrl) {
+    $installerUrl = '{0}/{1}' -f $FeedBaseUrl.TrimEnd('/'), (Split-Path $installer -Leaf)
+}
 
-if ($LASTEXITCODE -ne 0) { throw 'Velopack 打包失败' }
+$manifest = [ordered]@{
+    version = $Version
+    installerUrl = $installerUrl
+    sha256 = $hash
+    size = $size
+    notes = $Notes
+    publishedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss'Z'")
+}
+
+$manifestPath = Join-Path (Split-Path $installer -Parent) 'update.json'
+$json = $manifest | ConvertTo-Json -Depth 3
+[System.IO.File]::WriteAllText($manifestPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host ''
-Get-ChildItem $releasesDir -File |
-    Sort-Object Length -Descending |
-    ForEach-Object { '{0,10:N1} MB  {1}' -f ($_.Length / 1MB), $_.Name } |
-    Write-Host
+Write-Host ("安装包  {0,8:N1} MB  {1}" -f ($size / 1MB), (Split-Path $installer -Leaf))
+Write-Host ("清单    {0,8:N1} KB  {1}" -f ((Get-Item $manifestPath).Length / 1KB), (Split-Path $manifestPath -Leaf))
+Write-Host "SHA-256 $hash"
+Write-Host "地址    $installerUrl"
+
+if (-not $installerUrl) {
+    Write-Warning 'installerUrl 为空：手动填 update.json，或下次用 -FeedBaseUrl 指定更新源目录。'
+}

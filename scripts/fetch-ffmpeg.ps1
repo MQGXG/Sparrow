@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     下载 FFmpeg（BtbN win64 GPL 构建）到 tools/ffmpeg，供开发与打包使用。
 

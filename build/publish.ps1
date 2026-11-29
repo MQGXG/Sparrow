@@ -1,4 +1,4 @@
-<#
+﻿<#
   Sparrow 发布脚本。
 
   产物结构（artifacts/publish/win-x64/）：
@@ -28,7 +28,20 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'
 $publishDir = Join-Path $artifacts "publish/$Runtime"
-$pluginBin = Join-Path $root "src/Sparrow.App/bin/$Configuration/net10.0/plugins"
+
+# 宿主 TFM 是 net10.0-windows…，不是插件的 net10.0。
+# 写死 net10.0 会读到旧目录，发布包会少掉后加的插件。
+[xml]$buildProps = [System.IO.File]::ReadAllText(
+    (Join-Path $root 'Directory.Build.props'))
+$hostTfm = @($buildProps.Project.PropertyGroup |
+    ForEach-Object { $_.SparrowHostTargetFramework } |
+    Where-Object { $_ }) | Select-Object -First 1
+
+if (-not $hostTfm) {
+    throw 'Directory.Build.props 里找不到 SparrowHostTargetFramework'
+}
+
+$pluginBin = Join-Path $root "src/Sparrow.App/bin/$Configuration/$hostTfm/plugins"
 
 Write-Host "== 1/5 构建（$Configuration） ==" -ForegroundColor Cyan
 dotnet build (Join-Path $root 'Sparrow.slnx') -c $Configuration -p:Version=$Version -v quiet

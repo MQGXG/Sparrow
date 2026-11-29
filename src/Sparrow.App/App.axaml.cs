@@ -289,6 +289,10 @@ public partial class App : Application
             ThemeService.Apply(appearance);
         };
 
+        // 更新包已下载、助手已启动：立刻退出，安装器才能替换 Sparrow.App.exe。
+        // 助手会等本进程结束再静默安装，并在安装完成后重新拉起 Sparrow。
+        settingsViewModel.UpdateReadyToInstall += () => desktop.Shutdown();
+
         // 设置页的状态提示统一转成 toast（页面本身不再常驻一行文字）
         settingsViewModel.PropertyChanged += (_, e) =>
         {

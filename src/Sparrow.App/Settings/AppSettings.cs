@@ -204,6 +204,10 @@ public sealed record AppSettings
     /// <summary>截图工具条手动位置（相对显示器的 0–1 比例 [x, y]）；空 = 跟随选区。</summary>
     public List<double> CaptureToolbarPlacement { get; init; } = [];
 
-    /// <summary>Velopack 更新源地址（HTTPS 静态目录或本地路径）。</summary>
-    public string UpdateFeedUrl { get; init; } = string.Empty;
+    /// <summary>
+    /// 更新清单地址（<c>update.json</c>）。默认指向官方 GitHub Releases；
+    /// 可以改成自己的 HTTPS 目录，只接受 HTTPS（localhost 调试例外）。
+    /// </summary>
+    public string UpdateFeedUrl { get; init; } =
+        "https://github.com/MQGXG/Sparrow/releases/latest/download/update.json";
 }

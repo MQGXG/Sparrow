@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Avalonia;
 using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
-using Velopack;
 
 namespace Sparrow.App;
 
@@ -14,10 +13,6 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        // Velopack 的安装 / 更新钩子：必须是第一行，早于单实例互斥与任何 UI。
-        // 开发态（未通过 Setup 安装）调用是空操作。
-        VelopackApp.Build().Run();
-
         Startup = Stopwatch.StartNew();
 
         // 后台线程 / 未观察任务异常：至少落盘，不让 WinExe 静默退出
