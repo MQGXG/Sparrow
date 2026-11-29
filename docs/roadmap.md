@@ -228,8 +228,8 @@ AI 设置（OpenAI 兼容 / Ollama / 自定义 endpoint）
 ### 交付
 
 ```text
-Velopack 打包（win-x64 首选）
-增量更新
+Inno Setup 安装包（win-x64 首选）
+自建更新器（update.json + 完整安装包）
 README 完善（截图 + 三步上手）
 release-checklist 全绿
 ```

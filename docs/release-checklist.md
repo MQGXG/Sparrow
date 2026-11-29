@@ -74,7 +74,7 @@ dotnet list package --include-transitive | findstr SkiaSharp
 [ ] 已接入测试的插件单测全绿（当前 13 个插件）
 [ ] 快照测试全绿
 [ ] 无跳过的测试（Skip 必须写原因）
-[ ] 当前基线：910 用例（2026-11-28）
+[ ] 当前基线：985 用例（2026-11-29）
 ```
 
 ### 1.6 性能
@@ -86,7 +86,7 @@ dotnet list package --include-transitive | findstr SkiaSharp
 | 命令搜索 | < 50ms | 13 个工具 |
 | 文本工具 | < 100ms | JSON 格式化 1MB |
 | 常驻内存（主进程） | < 150MB | 无 OCR 运行；实测 120MB（见 `docs/performance.md`） |
-| 安装包 | < 80MB | 不含 OCR；自包含 + 本地推理实测 68.9MB（原 60MB 目标已不现实） |
+| 安装包 | < 80MB | 不含 OCR；实测 70.9MB（动效 D，含帧）/ 68.2MB（`-NoMotion`） |
 
 ### 1.7 安全
 
@@ -235,12 +235,16 @@ dotnet list package --include-transitive | findstr SkiaSharp
 ```text
 [ ] 版本号已更新（build/pack.ps1 -Version / build/publish.ps1 -Version）
 [ ] CHANGELOG 已写（用户能看懂的话，不是 commit 列表）
+[ ] 安装向导素材已就位（assets/ 有大图、小图、wizard-small-light）
+[ ] 动效帧已生成，或确认本次就走 -NoMotion 静态外观
 [ ] release-checklist 的工程验收全绿
 [ ] 手工验收全绿
 [ ] 干净虚拟机安装测试通过
 [ ] 安装 → 首次导出 < 3 分钟
 [ ] 卸载无残留
 [ ] 更新流程测试（旧版 → 新版）
+[ ] Release label = None，没有勾 Pre-release
+[ ] release 里同时有 Sparrow-Setup-<版本>.exe 和 update.json，文件名未改
 ```
 
 ---

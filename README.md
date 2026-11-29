@@ -89,7 +89,7 @@
 - 系统托盘常驻，菜单可完全自定义
 - 托盘可一键禁用全部全局热键，或仅在检测到独占全屏 D3D 游戏时自动禁用
 - 开机自启（只启动到托盘）
-- Velopack 安装包 + 增量更新
+- Inno Setup 安装包 + 自建更新器（`update.json` + 完整安装包）
 
 ---
 
@@ -179,7 +179,7 @@ dotnet run --project src/Sparrow.App
 dotnet test tests/Sparrow.Tests/Sparrow.Tests.csproj
 ```
 
-技术栈：C# 14 / .NET 10、Avalonia 12、CommunityToolkit.Mvvm、SQLite + FTS5、SkiaSharp、Svg.Skia、Velopack、PaddleOCR、Lertaro（MFT 索引）。
+技术栈：C# 14 / .NET 10、Avalonia 12、CommunityToolkit.Mvvm、SQLite + FTS5、SkiaSharp、Svg.Skia、PaddleOCR、Lertaro（MFT 索引）；安装包用 Inno Setup。
 
 ---
 
@@ -207,7 +207,8 @@ dotnet test tests/Sparrow.Tests/Sparrow.Tests.csproj
 
 **第三方组件：**
 
-- [Avalonia](https://avaloniaui.net/)、[SkiaSharp](https://github.com/mono/SkiaSharp)、[Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia)、[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)、[Velopack](https://velopack.io/) 均为 MIT
+- [Avalonia](https://avaloniaui.net/)、[SkiaSharp](https://github.com/mono/SkiaSharp)、[Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia)、[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) 均为 MIT
+- [Inno Setup](https://jrsoftware.org/isinfo.php)（© Jordan Russell）用于生成 Windows 安装包；其许可证允许自由使用和商业分发
 - [Lertaro](https://github.com/Lertaro/Lertaro) 为 MIT；`src/third_party/Lertaro` 用于 NTFS `$MFT` 扫描、快照索引与文件名查询
 - [PaddleOCR / PP-OCRv5](https://github.com/PaddlePaddle/PaddleOCR) 为 Apache-2.0，仅 OCR worker 使用
 - [FFmpeg](https://ffmpeg.org/) 以**独立进程**方式调用，不链接、不修改。项目本身下载的构建为 GPL 版，其许可与源码获取方式见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)
