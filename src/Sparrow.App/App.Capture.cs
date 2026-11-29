@@ -299,6 +299,9 @@ public partial class App
 
             prewarmedProbe?.Dispose();
             prewarmedProbe = null;
+
+            // 截图遮罩关闭后把摄像头预览恢复出来；录屏中截图不应该让预览消失
+            CameraPreviewHost.RestoreVisible();
         }
 
         Log.Info($"截图窗口已关闭：{MemoryText()}");

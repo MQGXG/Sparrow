@@ -16,6 +16,7 @@ using Avalonia.Threading;
 using Path = Avalonia.Controls.Shapes.Path;
 using Sparrow.App.Services;
 using Sparrow.App.Settings;
+using Sparrow.App.Overlays;
 using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Payloads;
 using SkiaSharp;
@@ -845,6 +846,11 @@ public partial class CaptureWindow : Window
         // 与 Snow-shot 一致：录制中重新截图/选区，遮罩和选区会进入视频。
         // （如果希望录制中截图不污染视频，把下面这行加回来即可。）
         // WindowCaptureExclusion.Exclude(this);
+
+        // 截图遮罩也是 Topmost，激活时会把摄像头预览压到下面。
+        // 录屏中截图时把预览重新提到最前，用户仍能看到自己；预览已排除出抓屏。
+        Activated += (_, _) => CameraPreviewHost.BringToFront();
+        Dispatcher.UIThread.Post(CameraPreviewHost.BringToFront);
 
         ScreenCapture.Api = CaptureFrameApi switch
         {
