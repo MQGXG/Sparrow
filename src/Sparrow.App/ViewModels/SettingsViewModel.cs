@@ -222,6 +222,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         ("record", "屏幕录制"),
         ("lanshare", "局域网互传"),
         ("workspace", "工作区"),
+        ("unpinall", "取消全部置顶"),
         ("exit", "退出")
     ];
 

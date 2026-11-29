@@ -59,6 +59,7 @@ public sealed class TrayMenuPlannerTests
             TrayMenuActionKind.LanShare,
             TrayMenuActionKind.Workspace,
             TrayMenuActionKind.Tool,
+            TrayMenuActionKind.UnpinAll,
             TrayMenuActionKind.Separator,
             TrayMenuActionKind.Exit
         ]);
@@ -70,6 +71,7 @@ public sealed class TrayMenuPlannerTests
         entries[4].Label.ShouldContain("Ctrl+Alt+Shift+R");
         entries[5].Label.ShouldBe("局域网互传…");
         entries[7].Label.ShouldBe("窗口置顶…    Ctrl+Alt+P");
+        entries[8].Label.ShouldBe("取消全部置顶…");
     }
 
     [Fact]
@@ -80,6 +82,14 @@ public sealed class TrayMenuPlannerTests
         var entry = entries.ShouldHaveSingleItem();
         entry.Kind.ShouldBe(TrayMenuActionKind.FileSearch);
         entry.Label.ShouldBe("找文件");
+    }
+
+    [Fact]
+    public void 取消全部置顶动作_可加入自定义菜单()
+    {
+        var entries = Build([new TrayMenuItemConfig { Action = "unpinall" }]);
+
+        entries.ShouldHaveSingleItem().Kind.ShouldBe(TrayMenuActionKind.UnpinAll);
     }
 
     [Fact]

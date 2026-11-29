@@ -386,6 +386,7 @@ public partial class App : Application
                 () => _ = ExecuteToolHotkeyAsync(toolId)),
             ShowLanShare,
             showFileSearch: () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _quickSearch?.Toggle()),
+            unpinAll: () => _windowOverlay?.RemoveAllPins(),
             toggleClipboard: () => Avalonia.Threading.Dispatcher.UIThread.Post(ToggleClipboardPanel),
             hotkeysDisabled: () => _appSettings.HotkeysDisabled,
             disableHotkeysInGame: () => _appSettings.DisableHotkeysInGame,

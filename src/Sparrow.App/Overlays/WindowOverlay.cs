@@ -57,8 +57,10 @@ public sealed class WindowOverlay : IWindowOverlay, IDisposable
             _watchdog.Unpin(window);
         });
 
-    /// <summary>退出时恢复所有被置顶窗口：不留「钉住但没人管」的状态。</summary>
-    public void Dispose()
+    /// <summary>托盘「取消全部置顶」：把所有图钉和目标窗口一起恢复。</summary>
+    public void RemoveAllPins() => Dispatcher.UIThread.Post(RestoreAll);
+
+    private void RestoreAll()
     {
         foreach (var (window, indicator) in _indicators.ToArray())
         {
@@ -72,10 +74,21 @@ public sealed class WindowOverlay : IWindowOverlay, IDisposable
                 _log.Warn($"恢复窗口置顶状态失败：{ex.Message}");
             }
 
+            _watchdog.Unpin(window);
             indicator.Close();
         }
 
         _indicators.Clear();
+    }
+
+    /// <summary>退出时恢复所有被置顶窗口：不留「钉住但没人管」的状态。</summary>
+    public void Dispose()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            RestoreAll();
+        else
+            Dispatcher.UIThread.Invoke(RestoreAll);
+
         _watchdog.Clear();
         _watchdog.Dispose();
     }

@@ -13,6 +13,7 @@ public enum TrayMenuActionKind
     Record,
     LanShare,
     Workspace,
+    UnpinAll,
     Exit,
     Tool,
     Separator
@@ -99,6 +100,7 @@ public static class TrayMenuPlanner
             }
         }
 
+        items.Add(new TrayMenuItemConfig { Action = "unpinall" });
         items.Add(new TrayMenuItemConfig { Separator = true });
         items.Add(new TrayMenuItemConfig { Action = "exit" });
 
@@ -190,6 +192,14 @@ public static class TrayMenuPlanner
                     entries.Add(new TrayMenuEntry(
                         TrayMenuActionKind.Workspace,
                         item.Label?.Trim() is { Length: > 0 } workspaceLabel ? workspaceLabel : "工作区…"));
+                    break;
+
+                case "unpinall":
+                    entries.Add(new TrayMenuEntry(
+                        TrayMenuActionKind.UnpinAll,
+                        item.Label?.Trim() is { Length: > 0 } unpinAllLabel
+                            ? unpinAllLabel
+                            : "取消全部置顶…"));
                     break;
 
                 case "exit":

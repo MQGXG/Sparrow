@@ -7,7 +7,7 @@ using Sparrow.App.Services;
 namespace Sparrow.App.Overlays;
 
 /// <summary>
-/// 全屏拾取窗口：图钉光标跟随鼠标，左键选择窗口，右键 / Esc 取消。
+/// 全屏拾取窗口：十字光标，左键选择窗口，右键 / Esc 取消。
 ///
 /// 点击时先隐藏自己再解析；<see cref="WindowPickerApi.ResolveAtCursor"/> 按 Z 序
 /// 枚举顶层窗口，只取「覆盖光标点、非本进程、可见且非 Shell」的第一个，
@@ -31,7 +31,6 @@ public partial class WindowPickerWindow : Window
 
         HintText.Text = hint;
 
-        AddHandler(PointerMovedEvent, OnPointerMoved);
         AddHandler(PointerPressedEvent, OnPointerPressed);
         AddHandler(KeyDownEvent, OnKeyDown);
     }
@@ -60,15 +59,6 @@ public partial class WindowPickerWindow : Window
         WindowCaptureExclusion.Exclude(this);
 
         CoverAllScreens();
-
-        // 进入拾取就立刻在光标处显示图钉：否则系统光标已隐藏、用户不动鼠标会以为没反应
-        if (WindowPickerApi.TryGetCursor(out var cursor))
-        {
-            var local = new Point(
-                (cursor.X - Position.X) / RenderScaling,
-                (cursor.Y - Position.Y) / RenderScaling);
-            PlacePin(local);
-        }
     }
 
     /// <summary>覆盖整个虚拟桌面（多显示器取并集）。</summary>
@@ -88,19 +78,6 @@ public partial class WindowPickerWindow : Window
         Position = new PixelPoint(left, top);
         Width = (right - left) / scale;
         Height = (bottom - top) / scale;
-    }
-
-    private void OnPointerMoved(object? sender, PointerEventArgs e)
-    {
-        PlacePin(e.GetPosition(this));
-    }
-
-    private void PlacePin(Point position)
-    {
-        PinGlyph.IsVisible = true;
-        // 32px 徽章：底部贴近光标，让针尖视觉上指向鼠标位置
-        Canvas.SetLeft(PinGlyph, position.X - 16);
-        Canvas.SetTop(PinGlyph, position.Y - 32);
     }
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
