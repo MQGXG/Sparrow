@@ -35,7 +35,8 @@ internal sealed class WgcFrameSource : IDisposable
     private readonly PixelRect _crop;
     private readonly int _width;
     private readonly int _height;
-    private readonly byte[] _pixels;
+    // 【内存优化】Dispose 后置空，让 4K 帧缓冲（约 33 MB）立即失去引用。
+    private byte[] _pixels;
 
     private Direct3D11CaptureFramePool _pool;
     private GraphicsCaptureSession _session;
@@ -467,6 +468,9 @@ internal sealed class WgcFrameSource : IDisposable
         // 先停会话再释放帧池，避免捕获回调在已释放的池上取帧。
         _session.Dispose();
         _pool.Dispose();
+
+        // 【内存优化】释放最后一帧缓冲；4K 下这块约 33 MB。
+        _pixels = [];
     }
 
     [ComImport]

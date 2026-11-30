@@ -600,6 +600,12 @@ internal sealed class CameraCapture : IDisposable
         reader?.Dispose();
         media?.Dispose();
         _cts.Dispose();
+
+        // 【内存优化】相机对象可能被预览窗口继续持有；主动清空大缓冲，
+        // 让这些数组在 Dispose 后立即失去引用，而不是等对象整体被回收。
+        _pixels = [];
+        _previewPixels = [];
+        _previewSnapshot = [];
     }
 
     [ComImport]

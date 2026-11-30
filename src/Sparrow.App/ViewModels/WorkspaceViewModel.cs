@@ -66,7 +66,24 @@ public partial class WorkspaceViewModel : ObservableObject
     public void ReleaseTransientState()
     {
         Clipboard?.ReleaseTransientState();
+
+        // 【内存优化】Avalonia Bitmap 是 native 内存，GC 不感知；
+        // 只有确实缓存过位图时才在后台触发一次回收，避免每次隐藏都卡顿。
+        var stats = ImageCache.Instance.Stats();
+        var hadBitmapCache =
+            stats.ThumbnailEntries + stats.DetailEntries + stats.PreviewEntries > 0;
+
         ImageCache.Instance.Clear();
+
+        if (hadBitmapCache)
+        {
+            _ = Task.Run(static () =>
+            {
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive,
+                    blocking: true, compacting: true);
+                GC.WaitForPendingFinalizers();
+            });
+        }
     }
 
     /// <summary>剪贴板页；测试或未接入监听时为 null。</summary>
