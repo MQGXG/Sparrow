@@ -48,13 +48,13 @@ begin
     Font.Color := BodyInk;
   end;
 
+  { 页头标题/描述只改字体名和颜色，不改字号和字重：
+    Inno 7 的 modern windows11 页头面板按默认字体预先算好布局矩形，
+    在 150% 缩放下自定义字号会让文字变宽、超出面板而被裁成白色块。 }
   WizardForm.PageNameLabel.Font.Name := 'Microsoft YaHei UI';
-  WizardForm.PageNameLabel.Font.Size := 13;
-  WizardForm.PageNameLabel.Font.Style := [fsBold];
   WizardForm.PageNameLabel.Font.Color := BrandNavy;
 
   WizardForm.PageDescriptionLabel.Font.Name := 'Microsoft YaHei UI';
-  WizardForm.PageDescriptionLabel.Font.Size := 9;
   WizardForm.PageDescriptionLabel.Font.Color := MutedInk;
 
   WizardForm.FinishedHeadingLabel.Font.Color := BrandNavy;
