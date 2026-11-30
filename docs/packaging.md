@@ -292,12 +292,16 @@ https://github.com/MQGXG/Sparrow/releases/latest/download
    .\build\pack.ps1 -Version 1.1.0 -SkipOcr -Notes "修复…"
    ```
 
-2. 把这两个文件上传到**同一个** GitHub Release / HTTPS 目录：
+2. 把这三个文件上传到**同一个** GitHub Release / HTTPS 目录：
 
    ```text
    Sparrow-Setup-1.1.0.exe
    update.json
+   SHA256SUMS.txt
    ```
+
+   `SHA256SUMS.txt` 是 `pack.ps1` 顺带生成的，格式和 `sha256sum` 一致，
+   使用者可以自己核对下载到的文件。
 
 3. **Release label 必须选 `None`，不能勾 Pre-release。**
    `update.json` 里的地址是 `releases/latest/download/...`，而 GitHub 的
@@ -313,8 +317,14 @@ https://github.com/MQGXG/Sparrow/releases/latest/download
    https://github.com/MQGXG/Sparrow/releases/latest/download/update.json
    ```
 
-6. 打开旧版本 →「设置 › 关于 › 更新」→ 检查更新，验证下载、安装、重启。
-7. 首次升级后确认：热键、托盘、插件目录、设置都还在。
+6. 上传前先跑一遍产物门禁，它会核对版本、文件名、哈希和更新地址：
+
+   ```powershell
+   .\tools\check-release.ps1 -Version 1.1.0
+   ```
+
+7. 打开旧版本 →「设置 › 关于 › 更新」→ 检查更新，验证下载、安装、重启。
+8. 首次升级后确认：热键、托盘、插件目录、设置都还在。
 
 > 版本号只比较 `major.minor.build`。发布和当前安装版相同的版本号，
 > 应用不会提示更新——这是预期行为，不是没读到清单。

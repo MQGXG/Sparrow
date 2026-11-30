@@ -87,9 +87,19 @@ $manifestPath = Join-Path (Split-Path $installer -Parent) 'update.json'
 $json = $manifest | ConvertTo-Json -Depth 3
 [System.IO.File]::WriteAllText($manifestPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
+# 发布资产清单：格式和 sha256sum 一致，方便使用者自己核对
+$sumsPath = Join-Path (Split-Path $installer -Parent) 'SHA256SUMS.txt'
+$manifestHash = (Get-FileHash $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$sums = @(
+    "$hash  $(Split-Path $installer -Leaf)",
+    "$manifestHash  $(Split-Path $manifestPath -Leaf)"
+)
+[System.IO.File]::WriteAllText($sumsPath, (($sums -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+
 Write-Host ''
 Write-Host ("安装包  {0,8:N1} MB  {1}" -f ($size / 1MB), (Split-Path $installer -Leaf))
 Write-Host ("清单    {0,8:N1} KB  {1}" -f ((Get-Item $manifestPath).Length / 1KB), (Split-Path $manifestPath -Leaf))
+Write-Host ("校验和  {0,8:N1} KB  {1}" -f ((Get-Item $sumsPath).Length / 1KB), (Split-Path $sumsPath -Leaf))
 Write-Host "SHA-256 $hash"
 Write-Host "地址    $installerUrl"
 

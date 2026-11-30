@@ -42,28 +42,65 @@
   #define WizardAnimated "1"
 #endif
 
+; ---------- 安装器自测 ----------
+; tools/verify-installer.ps1 用 /DTestInstall 把同一份脚本再编一次：
+; 换 AppId / 名称 / 目录 / 载荷，不建快捷方式、不写注册表、不拉起程序、
+; 不碰索引服务。这样才能在本机真实地「装一次、升一次、卸一次」，
+; 又不会碰到用户正在用的 Sparrow。
+#ifdef TestInstall
+  #define SparrowAppId "{{9C1D0B42-3E77-4E51-9A3C-1B77D2C4E001}"
+  #define SparrowAppName "Sparrow Test"
+  #ifndef TargetDir
+    #define TargetDir "C:\SparrowTest"
+  #endif
+  #ifndef PayloadDir
+    #define PayloadDir "C:\SparrowTestPayload"
+  #endif
+  #ifndef TestOutputDir
+    #define TestOutputDir "."
+  #endif
+#else
+  #define SparrowAppId "{{B7E1F4C2-4A9D-4F2B-9C61-5D2F0A8E7C13}"
+  #define SparrowAppName "Sparrow"
+  #ifndef TargetDir
+    #define TargetDir "{localappdata}\Programs\Sparrow"
+  #endif
+  #ifndef PayloadDir
+    #define PayloadDir SourceDir + "\artifacts\publish\win-x64"
+  #endif
+#endif
+
 [Setup]
-AppId={{B7E1F4C2-4A9D-4F2B-9C61-5D2F0A8E7C13}
-AppName=Sparrow
+AppId={#SparrowAppId}
+AppName={#SparrowAppName}
 AppVersion={#Version}
-AppVerName=Sparrow {#Version}
+AppVerName={#SparrowAppName} {#Version}
 AppPublisher=MQGXG
 AppPublisherURL=https://github.com/MQGXG/Sparrow
 AppSupportURL=https://github.com/MQGXG/Sparrow/issues
 AppUpdatesURL=https://github.com/MQGXG/Sparrow/releases
-DefaultDirName={localappdata}\Programs\Sparrow
-DefaultGroupName=Sparrow
+DefaultDirName={#TargetDir}
+DefaultGroupName={#SparrowAppName}
 DisableProgramGroupPage=yes
 ; 默认是 yes，会直接跳过欢迎页；左侧品牌大图只在欢迎页和完成页显示。
 DisableWelcomePage=no
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#ifdef TestInstall
+OutputDir={#TestOutputDir}
+OutputBaseFilename=Sparrow-Test-Setup-{#Version}
+; 自测要每次都装到 -WorkDir 指定的目录，别沿用上一次的安装路径
+UsePreviousAppDir=no
+UsePreviousSetupType=no
+UsePreviousTasks=no
+#else
 OutputDir={#SourcePath}..\..\artifacts\installer
 OutputBaseFilename=Sparrow-Setup-{#Version}{#OutputSuffix}
+#endif
 SetupIconFile={#SourcePath}..\..\src\Sparrow.App\Assets\sparrow.ico
 UninstallDisplayIcon={app}\Sparrow.App.exe
-UninstallDisplayName=Sparrow
+UninstallDisplayName={#SparrowAppName}
 #if WizardMotion == "D"
 ; ---------- 动效 D：全窗背景 ----------
 ; 左侧不放竖图，整窗由 WizardSetBackImage 铺 596x432 的帧；
@@ -92,7 +129,10 @@ SolidCompression=yes
 SetupLogging=yes
 CloseApplications=yes
 RestartApplications=no
+#ifndef TestInstall
+; 自测模式不要这个互斥量：本机可能正开着 Sparrow，安装器会被自己挡在门外。
 AppMutex=Sparrow.SingleInstance
+#endif
 MinVersion=10.0.19041
 VersionInfoVersion={#Version4}
 VersionInfoProductVersion={#Version}
@@ -109,10 +149,13 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
+#ifndef TestInstall
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+#endif
 
 [Files]
-Source: "{#SourceDir}\artifacts\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifndef TestInstall
 #if WizardAnimated == "1"
 #if WizardMotion == "D"
 Source: "{#SourcePath}assets\motion-d\*.png"; DestDir: "{tmp}"; Flags: dontcopy
@@ -120,7 +163,9 @@ Source: "{#SourcePath}assets\motion-d\*.png"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "{#SourcePath}assets\motion-c\*.png"; DestDir: "{tmp}"; Flags: dontcopy
 #endif
 #endif
+#endif
 
+#ifndef TestInstall
 [Icons]
 Name: "{autoprograms}\Sparrow"; Filename: "{app}\Sparrow.App.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\Sparrow"; Filename: "{app}\Sparrow.App.exe"; WorkingDir: "{app}"; Tasks: desktopicon
@@ -132,12 +177,14 @@ Filename: "{app}\Sparrow.App.exe"; Description: "{cm:LaunchProgram,Sparrow}"; Fl
 [Registry]
 Root: HKCU; Subkey: "Software\MQGXG\Sparrow"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\MQGXG\Sparrow"; ValueType: string; ValueName: "Version"; ValueData: "{#Version}"
+#endif
 
 [UninstallDelete]
 ; 用户自己往 plugins/ 里放的插件也一起清掉；用户数据在 %LOCALAPPDATA%\Sparrow，不在这里
 Type: filesandordirs; Name: "{app}\plugins"
 
 [Code]
+#ifndef TestInstall
 const
   IndexServiceName = 'SparrowIndexService';
 
@@ -211,3 +258,5 @@ begin
   RunElevated(ExpandConstant('{sys}\cmd.exe'),
     '/c "sc stop ' + IndexServiceName + ' & sc delete ' + IndexServiceName + '"');
 end;
+
+#endif

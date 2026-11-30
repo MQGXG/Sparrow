@@ -243,8 +243,11 @@ dotnet list package --include-transitive | findstr SkiaSharp
 [ ] 安装 → 首次导出 < 3 分钟
 [ ] 卸载无残留
 [ ] 更新流程测试（旧版 → 新版）
+[ ] tools\verify-installer.ps1 通过（全新安装 / 覆盖升级 / 静默卸载 / 用户数据）
+[ ] tools\check-release.ps1 -Version <版本> 通过（哈希、文件名、更新地址一致）
+[ ] 界面改动用 tools\capture-window.ps1 截图核对过（100% 与 150%）
 [ ] Release label = None，没有勾 Pre-release
-[ ] release 里同时有 Sparrow-Setup-<版本>.exe 和 update.json，文件名未改
+[ ] release 里同时有 Sparrow-Setup-<版本>.exe、update.json、SHA256SUMS.txt，文件名未改
 ```
 
 ---

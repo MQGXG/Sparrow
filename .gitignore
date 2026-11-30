@@ -78,6 +78,12 @@ logs/
 .codegraph/
 .dotnet/
 
+# ===== 任务级构建与验证产物 =====
+# build/ 下的脚本和 installer/ 是源码要提交，其余同级的任务目录都是产物。
+# 例：build/verify-installer/、build/probe/、build/release062/
+build/*/
+!build/installer/
+
 # ===== 本地设置（含机器相关路径）=====
 **/Properties/launchSettings.json
 
