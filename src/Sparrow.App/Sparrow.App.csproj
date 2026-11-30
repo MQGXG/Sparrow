@@ -166,9 +166,57 @@
       <_IndexServiceFiles Include="$(MSBuildProjectDirectory)\..\Sparrow.IndexService\bin\$(Configuration)\net10.0-windows\**\*.*" />
     </ItemGroup>
 
-    <Copy SourceFiles="@(_IndexServiceFiles)"
+    <!--
+      开发机上的索引服务就是从 $(OutDir)index-service 跑起来的，
+      它锁着那几个 dll；直接 Copy 会重试 10 次再把错误刷满整个输出。
+      先探一下目标文件是不是被占用：被占用就跳过复制并说清楚怎么办。
+      服务本身（Sparrow.IndexService\bin）不受影响，所以它的代码照常编译。
+    -->
+    <IsFileLocked Path="$(OutDir)index-service\Sparrow.IndexService.exe">
+      <Output TaskParameter="Locked" PropertyName="_IndexServiceLocked" />
+    </IsFileLocked>
+
+    <Copy Condition="'$(_IndexServiceLocked)' != 'true'"
+          SourceFiles="@(_IndexServiceFiles)"
           DestinationFolder="$(OutDir)index-service\%(RecursiveDir)"
           SkipUnchangedFiles="true" />
+
+    <Message Condition="'$(_IndexServiceLocked)' == 'true'"
+             Importance="high"
+             Text="索引服务正在运行，跳过 index-service 复制（它跑的还是上一份）。要更新它：Stop-Service SparrowIndexService → 重新构建 → Start-Service。" />
   </Target>
+
+  <!-- 目标文件存在且打不开（被进程占用）时 Locked=true；不存在算没锁。 -->
+  <UsingTask TaskName="IsFileLocked"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Path ParameterType="System.String" Required="true" />
+      <Locked ParameterType="System.Boolean" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Locked = false;
+        if (File.Exists(Path))
+        {
+            try
+            {
+                using (var stream = new FileStream(Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                }
+            }
+            catch (IOException)
+            {
+                Locked = true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Locked = true;
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
 
 </Project>

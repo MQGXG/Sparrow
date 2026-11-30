@@ -6,13 +6,16 @@
   它会直接让 CI 变红。
 - SDK 由 `global.json` 锁定（10.0.103）；换 SDK 前先确认 Avalonia / SkiaSharp 的
   版本约束（见 `release-checklist.md` 的「版本钉死」）。
-- **构建 Release 前先停索引服务**：`SparrowIndexService` 从
-  `src/Sparrow.App/bin/Release/.../index-service` 运行，会锁住要替换的 dll。
+- **索引服务会锁住 `bin\Release\index-service`**：开发机上它就是从构建输出跑起来的，
+  后台服务进程占着那几个 dll。`CopyIndexServiceOutput` 现在会先探测占用：
+  被占用就跳过复制并打印一条提示，**构建照常成功**（服务跑的还是上一份）。
+
+  要真的把新服务推到 `index-service`：
 
   ```powershell
-  Stop-Service SparrowIndexService -ErrorAction SilentlyContinue
+  Stop-Service SparrowIndexService
   dotnet build Sparrow.slnx -c Release
-  Start-Service SparrowIndexService -ErrorAction SilentlyContinue
+  Start-Service SparrowIndexService
   ```
 
 ## 测试

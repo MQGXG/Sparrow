@@ -27,7 +27,8 @@ dotnet test tests/Sparrow.Tests/Sparrow.Tests.csproj --filter "FullyQualifiedNam
 
 - **只跑受影响的测试**。全量约 1 分钟，发版前才跑。
 - 修 bug 先写能复现的失败用例；测试名用中文、描述行为。
-- Release 构建前先 `Stop-Service SparrowIndexService`，否则 bin 里的 dll 被占用。
+- 索引服务会锁住 `bin\Release\index-service`：构建不会因此失败（会跳过复制并提示），
+  但要把新服务推过去得先 `Stop-Service SparrowIndexService`，构建后再 `Start-Service`。
 
 ## 不要碰用户环境
 
