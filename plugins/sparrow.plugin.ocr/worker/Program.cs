@@ -168,10 +168,33 @@ PaddleOcrAll EnsureTextEngine(string lang)
     return engine;
 }
 
-/// <summary>表格模型随 worker 分发在 models/table 下（SLANet + 标签）。</summary>
+/// <summary>
+/// 表格模型位置：优先用按需下载的组件（宿主通过 SPARROW_COMPONENTS_DIR 传入），
+/// 没装组件时回落到随 worker 分发的 <c>models/table</c>。
+///
+/// 两条路径都认，所以换成分发方式不会让已经装好的机器突然不能识别表格。
+/// </summary>
+static string TableModelDirectory()
+{
+    var components = Environment.GetEnvironmentVariable("SPARROW_COMPONENTS_DIR");
+
+    if (!string.IsNullOrWhiteSpace(components))
+    {
+        var installed = Path.Combine(components, "ocr-table", "models", "table");
+
+        if (File.Exists(Path.Combine(installed, "labels.txt"))
+            && File.Exists(Path.Combine(installed, "inference.pdiparams")))
+        {
+            return installed;
+        }
+    }
+
+    return Path.Combine(AppContext.BaseDirectory, "models", "table");
+}
+
 static PaddleOcrTableRecognizer CreateTableRecognizer()
 {
-    var directory = Path.Combine(AppContext.BaseDirectory, "models", "table");
+    var directory = TableModelDirectory();
     var labels = Path.Combine(directory, "labels.txt");
 
     if (!File.Exists(labels))

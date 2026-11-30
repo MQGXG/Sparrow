@@ -195,6 +195,39 @@ OCR worker 是 Paddle 推理链路，体积远大于宿主本身：
 > 「安装包 < 80 MB」只对**不含 OCR** 的安装包成立。
 > 含 OCR 的完整包是 300 MB 以上，这是 Paddle 推理链路的固定成本。
 
+### 运行时组件（不随包分发的模型）
+
+除了压掉安装包，更彻底的做法是**把模型从包里拿出来按需下载**。为此有一套组件机制，
+清单在 `src/Sparrow.App/Resources/components.json`（随程序集嵌入），实现在
+`src/Sparrow.App/Services/Components/`。
+
+规则：
+
+- 清单逐文件写死 `size` 和 `sha256`；下载后**逐文件核对**，对不上就不落地。
+  来源可以是任意镜像，坏包交不到推理引擎手里。
+- 安装到 `%LOCALAPPDATA%\Sparrow\components\{id}`，版本记在目录内的 `component.json`。
+  先解压到旁边的 `{id}.staging-*`，全部校验通过才换上去，失败时旧副本原封不动。
+- 消费方通过环境变量 `SPARROW_COMPONENTS_DIR` 找到组件目录
+  （OCR worker 已经接上：优先用组件里的表格模型，没有就回落到随包的那份）。
+- 下载源按清单顺序尝试，镜像在前、官方在后，全部失败才报错。
+
+打一个新组件（生成 zip + 可直接粘进清单的条目）：
+
+```powershell
+.\build\make-component.ps1 -Id ocr-table -Name "表格结构识别模型（SLANet）" `
+    -Version slanet-v1 -License "Apache-2.0（PaddleOCR）" `
+    -Prefix models/table `
+    -Source plugins\sparrow.plugin.ocr\worker\models\table `
+    -BaseUrl https://example.com/components
+```
+
+产物在 `artifacts/components/`：`Sparrow-<id>-<version>.zip` 和 `<id>.component.json`。
+把 zip 传到镜像目录，用脚本打印的 JSON 替换清单里同 id 的条目即可。
+
+`ocr-table` 目前 `sources` 为空 —— 还没有托管地址，所以不会下载，
+OCR 仍然用随包分发的 7.7 MB 表格模型。等模型有了稳定托管地址，
+填上 `sources`、把 `models/table` 从 `publish.ps1` 的产物里排除，安装包就少这 7.7 MB。
+
 ## 五、更新（自建更新器）
 
 ### 清单格式

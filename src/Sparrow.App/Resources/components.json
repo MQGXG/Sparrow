@@ -1,0 +1,42 @@
+{
+  // 可下载的运行时组件。
+  //
+  // 为什么要有这份清单：模型、原生库这类大文件不该进仓库，也不该塞进安装包。
+  // 这里只描述「装什么、多大、哈希是多少」，下载走 mirrors → 官方源的顺序，
+  // 逐文件核对 SHA-256 之后才落到 %LOCALAPPDATA%\Sparrow\components。
+  //
+  // 新增/更新组件：
+  //   .\build\make-component.ps1 -Id ocr-table -Name "表格结构识别模型" `
+  //       -Version slanet-v1 -Source plugins\sparrow.plugin.ocr\worker\models\table `
+  //       -BaseUrl https://example.com/components
+  // 脚本会打包成 zip 并打印一条完整条目，替换下面同 id 的条目即可。
+  //
+  // sources 为空表示「还没有托管地址」：组件不会被下载，
+  // 调用方（如 OCR worker）会回落到随包分发的那份。
+  "components": [
+    {
+      "id": "ocr-table",
+      "name": "表格结构识别模型（SLANet）",
+      "version": "slanet-v1",
+      "license": "Apache-2.0（PaddleOCR）",
+      "sources": [],
+      "files": [
+        {
+          "path": "models/table/inference.json",
+          "size": 315660,
+          "sha256": "aba91cd956f4a1648b0f89df94c3cf8acaa066b47e2b689d109843b40d8545a2"
+        },
+        {
+          "path": "models/table/inference.pdiparams",
+          "size": 7666515,
+          "sha256": "012986b0e2bfe90410618bfb4b7cf4fcb6c978caefd84c63c2934f8387b09ab8"
+        },
+        {
+          "path": "models/table/labels.txt",
+          "size": 626,
+          "sha256": "fae00eee4307b52c12848a952ccf101ab9b085d597eb89fad0773997868d80a6"
+        }
+      ]
+    }
+  ]
+}

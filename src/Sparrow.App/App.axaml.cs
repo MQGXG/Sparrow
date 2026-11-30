@@ -81,6 +81,11 @@ public partial class App : Application
             return;
         }
 
+        // 组件清单（可下载的模型）写坏时只让对应功能降级，
+        // 但必须留一条日志：否则「模型明明装了却用不上」很难查。
+        if (Services.Components.ComponentCatalog.Error is { } componentError)
+            Log.Warn($"组件清单不可用：{componentError}");
+
         // 提权索引子进程：只扫描 $MFT 并写 snapshot，不初始化托盘/热键/窗口
         if (TryGetIndexBuildArgs(desktop.Args, out var indexDrives, out var indexDirectory))
         {

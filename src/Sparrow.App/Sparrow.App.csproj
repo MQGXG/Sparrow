@@ -27,6 +27,8 @@
   <ItemGroup>
     <!-- 局域网互传：MIME 表随程序集嵌入，代码按资源名读取 -->
     <EmbeddedResource Include="Services\LanShare\MimeTypes.json" />
+    <!-- 可下载组件清单（模型 / 原生库）；见 Services\Components -->
+    <EmbeddedResource Include="Resources\components.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -31,6 +31,12 @@ internal static class SparrowPaths
     /// <summary>Ffmpeg 体积小、下载逻辑也依赖固定位置，不跟随数据目录。</summary>
     public static string FfmpegCache => Path.Combine(ConfigRoot, "ffmpeg");
 
+    /// <summary>
+    /// 按需下载的运行时组件（模型、原生库）。和 ffmpeg 同理固定在
+    /// <see cref="ConfigRoot"/> 下：插件进程要按固定路径找它，不能跟着数据目录跑。
+    /// </summary>
+    public static string Components => Path.Combine(ConfigRoot, "components");
+
     public static string ClipboardDb => Path.Combine(DataRoot, "clipboard.db");
 
     public static string HistoryFile => Path.Combine(DataRoot, "history.jsonl");
