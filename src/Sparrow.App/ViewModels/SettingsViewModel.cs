@@ -75,6 +75,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _captureShowCursor = settings.CaptureShowCursor;
         _captureUiInScroll = settings.CaptureUiInScroll;
         _doubleCtrlSearchEnabled = settings.DoubleCtrlSearchEnabled;
+        _trimMemoryWhenIdle = settings.TrimMemoryWhenIdle;
 
         // 文件索引盘：空表示自动选择所有固定盘
         foreach (var drive in MftFileIndex.DiscoverDrives())
@@ -554,11 +555,20 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     [ObservableProperty]
     private bool _doubleCtrlSearchEnabled = true;
 
+    [ObservableProperty]
+    private bool _trimMemoryWhenIdle = true;
+
     partial void OnDoubleCtrlSearchEnabledChanged(bool value)
     {
         _settings = _settings with { DoubleCtrlSearchEnabled = value };
         _store.Save(_settings);
         DoubleCtrlSearchEnabledChanged?.Invoke(value);
+    }
+
+    partial void OnTrimMemoryWhenIdleChanged(bool value)
+    {
+        _settings = _settings with { TrimMemoryWhenIdle = value };
+        _store.Save(_settings);
     }
 
     /// <summary>设置页的索引盘选项。</summary>

@@ -67,6 +67,7 @@ public partial class App : Application
     private WinVHotkey? _winVHotkey;
     private HotkeyPolicyMonitor? _hotkeyPolicy;
     private bool _hotkeysSuspended;
+    private Services.Memory.IdleMemoryTrimmer? _idleTrimmer;
 
     // 贴图窗口需要宿主一直持有引用，否则会被 GC 回收
     private readonly List<PinnedImageWindow> _pins = [];
@@ -262,6 +263,14 @@ public partial class App : Application
         var settingsViewModel = new SettingsViewModel(
             _catalog, settingsStore, startup, settings, ai, aiSecrets, _localModels, _fileIndex, defaultTrayToolIds);
         _settingsViewModel = settingsViewModel;
+
+        // 空闲裁剪：托盘常驻时把工作集还给系统。开关在 设置 › 通用，
+        // 判断条件（有窗口可见 / 系统内存紧张 / 刚裁过）见 IdleTrimPolicy。
+        _idleTrimmer = new Services.Memory.IdleMemoryTrimmer(
+            log,
+            () => _settingsViewModel?.TrimMemoryWhenIdle ?? false,
+            () => desktop.Windows.Any(window => window.IsVisible));
+        _idleTrimmer.Start();
 
         // 托盘菜单是设置的一部分：固定/移除工具后立即重建，无需重启
         settingsViewModel.TrayMenuChanged += menu =>
@@ -511,6 +520,7 @@ public partial class App : Application
         desktop.Exit += (_, _) =>
         {
             CancelWorkspaceRelease();
+            _idleTrimmer?.Dispose();
             _hotkeyPolicy?.Dispose();
             _toasts?.Dispose();
             _windowOverlay?.Dispose();

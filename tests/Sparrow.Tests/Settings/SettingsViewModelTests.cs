@@ -244,6 +244,27 @@ public sealed class SettingsViewModelTests
     }
 
     [AvaloniaFact]
+    public void 设置页_通用_有空闲裁剪开关()
+    {
+        var (viewModel, _, _) = Create();
+
+        var view = new SettingsView { DataContext = viewModel };
+        var window = new Avalonia.Controls.Window { Content = view, Width = 900, Height = 700 };
+        window.Show();
+
+        viewModel.SelectSection(SettingsSection.General);
+
+        var toggle = view.FindControl<ToggleSwitch>("TrimMemoryToggle");
+
+        toggle.ShouldNotBeNull();
+        toggle!.IsChecked.ShouldBe(true); // 默认开
+
+        // 双向绑定生效：改 ViewModel，开关跟着动
+        viewModel.TrimMemoryWhenIdle = false;
+        toggle.IsChecked.ShouldBe(false);
+    }
+
+    [AvaloniaFact]
     public void 设置页_模型分段_显示离线模型列表()
     {
         var root = System.IO.Path.Combine(

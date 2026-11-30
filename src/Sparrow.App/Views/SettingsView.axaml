@@ -1411,6 +1411,31 @@
                              Width="140"
                              VerticalAlignment="Center" />
             </Grid>
+
+            <Border Classes="hud-line" Margin="20,0" />
+
+            <!-- 空闲裁剪：托盘常驻时把工作集还给系统 -->
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="20,14">
+              <Border Classes="hud-icon">
+                <Path Data="{StaticResource IconStorage}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" Margin="12,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="空闲时降低内存占用"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="20 秒没有窗口可见时把工作集还给系统，任务管理器里的数字会明显下降；代价是之后第一次打开工作台会慢一点。系统内存吃紧、或刚裁过时不裁。"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch x:Name="TrimMemoryToggle"
+                            Grid.Column="2"
+                            OnContent="开"
+                            OffContent="关"
+                            IsChecked="{Binding TrimMemoryWhenIdle, Mode=TwoWay}"
+                            VerticalAlignment="Center" />
+            </Grid>
           </StackPanel>
         </Border>
 

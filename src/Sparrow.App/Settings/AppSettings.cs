@@ -210,4 +210,12 @@ public sealed record AppSettings
     /// </summary>
     public string UpdateFeedUrl { get; init; } =
         "https://github.com/MQGXG/Sparrow/releases/latest/download/update.json";
+
+    /// <summary>
+    /// 没有窗口可见、安静一段时间之后，压缩托管堆并把工作集还给系统。
+    ///
+    /// 代价是之后第一次打开工作台会更慢（页要重新读回来），所以留了开关；
+    /// 判断条件见 <c>IdleTrimPolicy</c>：系统内存紧张、刚裁过都不裁。
+    /// </summary>
+    public bool TrimMemoryWhenIdle { get; init; } = true;
 }
