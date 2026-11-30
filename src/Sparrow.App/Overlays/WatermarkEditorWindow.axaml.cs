@@ -20,18 +20,18 @@ public partial class WatermarkEditorWindow : Window
     private const double BaseImageHeight = 48;
     private const double BaseFontSize = 24;
 
-    private WatermarkLayout _layout;
+    private WatermarkSettings _layout;
     private string _imagePath = "";
     private bool _dragging;
     private Point _dragStart;
     private double _startLeft;
     private double _startTop;
 
-    public WatermarkEditorWindow() : this(WatermarkLayout.Default)
+    public WatermarkEditorWindow() : this(WatermarkSettings.Default)
     {
     }
 
-    public WatermarkEditorWindow(WatermarkLayout layout)
+    public WatermarkEditorWindow(WatermarkSettings layout)
     {
         InitializeComponent();
 
@@ -68,7 +68,7 @@ public partial class WatermarkEditorWindow : Window
         base.OnClosed(e);
     }
 
-    private void ApplyLayout(WatermarkLayout layout)
+    private void ApplyLayout(WatermarkSettings layout)
     {
         _imagePath = layout.ImagePath;
 
@@ -161,7 +161,7 @@ public partial class WatermarkEditorWindow : Window
     }
 
     private void OnBlockDoubleTapped(object? sender, TappedEventArgs e) =>
-        ApplyLayout(WatermarkLayout.Default);
+        ApplyLayout(WatermarkSettings.Default);
 
     private void OnBlockWheel(object? sender, PointerWheelEventArgs e)
     {
@@ -218,7 +218,7 @@ public partial class WatermarkEditorWindow : Window
         var centerY = (Canvas.GetTop(WatermarkBlock) + blockHeight / 2) / height;
         var scale = blockHeight / height;
 
-        var result = new WatermarkLayout
+        var result = new WatermarkSettings
         {
             Text = WatermarkTextBox.Text?.Trim() ?? "",
             ImagePath = _imagePath,

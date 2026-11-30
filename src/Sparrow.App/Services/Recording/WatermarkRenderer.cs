@@ -11,7 +11,7 @@ namespace Sparrow.App.Services.Recording;
 /// </summary>
 internal sealed class WatermarkRenderer : IDisposable
 {
-    private readonly WatermarkLayout _layout;
+    private readonly WatermarkSettings _layout;
     private readonly SKTypeface _typeface;
     private readonly SKFont _font;
     private readonly SKPaint _textPaint;
@@ -19,7 +19,7 @@ internal sealed class WatermarkRenderer : IDisposable
     private readonly SKPaint _imagePaint;
     private readonly SKImage? _image;
 
-    public WatermarkRenderer(WatermarkLayout layout)
+    public WatermarkRenderer(WatermarkSettings layout)
     {
         _layout = layout;
         _typeface = SKTypeface.FromFamilyName("Microsoft YaHei") ?? SKTypeface.Default;

@@ -13,7 +13,7 @@ public sealed class WatermarkRendererTests
     {
         var pixels = new byte[200 * 100 * 4];
 
-        using var renderer = new WatermarkRenderer(new WatermarkLayout());
+        using var renderer = new WatermarkRenderer(new WatermarkSettings());
         renderer.Draw(pixels, 200, 100);
 
         pixels.Any(value => value != 0).ShouldBeFalse();
@@ -24,7 +24,7 @@ public sealed class WatermarkRendererTests
     {
         var pixels = new byte[200 * 100 * 4];
 
-        var layout = new WatermarkLayout
+        var layout = new WatermarkSettings
         {
             Text = "TEST",
             CenterX = 0.5,
@@ -60,7 +60,7 @@ public sealed class WatermarkRendererTests
 
             var pixels = new byte[200 * 100 * 4];
 
-            var layout = new WatermarkLayout
+            var layout = new WatermarkSettings
             {
                 ImagePath = path,
                 CenterX = 0.5,

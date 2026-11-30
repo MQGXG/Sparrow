@@ -4,7 +4,7 @@ namespace Sparrow.App.Services.Recording;
 /// 水印布局：一个图文组合块，位置用相对坐标保存，
 /// 这样 4K / 1080p / 720p 下位置和比例一致。
 /// </summary>
-public sealed record WatermarkLayout
+public sealed record WatermarkSettings
 {
     /// <summary>水印文字，可空。</summary>
     public string Text { get; init; } = "";
@@ -32,5 +32,5 @@ public sealed record WatermarkLayout
         string.IsNullOrWhiteSpace(Text) && string.IsNullOrWhiteSpace(ImagePath);
 
     /// <summary>默认右下角品牌水印。</summary>
-    public static WatermarkLayout Default { get; } = new();
+    public static WatermarkSettings Default { get; } = new();
 }

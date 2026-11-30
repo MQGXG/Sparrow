@@ -905,7 +905,7 @@ m_manuallyDragged = false;
 ### 批次 5 · 补工具（9 / 9 完成）
 
 > 剩余 5 个工具的详细方案（模型/交互/预览/导出/属性/键/测试）见
-> [`capture-tools-plan.md`](capture-tools-plan.md)。
+> [`plans/2026-11-22-capture-tools-plan.md`](plans/2026-11-22-capture-tools-plan.md)。
 
 顺序：直线 → 橡皮擦 → 聚光灯 → 放大镜 → 水印 → 测距 → 角度 → 括号 → 气泡。
 
@@ -925,7 +925,7 @@ m_manuallyDragged = false;
 
 ### 批次 6 · 自定义布局（✅ 完成）
 
-> 方案见 [`capture-tools-plan.md`](capture-tools-plan.md) 第三节（数据模型 / 渲染 / 编辑器 MVP / 验收）。
+> 方案见 [`plans/2026-11-22-capture-tools-plan.md`](plans/2026-11-22-capture-tools-plan.md) 第三节（数据模型 / 渲染 / 编辑器 MVP / 验收）。
 
 - `ToolbarLayout` 纯解析器：`|` 分隔、枚举名大小写不敏感、未知/重复跳过、全无效回落默认。
 - 布局 = `Positions`（槽位顺序，末项为入口）+ `Hidden`（显式隐藏）；持久化到 `AppSettings.CaptureToolPositions` / `CaptureToolHidden`。

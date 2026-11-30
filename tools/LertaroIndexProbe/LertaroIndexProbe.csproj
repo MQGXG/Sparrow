@@ -4,11 +4,13 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Lertaro.Core.Tests</AssemblyName>
+    <!-- 独立程序集名，内部 API 访问由 src/third_party/Lertaro/Core/Core.csproj 的 InternalsVisibleTo 放行 -->
+    <AssemblyName>LertaroIndexProbe</AssemblyName>
     <RootNamespace>LertaroIndexProbe</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Lertaro\Core\Core.csproj" />
-    <ProjectReference Include="..\..\..\Lertaro\PluginSdk\PluginSdk.csproj" />
+    <!-- 引用仓库内 vendor，避免依赖仓库外的 D:\mycodeHub\Lertaro -->
+    <ProjectReference Include="..\..\src\third_party\Lertaro\Core\Core.csproj" />
+    <ProjectReference Include="..\..\src\third_party\Lertaro\PluginSdk\PluginSdk.csproj" />
   </ItemGroup>
 </Project>

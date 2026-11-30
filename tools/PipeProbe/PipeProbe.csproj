@@ -4,7 +4,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Lertaro.Core.Tests</AssemblyName>
+    <!-- 独立程序集名，内部 API 访问由 src/third_party/Lertaro/Core/Core.csproj 的 InternalsVisibleTo 放行 -->
+    <AssemblyName>PipeProbe</AssemblyName>
     <RootNamespace>PipeProbe</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

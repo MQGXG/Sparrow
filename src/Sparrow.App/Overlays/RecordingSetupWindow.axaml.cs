@@ -32,7 +32,7 @@ public sealed record RecordingSetup(
     string Format = "mp4",
     int GifFps = 15,
     int GifWidth = 720,
-    WatermarkLayout? Watermark = null,
+    WatermarkSettings? Watermark = null,
     int CountdownSeconds = 0,
     int MaxDurationSeconds = 0,
     string Preset = "veryfast",
@@ -59,7 +59,7 @@ public partial class RecordingSetupWindow : Window
     /// <summary>点了开始或取消：开始给参数，取消给 null。</summary>
     public event Action<RecordingSetup?>? Finished;
 
-    private WatermarkLayout? _watermark;
+    private WatermarkSettings? _watermark;
 
     public RecordingSetupWindow()
         : this(null)
@@ -193,8 +193,8 @@ public partial class RecordingSetupWindow : Window
 
     private async void OnEditWatermarkClick(object? sender, RoutedEventArgs e)
     {
-        var editor = new WatermarkEditorWindow(_watermark ?? WatermarkLayout.Default);
-        var result = await editor.ShowDialog<WatermarkLayout?>(this);
+        var editor = new WatermarkEditorWindow(_watermark ?? WatermarkSettings.Default);
+        var result = await editor.ShowDialog<WatermarkSettings?>(this);
 
         if (result is null)
             return;
@@ -203,7 +203,7 @@ public partial class RecordingSetupWindow : Window
         WatermarkSummary.Text = result.IsEmpty ? "未设置" : DescribeWatermark(result);
     }
 
-    private static string DescribeWatermark(WatermarkLayout layout)
+    private static string DescribeWatermark(WatermarkSettings layout)
     {
         var parts = new List<string>();
 

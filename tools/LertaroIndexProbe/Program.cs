@@ -12,7 +12,7 @@ namespace LertaroIndexProbe;
 /// 索引结构与查询性能探针：复用 Lertaro 的 MFT 扫描、列式 Snapshot、查询实现，
 /// 在一台真实机器上测「178 万条记录能不能建得起来、查得快不快」。
 ///
-/// 程序集名借用 Lertaro.Core.Tests 只是为了满足它的 InternalsVisibleTo；
+/// 内部 API 访问由 Core.csproj 的 InternalsVisibleTo 放行；
 /// 这是验证工具，不参与 Sparrow 构建。
 /// </summary>
 internal static class Program

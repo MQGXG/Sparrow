@@ -17,7 +17,7 @@
 
 ## 二、项目结构
 
-### 2.1 宿主（2 个项目 + 索引服务 + OCR worker）
+### 2.1 宿主（3 个项目 + 索引服务 + OCR worker）
 
 ```text
 Sparrow/
@@ -35,6 +35,12 @@ Sparrow/
 │  │  ├─ ToolContext.cs  ToolResult.cs
 │  │  ├─ Inputs.cs  Payloads.cs  ClipboardHistory.cs
 │  │  └─ Enums.cs
+│  │
+│  ├─ Sparrow.Plugin.Ui/          ← 可选 UI 契约（不强制插件引用）
+│  │  ├─ IToolViewFactory.cs  IToolViewContext.cs
+│  │  ├─ PluginSection.cs  PluginHint.cs
+│  │  ├─ PluginNumberField.cs  PluginTimeline.cs
+│  │  └─ Themes/PluginControls.axaml
 │  │
 │  ├─ Sparrow.App/                ← Avalonia 壳 + ViewModel + 服务 + 平台互操作
 │     ├─ Program.cs  App.axaml(.cs)  App.*.cs（执行 / 截图 / 录制 / AI 分部）
@@ -63,15 +69,19 @@ Sparrow/
 │  │  └─ worker/                  ← 独立进程，stdio 调用，Paddle 模型
 │  └─ …
 │
-├─ tests/Sparrow.Tests/
-├─ tools/                         RapidOcrProbe / SelectorProbe
+├─ tests/
+│  ├─ Sparrow.Tests/              主测试（xUnit v3 + Avalonia Headless）
+│  └─ Sparrow.Plugin.UiSpike/     P3/P4 UI 契约夹具（被主测试复制成插件样例）
+│
+├─ tools/                         6 个开发探针 + ffmpeg 运行依赖
+│                                 （不参与 slnx / CI，用途见 tools/README.md）
 ├─ docs/  build/  scripts/
 ```
 
 ### 2.2 项目数量怎么控制
 
 ```text
-宿主  2 个（Sdk / App）+ 索引服务（IndexService）+ OCR worker（随 OCR 插件构建）
+宿主  3 个（Sdk / Ui / App）+ 索引服务（IndexService）+ OCR worker（随 OCR 插件构建）
 插件  每个工具 1 个（当前 13 个）
 ```
 

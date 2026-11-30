@@ -577,7 +577,7 @@ public partial class App : Application
             // 开发/自动化入口：直接打开水印编辑器。
             Avalonia.Threading.Dispatcher.UIThread.Post(
                 () => new WatermarkEditorWindow(
-                    Sparrow.App.Services.Recording.WatermarkLayout.Default).Show());
+                    Sparrow.App.Services.Recording.WatermarkSettings.Default).Show());
         }
         else if (desktop.Args?.Contains("--countdown") == true)
         {

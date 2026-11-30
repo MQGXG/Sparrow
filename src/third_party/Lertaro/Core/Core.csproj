@@ -29,6 +29,13 @@
     <InternalsVisibleTo Include="Sparrow.App" />
     <InternalsVisibleTo Include="Sparrow.IndexBuilder" />
     <InternalsVisibleTo Include="Sparrow.IndexService" />
+    <!--
+      tools/ 下的两个探针直接调用 MFT / Snapshot 的内部 API。
+      原先它们共用 Lertaro.Core.Tests 这个名字借用放行，导致两个探针程序集重名；
+      这里改为各自独立放行，探针不再需要伪装成上游测试程序集。
+    -->
+    <InternalsVisibleTo Include="LertaroIndexProbe" />
+    <InternalsVisibleTo Include="PipeProbe" />
   </ItemGroup>
 
 </Project>

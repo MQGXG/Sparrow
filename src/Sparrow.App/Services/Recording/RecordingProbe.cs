@@ -97,7 +97,7 @@ internal static class RecordingProbe
     }
 
     /// <summary>probe 水印：SPARROW_RECORD_WATERMARK / SPARROW_RECORD_WATERMARK_IMAGE。</summary>
-    private static WatermarkLayout? BuildProbeWatermark()
+    private static WatermarkSettings? BuildProbeWatermark()
     {
         var text = Environment.GetEnvironmentVariable("SPARROW_RECORD_WATERMARK") ?? "";
         var image = Environment.GetEnvironmentVariable("SPARROW_RECORD_WATERMARK_IMAGE") ?? "";
@@ -105,7 +105,7 @@ internal static class RecordingProbe
         if (string.IsNullOrWhiteSpace(text) && string.IsNullOrWhiteSpace(image))
             return null;
 
-        return new WatermarkLayout
+        return new WatermarkSettings
         {
             Text = text,
             ImagePath = image,

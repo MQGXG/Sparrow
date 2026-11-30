@@ -50,7 +50,7 @@ internal sealed record RecordingOptions
     public int GifWidth { get; init; } = 720;
 
     /// <summary>水印布局；null 表示不画水印。</summary>
-    public WatermarkLayout? Watermark { get; init; }
+    public WatermarkSettings? Watermark { get; init; }
 
     /// <summary>输出文件绝对路径（.mp4）。</summary>
     public required string OutputPath { get; init; }
