@@ -54,7 +54,8 @@ public sealed class OcrImageTool : ITool
             OcrParameters.Translate,
             OcrParameters.Engine,
             OcrParameters.Output,
-            OcrParameters.Reuse
+            OcrParameters.Reuse,
+            OcrParameters.ReuseSeconds
         ]
     };
 
@@ -81,6 +82,7 @@ public sealed class OcrImageTool : ITool
         var keepWarm =
             context.GetParameter(OcrParameters.ReuseKey, OcrParameters.ReuseAuto)
             != OcrParameters.ReuseOff;
+        var reuseIdle = OcrParameters.ResolveReuseIdle(context);
 
         // 表格：在线视觉模型出 HTML；失败或未配置时回落本地 SLANet
         if (output is OcrParameters.OutputTableHtml or OcrParameters.OutputTableMarkdown)
@@ -91,6 +93,7 @@ public sealed class OcrImageTool : ITool
                 language,
                 markdown: output == OcrParameters.OutputTableMarkdown,
                 keepWarm,
+                reuseIdle,
                 cancellationToken);
         }
 
@@ -110,7 +113,7 @@ public sealed class OcrImageTool : ITool
         try
         {
             await using var session = await _pool.AcquireAsync(
-                workerPath, language, "text", keepWarm, cancellationToken);
+                workerPath, language, "text", keepWarm, cancellationToken, reuseIdle);
 
             for (var index = 0; index < set.Images.Count; index++)
             {
@@ -548,6 +551,7 @@ public sealed class OcrImageTool : ITool
         string language,
         bool markdown,
         bool keepWarm,
+        TimeSpan reuseIdle,
         CancellationToken cancellationToken)
     {
         // 在线优先；在线失败（超时、网络、额度）再回落本地表格模型
@@ -563,7 +567,8 @@ public sealed class OcrImageTool : ITool
             host.Logger.LogWarning("表格识别：在线模型失败，改用本地表格模型（{Error}）", online.Error?.Message);
         }
 
-        return await RecognizeTableLocallyAsync(host, set, language, markdown, keepWarm, cancellationToken);
+        return await RecognizeTableLocallyAsync(
+            host, set, language, markdown, keepWarm, reuseIdle, cancellationToken);
     }
 
     private static async Task<ToolResult> RecognizeTableWithAiAsync(
@@ -632,6 +637,7 @@ public sealed class OcrImageTool : ITool
         string language,
         bool markdown,
         bool keepWarm,
+        TimeSpan reuseIdle,
         CancellationToken cancellationToken)
     {
         var workerPath = OcrParameters.WorkerPath(host);
@@ -643,7 +649,7 @@ public sealed class OcrImageTool : ITool
         {
             // 结构模型不分语言；语言只影响回填单元格文字用的文字模型
             await using var session = await _pool.AcquireAsync(
-                workerPath, language, "table", keepWarm, cancellationToken);
+                workerPath, language, "table", keepWarm, cancellationToken, reuseIdle);
 
             var parts = new List<string>(set.Images.Count);
 

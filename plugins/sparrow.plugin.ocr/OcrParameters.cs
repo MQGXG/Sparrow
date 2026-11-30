@@ -12,6 +12,8 @@ internal static class OcrParameters
     public const string LayoutKey = "layout";
     public const string TranslateKey = "translate";
     public const string ReuseKey = "reuse";
+    /// <summary>复用 worker 的保持秒数；由 UI 的数字输入框写入。</summary>
+    public const string ReuseSecondsKey = "reuse-seconds";
     public const string EngineKey = "engine";
 
     /// <summary>自动：在线模型优先，没配就用第一个已下载的本地模型。</summary>
@@ -205,6 +207,27 @@ internal static class OcrParameters
         Default = ReuseAuto,
         Hint = "自动：识别后保留 worker 60 秒，连续识别省下模型初始化；关闭：每次用完立即退出"
     };
+
+    /// <summary>
+    /// 复用 worker 的空闲保持时间。默认 60 秒，范围 0–300 秒；
+    /// 0 表示归还后立即退出，适合内存紧张时。
+    /// </summary>
+    public static ToolParameter ReuseSeconds { get; } = new()
+    {
+        Key = ReuseSecondsKey,
+        Label = "保持秒数",
+        Kind = ParameterKind.Number,
+        Default = "60",
+        Hint = "复用 worker 时保持多少秒；0 表示立即退出（省内存，下次识别慢 1–3 秒）"
+    };
+
+    /// <summary>复用 worker 的空闲时间：默认 60 秒，限制在 0–300 秒。</summary>
+    public static TimeSpan ResolveReuseIdle(ToolContext context)
+    {
+        var raw = context.GetParameter(ReuseSecondsKey, "60");
+        var seconds = int.TryParse(raw, out var parsed) ? parsed : 60;
+        return TimeSpan.FromSeconds(Math.Clamp(seconds, 0, 300));
+    }
 
     /// <summary>整理模式参数 → 枚举；未知值回退默认「按行」。</summary>
     public static OcrLayoutMode ResolveLayout(ToolContext context) =>

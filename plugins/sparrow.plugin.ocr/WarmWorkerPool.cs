@@ -38,7 +38,8 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         string language,
         string mode,
         bool keepWarm,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default,
+        TimeSpan? idleTimeout = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -48,7 +49,8 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         {
             // 用户把复用关掉：顺手收掉上一次留在池里的 worker，不等到超时
             await KillIdleAsync();
-            return new Lease(this, await _runner.StartAsync(workerPath, language, mode, cancellationToken), key, parkable: false);
+            return new Lease(this, await _runner.StartAsync(workerPath, language, mode, cancellationToken),
+                key, parkable: false, idleTimeout: null);
         }
 
         await _gate.WaitAsync(cancellationToken);
@@ -64,7 +66,8 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
                 StopIdleTimer();
 
                 if (string.Equals(warmKey, key, StringComparison.Ordinal) && IsUsable(warm))
-                    return new Lease(this, warm, key, parkable: true);
+                    return new Lease(this, warm, key, parkable: true,
+                        idleTimeout ?? _idleTimeout);
 
                 await warm.DisposeAsync();
             }
@@ -75,13 +78,14 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         }
 
         var session = await _runner.StartAsync(workerPath, language, mode, cancellationToken);
-        return new Lease(this, session, key, parkable: true);
+        return new Lease(this, session, key, parkable: true, idleTimeout ?? _idleTimeout);
     }
 
     private static bool IsUsable(IOcrWorkerSession session) =>
         session is not ProcessOcrWorkerSession process || process.IsAlive;
 
-    private async ValueTask<bool> TryParkAsync(IOcrWorkerSession session, string key)
+    private async ValueTask<bool> TryParkAsync(
+        IOcrWorkerSession session, string key, TimeSpan idleTimeout)
     {
         await _gate.WaitAsync();
 
@@ -92,7 +96,7 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
 
             _warm = session;
             _warmKey = key;
-            ArmIdleTimer();
+            ArmIdleTimer(idleTimeout);
             return true;
         }
         finally
@@ -101,13 +105,13 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         }
     }
 
-    private void ArmIdleTimer()
+    private void ArmIdleTimer(TimeSpan timeout)
     {
         StopIdleTimer();
         _idleTimer = new Timer(
             static state => _ = ((WarmWorkerPool)state!).KillIdleAsync(),
             this,
-            _idleTimeout,
+            timeout,
             Timeout.InfiniteTimeSpan);
     }
 
@@ -171,16 +175,23 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         private readonly IOcrWorkerSession _inner;
         private readonly string _key;
         private readonly bool _parkable;
+        private readonly TimeSpan _idleTimeout;
 
         private bool _released;
         private bool _broken;
 
-        public Lease(WarmWorkerPool pool, IOcrWorkerSession inner, string key, bool parkable)
+        public Lease(
+            WarmWorkerPool pool,
+            IOcrWorkerSession inner,
+            string key,
+            bool parkable,
+            TimeSpan? idleTimeout)
         {
             _pool = pool;
             _inner = inner;
             _key = key;
             _parkable = parkable;
+            _idleTimeout = idleTimeout ?? pool._idleTimeout;
         }
 
         public async Task<string> RecognizeAsync(
@@ -209,7 +220,7 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
             if (_parkable
                 && !_broken
                 && IsUsable(_inner)
-                && await _pool.TryParkAsync(_inner, _key))
+                && await _pool.TryParkAsync(_inner, _key, _idleTimeout))
             {
                 return;
             }
