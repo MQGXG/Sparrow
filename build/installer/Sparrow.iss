@@ -12,11 +12,11 @@
 ; ============================================================
 
 #ifndef Version
-  #define Version "0.1.0"
+  #define Version "0.1.1"
 #endif
 
 #ifndef Version4
-  #define Version4 "0.1.0.0"
+  #define Version4 "0.1.1.0"
 #endif
 
 #ifndef SourceDir

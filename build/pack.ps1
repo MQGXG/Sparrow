@@ -18,7 +18,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.1.1',
     [string]$Configuration = 'Release',
     # 安装向导动效：D = 全窗背景动画（默认），C = 左侧竖图动画
     [ValidateSet('C', 'D')]

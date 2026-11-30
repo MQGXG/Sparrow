@@ -24,7 +24,7 @@
 param(
     [string]$Configuration = 'Release',
     [string]$Runtime = 'win-x64',
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.1.1',
     # 跳过 OCR worker/（约 580 MB），但保留插件 DLL 与 plugin.json：
     # 否则截图工具条的「翻译」入口会静默消失。
     [switch]$SkipOcr,
