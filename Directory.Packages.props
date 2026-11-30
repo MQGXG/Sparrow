@@ -45,5 +45,8 @@
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <!-- 无头 UI 测试：验证键盘路由，不依赖 Win32 按键注入 -->
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.1.6" />
+    <!-- SDK 契约护栏：公开 API 一旦发布，任何签名变化都必须显式改 PublicAPI.*.txt，
+         防止「给 record 加可选参数」这类破坏性变更悄悄进包（见 docs/plugin-model.md 第九节） -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
 </Project>

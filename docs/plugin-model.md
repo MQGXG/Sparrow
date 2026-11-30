@@ -432,6 +432,58 @@ plugin.sdkVersion 的 major  ==  host.sdkVersion 的 major   → 兼容
 
 `Sparrow.Plugin.Sdk` 的公开 API 一旦发布，**只能加，不能改签名、不能删**。这是插件生态的底线，也是为什么 M0 阶段要一次把契约想清楚。
 
+### 9.1 什么算「改签名」：给 record 加参数也算
+
+```csharp
+// 1.x 已发布：5 参构造
+public sealed record OcrTextLine(string Text, double X, double Y, double Width, double Height);
+
+// 破坏性变更：构造函数变成 6 参，旧插件仍按 5 参绑定
+public sealed record OcrTextLine(string Text, double X, double Y, double Width, double Height,
+    string? Translation = null);
+```
+
+可选参数只是 C# 编译期语法糖，CLR 按**完整签名**绑定 `.ctor`。旧插件在运行时抛
+`MissingMethodException: Method not found: ... OcrTextLine..ctor(String, Double, Double, Double, Double)`；
+而插件的 `sdkVersion` 仍是 1.0、宿主只比较 major，加载阶段不会报错——问题被推迟到用户点「翻译」的那一刻。
+
+**兼容的扩展方式**（任选其一）：
+
+- 新增 `init` 属性，而不是加主构造函数参数；
+- 新增派生类型 / 新的 payload 类型；
+- 确实要改签名时，bump SDK major 到 2.0，并让所有插件重新编译。
+
+### 9.2 自动化护栏：PublicAPI.Shipped / Unshipped
+
+`Sparrow.Plugin.Sdk` 启用 `Microsoft.CodeAnalysis.PublicApiAnalyzers`：
+
+```text
+PublicAPI.Shipped.txt    已发布的公开 API 基线（1.10 时固化为 682 条）
+PublicAPI.Unshipped.txt  下一版新增的 API；发布时整体移入 Shipped
+```
+
+- 新增 public 成员 → 构建报 `RS0016`。运行
+  `dotnet format analyzers src/Sparrow.Plugin.Sdk/Sparrow.Plugin.Sdk.csproj --diagnostics RS0016`
+  把条目写进 Unshipped，并在 PR 里说明是向后兼容的新增。
+- 删除 / 改签名 → 构建报 `RS0017`（已声明的 API 不再存在）。**不能直接把旧条目删掉**：
+  先判断是不是破坏性变更；是则 bump major 并重编全部插件，不是则恢复兼容签名。
+- 发布新 SDK 版本时，把 Unshipped 内容移入 Shipped，并清空 Unshipped。
+
+护栏只保证「变更必须被显式看见」，不替代版本判断；真正的兼容性由这一节的规则决定。
+
+### 9.3 加载期兜底：SdkContractValidator
+
+CI 不是每次发布都必经的关卡（本地打包、手工替换插件都可能绕过）。`PluginLoader`
+在加载程序集前会调用 `SdkContractValidator`，直接读插件 DLL 的元数据，把插件引用的
+SDK 类型 / 成员名 / 参数个数和宿主实际提供的成员对一遍：
+
+- 类型不存在 → 拒绝加载；
+- 方法或构造函数参数个数对不上（例如旧插件按 5 参调用 `OcrTextLine..ctor`）→ 拒绝加载；
+- 日志会列出缺失项，例如 `OcrTextLine..ctor（5 个参数）`。
+
+它只挡「签名对不上」这类确定性问题，不做完整参数类型匹配；读不了元数据时放行，
+交给常规加载流程报错。它是 9.2 的第二道防线，不替代构建期护栏。
+
 | SDK 版本 | 新增（均为向后兼容） |
 |---|---|
 | 1.2 | `IToolHost.Windows` / `IWindowOverlay`：窗口拾取 + 图钉 |

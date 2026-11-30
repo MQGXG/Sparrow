@@ -1,0 +1,682 @@
+#nullable enable
+const Sparrow.Plugin.Sdk.OcrTextTransform.FormatKeep = "keep" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.FormatNone = "none" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.FormatRemove = "remove" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.FormatSmart = "smart" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.FormattingKey = "formatting" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.PunctuationFull = "full" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.PunctuationHalf = "half" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.PunctuationKey = "punctuation" -> string!
+const Sparrow.Plugin.Sdk.OcrTextTransform.PunctuationNone = "none" -> string!
+const Sparrow.Plugin.Sdk.SdkInfo.MajorVersion = 1 -> int
+const Sparrow.Plugin.Sdk.SdkInfo.SdkAssemblyPrefix = "Sparrow.Plugin.Sdk" -> string!
+const Sparrow.Plugin.Sdk.SdkInfo.UiContractAssemblyPrefix = "Sparrow.Plugin.Ui" -> string!
+const Sparrow.Plugin.Sdk.SdkInfo.Version = "1.10" -> string!
+override Sparrow.Plugin.Sdk.AiMessage.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.AiMessage.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.AiMessage.ToString() -> string!
+override Sparrow.Plugin.Sdk.AiRequest.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.AiRequest.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.AiRequest.ToString() -> string!
+override Sparrow.Plugin.Sdk.AiResponse.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.AiResponse.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.AiResponse.ToString() -> string!
+override Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ClipboardHistoryEntry.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ClipboardHistoryEntry.ToString() -> string!
+override Sparrow.Plugin.Sdk.Inputs.EmptyInput.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Inputs.EmptyInput.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Inputs.EmptyInput.ToString() -> string!
+override Sparrow.Plugin.Sdk.Inputs.FileSetInput.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Inputs.FileSetInput.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Inputs.FileSetInput.ToString() -> string!
+override Sparrow.Plugin.Sdk.Inputs.ImageInput.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Inputs.ImageInput.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Inputs.ImageInput.ToString() -> string!
+override Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Inputs.ImageSetInput.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Inputs.ImageSetInput.ToString() -> string!
+override Sparrow.Plugin.Sdk.Inputs.TextInput.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Inputs.TextInput.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Inputs.TextInput.ToString() -> string!
+override Sparrow.Plugin.Sdk.LocalModelInfo.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.LocalModelInfo.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.LocalModelInfo.ToString() -> string!
+override Sparrow.Plugin.Sdk.LocalTranslationRequest.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.LocalTranslationRequest.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.LocalTranslationRequest.ToString() -> string!
+override Sparrow.Plugin.Sdk.LocalTranslationTerm.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.LocalTranslationTerm.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.LocalTranslationTerm.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.FileSetPayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.FileSetPayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.ImagePayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.ImagePayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.ImagePayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.OcrTextLine.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.OcrTextLine.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.SvgPayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.SvgPayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.SvgPayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.TablePayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.TablePayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.TablePayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.TextPayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.TextPayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.TextPayload.ToString() -> string!
+override Sparrow.Plugin.Sdk.Payloads.TextSection.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.TextSection.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.TextSection.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolAction.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolAction.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolAction.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolContext.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolContext.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolContext.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolDescriptor.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolDescriptor.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolDescriptor.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolError.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolError.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolError.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolParameter.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolParameter.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolParameter.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolProgress.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolProgress.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolProgress.ToString() -> string!
+override Sparrow.Plugin.Sdk.ToolResult.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.ToolResult.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.ToolResult.ToString() -> string!
+Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.InvalidResponse = 5 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.NotConfigured = 0 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.ProviderError = 4 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.RateLimited = 2 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.Timeout = 3 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiErrorKind.Unauthorized = 1 -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiException
+Sparrow.Plugin.Sdk.AiException.AiException(Sparrow.Plugin.Sdk.AiErrorKind kind, string! message, System.Exception? innerException = null) -> void
+Sparrow.Plugin.Sdk.AiException.Kind.get -> Sparrow.Plugin.Sdk.AiErrorKind
+Sparrow.Plugin.Sdk.AiMessage
+Sparrow.Plugin.Sdk.AiMessage.<Clone>$() -> Sparrow.Plugin.Sdk.AiMessage!
+Sparrow.Plugin.Sdk.AiMessage.AiMessage(Sparrow.Plugin.Sdk.AiRole Role, string! Text) -> void
+Sparrow.Plugin.Sdk.AiMessage.Deconstruct(out Sparrow.Plugin.Sdk.AiRole Role, out string! Text) -> void
+Sparrow.Plugin.Sdk.AiMessage.Equals(Sparrow.Plugin.Sdk.AiMessage? other) -> bool
+Sparrow.Plugin.Sdk.AiMessage.Role.get -> Sparrow.Plugin.Sdk.AiRole
+Sparrow.Plugin.Sdk.AiMessage.Role.init -> void
+Sparrow.Plugin.Sdk.AiMessage.Text.get -> string!
+Sparrow.Plugin.Sdk.AiMessage.Text.init -> void
+Sparrow.Plugin.Sdk.AiRequest
+Sparrow.Plugin.Sdk.AiRequest.<Clone>$() -> Sparrow.Plugin.Sdk.AiRequest!
+Sparrow.Plugin.Sdk.AiRequest.AiRequest() -> void
+Sparrow.Plugin.Sdk.AiRequest.Equals(Sparrow.Plugin.Sdk.AiRequest? other) -> bool
+Sparrow.Plugin.Sdk.AiRequest.Image.get -> System.ReadOnlyMemory<byte>
+Sparrow.Plugin.Sdk.AiRequest.Image.init -> void
+Sparrow.Plugin.Sdk.AiRequest.ImageMimeType.get -> string?
+Sparrow.Plugin.Sdk.AiRequest.ImageMimeType.init -> void
+Sparrow.Plugin.Sdk.AiRequest.MaxTokens.get -> int
+Sparrow.Plugin.Sdk.AiRequest.MaxTokens.init -> void
+Sparrow.Plugin.Sdk.AiRequest.Messages.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.AiMessage!>!
+Sparrow.Plugin.Sdk.AiRequest.Messages.init -> void
+Sparrow.Plugin.Sdk.AiRequest.System.get -> string?
+Sparrow.Plugin.Sdk.AiRequest.System.init -> void
+Sparrow.Plugin.Sdk.AiRequest.Temperature.get -> double
+Sparrow.Plugin.Sdk.AiRequest.Temperature.init -> void
+Sparrow.Plugin.Sdk.AiResponse
+Sparrow.Plugin.Sdk.AiResponse.<Clone>$() -> Sparrow.Plugin.Sdk.AiResponse!
+Sparrow.Plugin.Sdk.AiResponse.AiResponse(string! Text) -> void
+Sparrow.Plugin.Sdk.AiResponse.CompletionTokens.get -> int?
+Sparrow.Plugin.Sdk.AiResponse.CompletionTokens.init -> void
+Sparrow.Plugin.Sdk.AiResponse.Deconstruct(out string! Text) -> void
+Sparrow.Plugin.Sdk.AiResponse.Equals(Sparrow.Plugin.Sdk.AiResponse? other) -> bool
+Sparrow.Plugin.Sdk.AiResponse.PromptTokens.get -> int?
+Sparrow.Plugin.Sdk.AiResponse.PromptTokens.init -> void
+Sparrow.Plugin.Sdk.AiResponse.Text.get -> string!
+Sparrow.Plugin.Sdk.AiResponse.Text.init -> void
+Sparrow.Plugin.Sdk.AiRole
+Sparrow.Plugin.Sdk.AiRole.Assistant = 2 -> Sparrow.Plugin.Sdk.AiRole
+Sparrow.Plugin.Sdk.AiRole.System = 0 -> Sparrow.Plugin.Sdk.AiRole
+Sparrow.Plugin.Sdk.AiRole.User = 1 -> Sparrow.Plugin.Sdk.AiRole
+Sparrow.Plugin.Sdk.ClipboardEntryKind
+Sparrow.Plugin.Sdk.ClipboardEntryKind.Files = 2 -> Sparrow.Plugin.Sdk.ClipboardEntryKind
+Sparrow.Plugin.Sdk.ClipboardEntryKind.Image = 1 -> Sparrow.Plugin.Sdk.ClipboardEntryKind
+Sparrow.Plugin.Sdk.ClipboardEntryKind.Text = 0 -> Sparrow.Plugin.Sdk.ClipboardEntryKind
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.<Clone>$() -> Sparrow.Plugin.Sdk.ClipboardHistoryEntry!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.AutoTags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.AutoTags.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.ByteSize.get -> long
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.ByteSize.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.ClipboardHistoryEntry() -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.CreatedAt.get -> System.DateTimeOffset
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.CreatedAt.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Equals(Sparrow.Plugin.Sdk.ClipboardHistoryEntry? other) -> bool
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Favorite.get -> bool
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Favorite.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Id.get -> string!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Id.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Kind.get -> Sparrow.Plugin.Sdk.ClipboardEntryKind
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Kind.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Paths.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Preview.get -> string!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Preview.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.SourceApp.get -> string?
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.SourceApp.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Tags.init -> void
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Text.get -> string?
+Sparrow.Plugin.Sdk.ClipboardHistoryEntry.Text.init -> void
+Sparrow.Plugin.Sdk.IAiClient
+Sparrow.Plugin.Sdk.IAiClient.CompleteAsync(Sparrow.Plugin.Sdk.AiRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Sparrow.Plugin.Sdk.AiResponse!>!
+Sparrow.Plugin.Sdk.IAiClient.IsAvailable.get -> bool
+Sparrow.Plugin.Sdk.IAiClient.ModelName.get -> string?
+Sparrow.Plugin.Sdk.IAiClient.StreamAsync(Sparrow.Plugin.Sdk.AiRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+Sparrow.Plugin.Sdk.IClipboardHistory
+Sparrow.Plugin.Sdk.IClipboardHistory.Count.get -> int
+Sparrow.Plugin.Sdk.IClipboardHistory.LoadImage(Sparrow.Plugin.Sdk.ClipboardHistoryEntry! entry) -> byte[]?
+Sparrow.Plugin.Sdk.IClipboardHistory.Recent(int count) -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.ClipboardHistoryEntry!>!
+Sparrow.Plugin.Sdk.IClipboardHistory.Search(string! keyword, int count) -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.ClipboardHistoryEntry!>!
+Sparrow.Plugin.Sdk.IFileAccess
+Sparrow.Plugin.Sdk.IFileAccess.CanRead(string! path) -> bool
+Sparrow.Plugin.Sdk.IFileAccess.OpenRead(string! path) -> System.IO.Stream?
+Sparrow.Plugin.Sdk.IFileAccess.ReadAllBytes(string! path) -> byte[]?
+Sparrow.Plugin.Sdk.IHttpClientAccess
+Sparrow.Plugin.Sdk.IHttpClientAccess.IsAvailable.get -> bool
+Sparrow.Plugin.Sdk.IHttpClientAccess.SendAsync(System.Net.Http.HttpRequestMessage! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage!>!
+Sparrow.Plugin.Sdk.ILocalModels
+Sparrow.Plugin.Sdk.ILocalModels.All.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.LocalModelInfo!>!
+Sparrow.Plugin.Sdk.ILocalModels.DeleteAsync(string! modelId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Sparrow.Plugin.Sdk.ILocalModels.EnsureAsync(string! modelId, System.IProgress<double>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+Sparrow.Plugin.Sdk.ILocalModels.IsInstalled(string! modelId) -> bool
+Sparrow.Plugin.Sdk.ILocalTranslation
+Sparrow.Plugin.Sdk.ILocalTranslation.IsAvailable(string! modelId) -> bool
+Sparrow.Plugin.Sdk.ILocalTranslation.StreamAsync(Sparrow.Plugin.Sdk.LocalTranslationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+Sparrow.Plugin.Sdk.ILocalTranslation.TranslateAsync(Sparrow.Plugin.Sdk.LocalTranslationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Bmp = 4 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Gif = 5 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Jpeg = 2 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Png = 1 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Svg = 6 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Unknown = 0 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.ImageFormat.Webp = 3 -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.Inputs.EmptyInput
+Sparrow.Plugin.Sdk.Inputs.EmptyInput.<Clone>$() -> Sparrow.Plugin.Sdk.Inputs.EmptyInput!
+Sparrow.Plugin.Sdk.Inputs.EmptyInput.EmptyInput() -> void
+Sparrow.Plugin.Sdk.Inputs.EmptyInput.Equals(Sparrow.Plugin.Sdk.Inputs.EmptyInput? other) -> bool
+Sparrow.Plugin.Sdk.Inputs.FileSetInput
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.<Clone>$() -> Sparrow.Plugin.Sdk.Inputs.FileSetInput!
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Paths) -> void
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.Equals(Sparrow.Plugin.Sdk.Inputs.FileSetInput? other) -> bool
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.FileSetInput(System.Collections.Generic.IReadOnlyList<string!>! Paths) -> void
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.Inputs.FileSetInput.Paths.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput
+Sparrow.Plugin.Sdk.Inputs.ImageInput.<Clone>$() -> Sparrow.Plugin.Sdk.Inputs.ImageInput!
+Sparrow.Plugin.Sdk.Inputs.ImageInput.ByteSize.get -> int
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Data.get -> System.ReadOnlyMemory<byte>
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Data.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Deconstruct(out System.ReadOnlyMemory<byte> Data, out Sparrow.Plugin.Sdk.ImageFormat Format) -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Equals(Sparrow.Plugin.Sdk.Inputs.ImageInput? other) -> bool
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Format.get -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Format.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Height.get -> int
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Height.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.ImageInput(System.ReadOnlyMemory<byte> Data, Sparrow.Plugin.Sdk.ImageFormat Format) -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Name.get -> string!
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Name.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Width.get -> int
+Sparrow.Plugin.Sdk.Inputs.ImageInput.Width.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.<Clone>$() -> Sparrow.Plugin.Sdk.Inputs.ImageSetInput!
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Deconstruct(out System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Inputs.ImageInput!>! Images) -> void
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Equals(Sparrow.Plugin.Sdk.Inputs.ImageSetInput? other) -> bool
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Images.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Inputs.ImageInput!>!
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Images.init -> void
+Sparrow.Plugin.Sdk.Inputs.ImageSetInput.ImageSetInput(System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Inputs.ImageInput!>! Images) -> void
+Sparrow.Plugin.Sdk.Inputs.IToolInput
+Sparrow.Plugin.Sdk.Inputs.TextInput
+Sparrow.Plugin.Sdk.Inputs.TextInput.<Clone>$() -> Sparrow.Plugin.Sdk.Inputs.TextInput!
+Sparrow.Plugin.Sdk.Inputs.TextInput.Deconstruct(out string! Text) -> void
+Sparrow.Plugin.Sdk.Inputs.TextInput.Equals(Sparrow.Plugin.Sdk.Inputs.TextInput? other) -> bool
+Sparrow.Plugin.Sdk.Inputs.TextInput.IsTruncated.get -> bool
+Sparrow.Plugin.Sdk.Inputs.TextInput.IsTruncated.init -> void
+Sparrow.Plugin.Sdk.Inputs.TextInput.Text.get -> string!
+Sparrow.Plugin.Sdk.Inputs.TextInput.Text.init -> void
+Sparrow.Plugin.Sdk.Inputs.TextInput.TextInput(string! Text) -> void
+Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.Files = 4 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.Image = 3 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.Images = 6 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.None = 0 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.RichText = 2 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.Selection = 5 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.InputShape.Text = 1 -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.ITool
+Sparrow.Plugin.Sdk.ITool.Descriptor.get -> Sparrow.Plugin.Sdk.ToolDescriptor!
+Sparrow.Plugin.Sdk.ITool.ExecuteAsync(Sparrow.Plugin.Sdk.ToolContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Sparrow.Plugin.Sdk.ToolResult!>!
+Sparrow.Plugin.Sdk.IToolHost
+Sparrow.Plugin.Sdk.IToolHost.Ai.get -> Sparrow.Plugin.Sdk.IAiClient!
+Sparrow.Plugin.Sdk.IToolHost.ClipboardHistory.get -> Sparrow.Plugin.Sdk.IClipboardHistory?
+Sparrow.Plugin.Sdk.IToolHost.Http.get -> Sparrow.Plugin.Sdk.IHttpClientAccess!
+Sparrow.Plugin.Sdk.IToolHost.LocalModels.get -> Sparrow.Plugin.Sdk.ILocalModels!
+Sparrow.Plugin.Sdk.IToolHost.LocalTranslation.get -> Sparrow.Plugin.Sdk.ILocalTranslation!
+Sparrow.Plugin.Sdk.IToolHost.Logger.get -> Microsoft.Extensions.Logging.ILogger!
+Sparrow.Plugin.Sdk.IToolHost.OnDispose(System.Action! callback) -> void
+Sparrow.Plugin.Sdk.IToolHost.PluginDirectory.get -> string!
+Sparrow.Plugin.Sdk.IToolHost.Settings.get -> Sparrow.Plugin.Sdk.IToolSettings!
+Sparrow.Plugin.Sdk.IToolHost.Windows.get -> Sparrow.Plugin.Sdk.IWindowOverlay?
+Sparrow.Plugin.Sdk.IToolSettings
+Sparrow.Plugin.Sdk.IToolSettings.Get(string! key) -> string?
+Sparrow.Plugin.Sdk.IToolSettings.GetBool(string! key, bool fallback) -> bool
+Sparrow.Plugin.Sdk.IToolSettings.GetInt(string! key, int fallback) -> int
+Sparrow.Plugin.Sdk.IToolSettings.Set(string! key, string? value) -> void
+Sparrow.Plugin.Sdk.IWindowOverlay
+Sparrow.Plugin.Sdk.IWindowOverlay.HidePinIndicator(nint window) -> void
+Sparrow.Plugin.Sdk.IWindowOverlay.PickWindowAsync(string! hint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<nint>!
+Sparrow.Plugin.Sdk.IWindowOverlay.ShowPinIndicator(nint window, System.Action! onRemove) -> void
+Sparrow.Plugin.Sdk.LocalModelInfo
+Sparrow.Plugin.Sdk.LocalModelInfo.<Clone>$() -> Sparrow.Plugin.Sdk.LocalModelInfo!
+Sparrow.Plugin.Sdk.LocalModelInfo.Deconstruct(out string! Id, out string! Name, out string! Description, out long SizeBytes, out int MemoryGb, out string! License, out System.Collections.Generic.IReadOnlyList<string!>! DownloadUrls) -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.Description.get -> string!
+Sparrow.Plugin.Sdk.LocalModelInfo.Description.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.DownloadUrls.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.LocalModelInfo.DownloadUrls.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.Equals(Sparrow.Plugin.Sdk.LocalModelInfo? other) -> bool
+Sparrow.Plugin.Sdk.LocalModelInfo.Id.get -> string!
+Sparrow.Plugin.Sdk.LocalModelInfo.Id.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.License.get -> string!
+Sparrow.Plugin.Sdk.LocalModelInfo.License.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.LocalModelInfo(string! Id, string! Name, string! Description, long SizeBytes, int MemoryGb, string! License, System.Collections.Generic.IReadOnlyList<string!>! DownloadUrls) -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.MemoryGb.get -> int
+Sparrow.Plugin.Sdk.LocalModelInfo.MemoryGb.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.Name.get -> string!
+Sparrow.Plugin.Sdk.LocalModelInfo.Name.init -> void
+Sparrow.Plugin.Sdk.LocalModelInfo.SizeBytes.get -> long
+Sparrow.Plugin.Sdk.LocalModelInfo.SizeBytes.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest
+Sparrow.Plugin.Sdk.LocalTranslationRequest.<Clone>$() -> Sparrow.Plugin.Sdk.LocalTranslationRequest!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Equals(Sparrow.Plugin.Sdk.LocalTranslationRequest? other) -> bool
+Sparrow.Plugin.Sdk.LocalTranslationRequest.KeepFormatting.get -> bool
+Sparrow.Plugin.Sdk.LocalTranslationRequest.KeepFormatting.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.LocalTranslationRequest() -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.ModelId.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.ModelId.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Style.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Style.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.TargetLanguage.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.TargetLanguage.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Terms.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.LocalTranslationTerm!>!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Terms.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Text.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationRequest.Text.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationTerm
+Sparrow.Plugin.Sdk.LocalTranslationTerm.<Clone>$() -> Sparrow.Plugin.Sdk.LocalTranslationTerm!
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Deconstruct(out string! Source, out string! Target) -> void
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Equals(Sparrow.Plugin.Sdk.LocalTranslationTerm? other) -> bool
+Sparrow.Plugin.Sdk.LocalTranslationTerm.LocalTranslationTerm(string! Source, string! Target) -> void
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Source.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Source.init -> void
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Target.get -> string!
+Sparrow.Plugin.Sdk.LocalTranslationTerm.Target.init -> void
+Sparrow.Plugin.Sdk.NullLocalModels
+Sparrow.Plugin.Sdk.NullLocalModels.All.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.LocalModelInfo!>!
+Sparrow.Plugin.Sdk.NullLocalModels.DeleteAsync(string! modelId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Sparrow.Plugin.Sdk.NullLocalModels.EnsureAsync(string! modelId, System.IProgress<double>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+Sparrow.Plugin.Sdk.NullLocalModels.IsInstalled(string! modelId) -> bool
+Sparrow.Plugin.Sdk.NullLocalModels.NullLocalModels() -> void
+Sparrow.Plugin.Sdk.NullLocalTranslation
+Sparrow.Plugin.Sdk.NullLocalTranslation.IsAvailable(string! modelId) -> bool
+Sparrow.Plugin.Sdk.NullLocalTranslation.NullLocalTranslation() -> void
+Sparrow.Plugin.Sdk.NullLocalTranslation.TranslateAsync(Sparrow.Plugin.Sdk.LocalTranslationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+Sparrow.Plugin.Sdk.OcrTextTransform
+Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.FileSet = 4 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.Image = 3 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.None = 0 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.Svg = 2 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.Table = 5 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.OutputShape.Text = 1 -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Choice = 4 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Color = 6 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.FilePath = 5 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Multiline = 1 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Number = 2 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Text = 0 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ParameterKind.Toggle = 3 -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.FileSetPayload!
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Paths) -> void
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Equals(Sparrow.Plugin.Sdk.Payloads.FileSetPayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.FileSetPayload(System.Collections.Generic.IReadOnlyList<string!>! Paths) -> void
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Paths.init -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.ImagePayload!
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.ByteSize.get -> int
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Data.get -> System.ReadOnlyMemory<byte>
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Data.init -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Deconstruct(out System.ReadOnlyMemory<byte> Data, out Sparrow.Plugin.Sdk.ImageFormat Format) -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Equals(Sparrow.Plugin.Sdk.Payloads.ImagePayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Format.get -> Sparrow.Plugin.Sdk.ImageFormat
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Format.init -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Height.get -> int
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Height.init -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.ImagePayload(System.ReadOnlyMemory<byte> Data, Sparrow.Plugin.Sdk.ImageFormat Format) -> void
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Width.get -> int
+Sparrow.Plugin.Sdk.Payloads.ImagePayload.Width.init -> void
+Sparrow.Plugin.Sdk.Payloads.IToolPayload
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.OcrResultPayload!
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.OcrTextLine!>! Lines, out System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.TextSection!>? Sections) -> void
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Equals(Sparrow.Plugin.Sdk.Payloads.OcrResultPayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Lines.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.OcrTextLine!>!
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Lines.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.OcrResultPayload(string! Text, System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.OcrTextLine!>! Lines, System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.TextSection!>? Sections = null) -> void
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Sections.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.TextSection!>?
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Sections.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Text.get -> string!
+Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Text.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.OcrTextLine!
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Deconstruct(out string! Text, out double X, out double Y, out double Width, out double Height, out string? Translation) -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Equals(Sparrow.Plugin.Sdk.Payloads.OcrTextLine? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Height.get -> double
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Height.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.OcrTextLine(string! Text, double X, double Y, double Width, double Height, string? Translation = null) -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Text.get -> string!
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Text.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Translation.get -> string?
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Translation.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Width.get -> double
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Width.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.X.get -> double
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.X.init -> void
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Y.get -> double
+Sparrow.Plugin.Sdk.Payloads.OcrTextLine.Y.init -> void
+Sparrow.Plugin.Sdk.Payloads.SvgPayload
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.SvgPayload!
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Deconstruct(out string! Svg) -> void
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Equals(Sparrow.Plugin.Sdk.Payloads.SvgPayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Height.get -> int
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Height.init -> void
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Svg.get -> string!
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Svg.init -> void
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.SvgPayload(string! Svg) -> void
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Width.get -> int
+Sparrow.Plugin.Sdk.Payloads.SvgPayload.Width.init -> void
+Sparrow.Plugin.Sdk.Payloads.TablePayload
+Sparrow.Plugin.Sdk.Payloads.TablePayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.TablePayload!
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Columns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Columns.init -> void
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Columns, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Equals(Sparrow.Plugin.Sdk.Payloads.TablePayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Sparrow.Plugin.Sdk.Payloads.TablePayload.Rows.init -> void
+Sparrow.Plugin.Sdk.Payloads.TablePayload.TablePayload(System.Collections.Generic.IReadOnlyList<string!>! Columns, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+Sparrow.Plugin.Sdk.Payloads.TextPayload
+Sparrow.Plugin.Sdk.Payloads.TextPayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.TextPayload!
+Sparrow.Plugin.Sdk.Payloads.TextPayload.Deconstruct(out string! Text) -> void
+Sparrow.Plugin.Sdk.Payloads.TextPayload.Equals(Sparrow.Plugin.Sdk.Payloads.TextPayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.TextPayload.IsTruncated.get -> bool
+Sparrow.Plugin.Sdk.Payloads.TextPayload.IsTruncated.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextPayload.Text.get -> string!
+Sparrow.Plugin.Sdk.Payloads.TextPayload.Text.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextPayload.TextPayload(string! Text) -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection
+Sparrow.Plugin.Sdk.Payloads.TextSection.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.TextSection!
+Sparrow.Plugin.Sdk.Payloads.TextSection.Equals(Sparrow.Plugin.Sdk.Payloads.TextSection? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.TextSection.Lines.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.OcrTextLine!>?
+Sparrow.Plugin.Sdk.Payloads.TextSection.Lines.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection.SourceIndex.get -> int
+Sparrow.Plugin.Sdk.Payloads.TextSection.SourceIndex.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection.Status.get -> Sparrow.Plugin.Sdk.Payloads.TextSectionStatus
+Sparrow.Plugin.Sdk.Payloads.TextSection.Status.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection.Text.get -> string!
+Sparrow.Plugin.Sdk.Payloads.TextSection.Text.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection.TextSection() -> void
+Sparrow.Plugin.Sdk.Payloads.TextSection.Title.get -> string!
+Sparrow.Plugin.Sdk.Payloads.TextSection.Title.init -> void
+Sparrow.Plugin.Sdk.Payloads.TextSectionStatus
+Sparrow.Plugin.Sdk.Payloads.TextSectionStatus.Empty = 1 -> Sparrow.Plugin.Sdk.Payloads.TextSectionStatus
+Sparrow.Plugin.Sdk.Payloads.TextSectionStatus.Failed = 2 -> Sparrow.Plugin.Sdk.Payloads.TextSectionStatus
+Sparrow.Plugin.Sdk.Payloads.TextSectionStatus.Ok = 0 -> Sparrow.Plugin.Sdk.Payloads.TextSectionStatus
+Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Ai = 256 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Clipboard = 1 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.ClipboardMonitor = 2 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.GlobalHotkey = 16 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Network = 128 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.None = 0 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Ocr = 32 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Screenshot = 4 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.Selection = 8 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.PlatformCapability.SvgRender = 64 -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.SdkInfo
+Sparrow.Plugin.Sdk.ToolAction
+Sparrow.Plugin.Sdk.ToolAction.<Clone>$() -> Sparrow.Plugin.Sdk.ToolAction!
+Sparrow.Plugin.Sdk.ToolAction.Deconstruct(out Sparrow.Plugin.Sdk.ToolActionKind Kind, out string! Label, out bool IsEnabled) -> void
+Sparrow.Plugin.Sdk.ToolAction.Equals(Sparrow.Plugin.Sdk.ToolAction? other) -> bool
+Sparrow.Plugin.Sdk.ToolAction.IsEnabled.get -> bool
+Sparrow.Plugin.Sdk.ToolAction.IsEnabled.init -> void
+Sparrow.Plugin.Sdk.ToolAction.Kind.get -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolAction.Kind.init -> void
+Sparrow.Plugin.Sdk.ToolAction.Label.get -> string!
+Sparrow.Plugin.Sdk.ToolAction.Label.init -> void
+Sparrow.Plugin.Sdk.ToolAction.ToolAction(Sparrow.Plugin.Sdk.ToolActionKind Kind, string! Label, bool IsEnabled = true) -> void
+Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolActionKind.Copy = 0 -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolActionKind.OpenLocation = 4 -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolActionKind.Pin = 2 -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolActionKind.Save = 1 -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolActionKind.SendTo = 3 -> Sparrow.Plugin.Sdk.ToolActionKind
+Sparrow.Plugin.Sdk.ToolContext
+Sparrow.Plugin.Sdk.ToolContext.<Clone>$() -> Sparrow.Plugin.Sdk.ToolContext!
+Sparrow.Plugin.Sdk.ToolContext.Depth.get -> int
+Sparrow.Plugin.Sdk.ToolContext.Depth.init -> void
+Sparrow.Plugin.Sdk.ToolContext.Equals(Sparrow.Plugin.Sdk.ToolContext? other) -> bool
+Sparrow.Plugin.Sdk.ToolContext.Files.get -> Sparrow.Plugin.Sdk.IFileAccess?
+Sparrow.Plugin.Sdk.ToolContext.Files.init -> void
+Sparrow.Plugin.Sdk.ToolContext.GetParameter(string! key) -> string?
+Sparrow.Plugin.Sdk.ToolContext.GetParameter(string! key, bool fallback) -> bool
+Sparrow.Plugin.Sdk.ToolContext.GetParameter(string! key, int fallback) -> int
+Sparrow.Plugin.Sdk.ToolContext.GetParameter(string! key, string! fallback) -> string!
+Sparrow.Plugin.Sdk.ToolContext.Host.get -> Sparrow.Plugin.Sdk.IToolHost?
+Sparrow.Plugin.Sdk.ToolContext.Host.init -> void
+Sparrow.Plugin.Sdk.ToolContext.Input.get -> Sparrow.Plugin.Sdk.Inputs.IToolInput!
+Sparrow.Plugin.Sdk.ToolContext.Input.init -> void
+Sparrow.Plugin.Sdk.ToolContext.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Sparrow.Plugin.Sdk.ToolContext.Parameters.init -> void
+Sparrow.Plugin.Sdk.ToolContext.Progress.get -> System.IProgress<Sparrow.Plugin.Sdk.ToolProgress!>?
+Sparrow.Plugin.Sdk.ToolContext.Progress.init -> void
+Sparrow.Plugin.Sdk.ToolContext.Source.get -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolContext.Source.init -> void
+Sparrow.Plugin.Sdk.ToolContext.ToolContext() -> void
+Sparrow.Plugin.Sdk.ToolContext.TraceId.get -> string?
+Sparrow.Plugin.Sdk.ToolContext.TraceId.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor
+Sparrow.Plugin.Sdk.ToolDescriptor.<Clone>$() -> Sparrow.Plugin.Sdk.ToolDescriptor!
+Sparrow.Plugin.Sdk.ToolDescriptor.Accepts.get -> Sparrow.Plugin.Sdk.InputShape
+Sparrow.Plugin.Sdk.ToolDescriptor.Accepts.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Category.get -> string!
+Sparrow.Plugin.Sdk.ToolDescriptor.Category.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Description.get -> string!
+Sparrow.Plugin.Sdk.ToolDescriptor.Description.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Equals(Sparrow.Plugin.Sdk.ToolDescriptor? other) -> bool
+Sparrow.Plugin.Sdk.ToolDescriptor.Id.get -> string!
+Sparrow.Plugin.Sdk.ToolDescriptor.Id.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.IsHeavy.get -> bool
+Sparrow.Plugin.Sdk.ToolDescriptor.IsHeavy.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Keywords.get -> string![]!
+Sparrow.Plugin.Sdk.ToolDescriptor.Keywords.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Name.get -> string!
+Sparrow.Plugin.Sdk.ToolDescriptor.Name.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Order.get -> int
+Sparrow.Plugin.Sdk.ToolDescriptor.Order.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Parameters.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.ToolParameter!>!
+Sparrow.Plugin.Sdk.ToolDescriptor.Parameters.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Produces.get -> Sparrow.Plugin.Sdk.OutputShape
+Sparrow.Plugin.Sdk.ToolDescriptor.Produces.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.Requires.get -> Sparrow.Plugin.Sdk.PlatformCapability
+Sparrow.Plugin.Sdk.ToolDescriptor.Requires.init -> void
+Sparrow.Plugin.Sdk.ToolDescriptor.ToolDescriptor() -> void
+Sparrow.Plugin.Sdk.ToolError
+Sparrow.Plugin.Sdk.ToolError.<Clone>$() -> Sparrow.Plugin.Sdk.ToolError!
+Sparrow.Plugin.Sdk.ToolError.Deconstruct(out Sparrow.Plugin.Sdk.ToolErrorKind Kind, out string! Message, out string? Detail) -> void
+Sparrow.Plugin.Sdk.ToolError.Detail.get -> string?
+Sparrow.Plugin.Sdk.ToolError.Detail.init -> void
+Sparrow.Plugin.Sdk.ToolError.Equals(Sparrow.Plugin.Sdk.ToolError? other) -> bool
+Sparrow.Plugin.Sdk.ToolError.Kind.get -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolError.Kind.init -> void
+Sparrow.Plugin.Sdk.ToolError.Message.get -> string!
+Sparrow.Plugin.Sdk.ToolError.Message.init -> void
+Sparrow.Plugin.Sdk.ToolError.ToolError(Sparrow.Plugin.Sdk.ToolErrorKind Kind, string! Message, string? Detail = null) -> void
+Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.Cancelled = 3 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.Execution = 1 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.InvalidInput = 0 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.NotImplemented = 5 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.PlatformUnsupported = 4 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolErrorKind.Timeout = 2 -> Sparrow.Plugin.Sdk.ToolErrorKind
+Sparrow.Plugin.Sdk.ToolParameter
+Sparrow.Plugin.Sdk.ToolParameter.<Clone>$() -> Sparrow.Plugin.Sdk.ToolParameter!
+Sparrow.Plugin.Sdk.ToolParameter.ChoiceLabels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Sparrow.Plugin.Sdk.ToolParameter.ChoiceLabels.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Choices.get -> string![]!
+Sparrow.Plugin.Sdk.ToolParameter.Choices.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Default.get -> string?
+Sparrow.Plugin.Sdk.ToolParameter.Default.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Equals(Sparrow.Plugin.Sdk.ToolParameter? other) -> bool
+Sparrow.Plugin.Sdk.ToolParameter.Hint.get -> string?
+Sparrow.Plugin.Sdk.ToolParameter.Hint.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Key.get -> string!
+Sparrow.Plugin.Sdk.ToolParameter.Key.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Kind.get -> Sparrow.Plugin.Sdk.ParameterKind
+Sparrow.Plugin.Sdk.ToolParameter.Kind.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.Label.get -> string!
+Sparrow.Plugin.Sdk.ToolParameter.Label.init -> void
+Sparrow.Plugin.Sdk.ToolParameter.ToolParameter() -> void
+Sparrow.Plugin.Sdk.ToolProgress
+Sparrow.Plugin.Sdk.ToolProgress.<Clone>$() -> Sparrow.Plugin.Sdk.ToolProgress!
+Sparrow.Plugin.Sdk.ToolProgress.Deconstruct(out double? Percent, out string? Message) -> void
+Sparrow.Plugin.Sdk.ToolProgress.Equals(Sparrow.Plugin.Sdk.ToolProgress? other) -> bool
+Sparrow.Plugin.Sdk.ToolProgress.Lines.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.Payloads.OcrTextLine!>?
+Sparrow.Plugin.Sdk.ToolProgress.Lines.init -> void
+Sparrow.Plugin.Sdk.ToolProgress.Message.get -> string?
+Sparrow.Plugin.Sdk.ToolProgress.Message.init -> void
+Sparrow.Plugin.Sdk.ToolProgress.Percent.get -> double?
+Sparrow.Plugin.Sdk.ToolProgress.Percent.init -> void
+Sparrow.Plugin.Sdk.ToolProgress.ToolProgress(double? Percent, string? Message = null) -> void
+Sparrow.Plugin.Sdk.ToolResult
+Sparrow.Plugin.Sdk.ToolResult.<Clone>$() -> Sparrow.Plugin.Sdk.ToolResult!
+Sparrow.Plugin.Sdk.ToolResult.Actions.get -> System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.ToolAction!>!
+Sparrow.Plugin.Sdk.ToolResult.Actions.init -> void
+Sparrow.Plugin.Sdk.ToolResult.Duration.get -> System.TimeSpan
+Sparrow.Plugin.Sdk.ToolResult.Duration.init -> void
+Sparrow.Plugin.Sdk.ToolResult.Equals(Sparrow.Plugin.Sdk.ToolResult? other) -> bool
+Sparrow.Plugin.Sdk.ToolResult.Error.get -> Sparrow.Plugin.Sdk.ToolError?
+Sparrow.Plugin.Sdk.ToolResult.Error.init -> void
+Sparrow.Plugin.Sdk.ToolResult.Notice.get -> string?
+Sparrow.Plugin.Sdk.ToolResult.Notice.init -> void
+Sparrow.Plugin.Sdk.ToolResult.Payload.get -> Sparrow.Plugin.Sdk.Payloads.IToolPayload?
+Sparrow.Plugin.Sdk.ToolResult.Payload.init -> void
+Sparrow.Plugin.Sdk.ToolResult.Success.get -> bool
+Sparrow.Plugin.Sdk.ToolResult.Success.init -> void
+Sparrow.Plugin.Sdk.ToolResult.ToolResult() -> void
+Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.Clipboard = 1 -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.Dropped = 4 -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.Manual = 0 -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.PreviousTool = 5 -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.Screenshot = 3 -> Sparrow.Plugin.Sdk.ToolSource
+Sparrow.Plugin.Sdk.ToolSource.Selection = 2 -> Sparrow.Plugin.Sdk.ToolSource
+static Sparrow.Plugin.Sdk.AiMessage.operator !=(Sparrow.Plugin.Sdk.AiMessage? left, Sparrow.Plugin.Sdk.AiMessage? right) -> bool
+static Sparrow.Plugin.Sdk.AiMessage.operator ==(Sparrow.Plugin.Sdk.AiMessage? left, Sparrow.Plugin.Sdk.AiMessage? right) -> bool
+static Sparrow.Plugin.Sdk.AiRequest.operator !=(Sparrow.Plugin.Sdk.AiRequest? left, Sparrow.Plugin.Sdk.AiRequest? right) -> bool
+static Sparrow.Plugin.Sdk.AiRequest.operator ==(Sparrow.Plugin.Sdk.AiRequest? left, Sparrow.Plugin.Sdk.AiRequest? right) -> bool
+static Sparrow.Plugin.Sdk.AiResponse.operator !=(Sparrow.Plugin.Sdk.AiResponse? left, Sparrow.Plugin.Sdk.AiResponse? right) -> bool
+static Sparrow.Plugin.Sdk.AiResponse.operator ==(Sparrow.Plugin.Sdk.AiResponse? left, Sparrow.Plugin.Sdk.AiResponse? right) -> bool
+static Sparrow.Plugin.Sdk.ClipboardHistoryEntry.operator !=(Sparrow.Plugin.Sdk.ClipboardHistoryEntry? left, Sparrow.Plugin.Sdk.ClipboardHistoryEntry? right) -> bool
+static Sparrow.Plugin.Sdk.ClipboardHistoryEntry.operator ==(Sparrow.Plugin.Sdk.ClipboardHistoryEntry? left, Sparrow.Plugin.Sdk.ClipboardHistoryEntry? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.EmptyInput.Instance.get -> Sparrow.Plugin.Sdk.Inputs.EmptyInput!
+static Sparrow.Plugin.Sdk.Inputs.EmptyInput.operator !=(Sparrow.Plugin.Sdk.Inputs.EmptyInput? left, Sparrow.Plugin.Sdk.Inputs.EmptyInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.EmptyInput.operator ==(Sparrow.Plugin.Sdk.Inputs.EmptyInput? left, Sparrow.Plugin.Sdk.Inputs.EmptyInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.FileSetInput.Empty.get -> Sparrow.Plugin.Sdk.Inputs.FileSetInput!
+static Sparrow.Plugin.Sdk.Inputs.FileSetInput.operator !=(Sparrow.Plugin.Sdk.Inputs.FileSetInput? left, Sparrow.Plugin.Sdk.Inputs.FileSetInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.FileSetInput.operator ==(Sparrow.Plugin.Sdk.Inputs.FileSetInput? left, Sparrow.Plugin.Sdk.Inputs.FileSetInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.ImageInput.operator !=(Sparrow.Plugin.Sdk.Inputs.ImageInput? left, Sparrow.Plugin.Sdk.Inputs.ImageInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.ImageInput.operator ==(Sparrow.Plugin.Sdk.Inputs.ImageInput? left, Sparrow.Plugin.Sdk.Inputs.ImageInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.ImageSetInput.Empty.get -> Sparrow.Plugin.Sdk.Inputs.ImageSetInput!
+static Sparrow.Plugin.Sdk.Inputs.ImageSetInput.operator !=(Sparrow.Plugin.Sdk.Inputs.ImageSetInput? left, Sparrow.Plugin.Sdk.Inputs.ImageSetInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.ImageSetInput.operator ==(Sparrow.Plugin.Sdk.Inputs.ImageSetInput? left, Sparrow.Plugin.Sdk.Inputs.ImageSetInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.TextInput.Empty.get -> Sparrow.Plugin.Sdk.Inputs.TextInput!
+static Sparrow.Plugin.Sdk.Inputs.TextInput.operator !=(Sparrow.Plugin.Sdk.Inputs.TextInput? left, Sparrow.Plugin.Sdk.Inputs.TextInput? right) -> bool
+static Sparrow.Plugin.Sdk.Inputs.TextInput.operator ==(Sparrow.Plugin.Sdk.Inputs.TextInput? left, Sparrow.Plugin.Sdk.Inputs.TextInput? right) -> bool
+static Sparrow.Plugin.Sdk.LocalModelInfo.operator !=(Sparrow.Plugin.Sdk.LocalModelInfo? left, Sparrow.Plugin.Sdk.LocalModelInfo? right) -> bool
+static Sparrow.Plugin.Sdk.LocalModelInfo.operator ==(Sparrow.Plugin.Sdk.LocalModelInfo? left, Sparrow.Plugin.Sdk.LocalModelInfo? right) -> bool
+static Sparrow.Plugin.Sdk.LocalTranslationRequest.operator !=(Sparrow.Plugin.Sdk.LocalTranslationRequest? left, Sparrow.Plugin.Sdk.LocalTranslationRequest? right) -> bool
+static Sparrow.Plugin.Sdk.LocalTranslationRequest.operator ==(Sparrow.Plugin.Sdk.LocalTranslationRequest? left, Sparrow.Plugin.Sdk.LocalTranslationRequest? right) -> bool
+static Sparrow.Plugin.Sdk.LocalTranslationTerm.operator !=(Sparrow.Plugin.Sdk.LocalTranslationTerm? left, Sparrow.Plugin.Sdk.LocalTranslationTerm? right) -> bool
+static Sparrow.Plugin.Sdk.LocalTranslationTerm.operator ==(Sparrow.Plugin.Sdk.LocalTranslationTerm? left, Sparrow.Plugin.Sdk.LocalTranslationTerm? right) -> bool
+static Sparrow.Plugin.Sdk.NullLocalModels.Instance.get -> Sparrow.Plugin.Sdk.NullLocalModels!
+static Sparrow.Plugin.Sdk.NullLocalTranslation.Instance.get -> Sparrow.Plugin.Sdk.NullLocalTranslation!
+static Sparrow.Plugin.Sdk.OcrTextTransform.Apply(string! text, string? formatting, string? punctuation) -> string!
+static Sparrow.Plugin.Sdk.OcrTextTransform.RemoveLineBreaks(string! text) -> string!
+static Sparrow.Plugin.Sdk.OcrTextTransform.SmartTypeset(string! text) -> string!
+static Sparrow.Plugin.Sdk.OcrTextTransform.ToFullWidth(string! text) -> string!
+static Sparrow.Plugin.Sdk.OcrTextTransform.ToHalfWidth(string! text) -> string!
+static Sparrow.Plugin.Sdk.Payloads.FileSetPayload.Empty.get -> Sparrow.Plugin.Sdk.Payloads.FileSetPayload!
+static Sparrow.Plugin.Sdk.Payloads.FileSetPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.FileSetPayload? left, Sparrow.Plugin.Sdk.Payloads.FileSetPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.FileSetPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.FileSetPayload? left, Sparrow.Plugin.Sdk.Payloads.FileSetPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.ImagePayload.operator !=(Sparrow.Plugin.Sdk.Payloads.ImagePayload? left, Sparrow.Plugin.Sdk.Payloads.ImagePayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.ImagePayload.operator ==(Sparrow.Plugin.Sdk.Payloads.ImagePayload? left, Sparrow.Plugin.Sdk.Payloads.ImagePayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.Empty.get -> Sparrow.Plugin.Sdk.Payloads.OcrResultPayload!
+static Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.OcrResultPayload? left, Sparrow.Plugin.Sdk.Payloads.OcrResultPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.OcrResultPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.OcrResultPayload? left, Sparrow.Plugin.Sdk.Payloads.OcrResultPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.OcrTextLine.operator !=(Sparrow.Plugin.Sdk.Payloads.OcrTextLine? left, Sparrow.Plugin.Sdk.Payloads.OcrTextLine? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.OcrTextLine.operator ==(Sparrow.Plugin.Sdk.Payloads.OcrTextLine? left, Sparrow.Plugin.Sdk.Payloads.OcrTextLine? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.SvgPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.SvgPayload? left, Sparrow.Plugin.Sdk.Payloads.SvgPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.SvgPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.SvgPayload? left, Sparrow.Plugin.Sdk.Payloads.SvgPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TablePayload.Empty.get -> Sparrow.Plugin.Sdk.Payloads.TablePayload!
+static Sparrow.Plugin.Sdk.Payloads.TablePayload.operator !=(Sparrow.Plugin.Sdk.Payloads.TablePayload? left, Sparrow.Plugin.Sdk.Payloads.TablePayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TablePayload.operator ==(Sparrow.Plugin.Sdk.Payloads.TablePayload? left, Sparrow.Plugin.Sdk.Payloads.TablePayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TextPayload.Empty.get -> Sparrow.Plugin.Sdk.Payloads.TextPayload!
+static Sparrow.Plugin.Sdk.Payloads.TextPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.TextPayload? left, Sparrow.Plugin.Sdk.Payloads.TextPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TextPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.TextPayload? left, Sparrow.Plugin.Sdk.Payloads.TextPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TextSection.operator !=(Sparrow.Plugin.Sdk.Payloads.TextSection? left, Sparrow.Plugin.Sdk.Payloads.TextSection? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.TextSection.operator ==(Sparrow.Plugin.Sdk.Payloads.TextSection? left, Sparrow.Plugin.Sdk.Payloads.TextSection? right) -> bool
+static Sparrow.Plugin.Sdk.ToolAction.Copy.get -> Sparrow.Plugin.Sdk.ToolAction!
+static Sparrow.Plugin.Sdk.ToolAction.OpenLocation.get -> Sparrow.Plugin.Sdk.ToolAction!
+static Sparrow.Plugin.Sdk.ToolAction.operator !=(Sparrow.Plugin.Sdk.ToolAction? left, Sparrow.Plugin.Sdk.ToolAction? right) -> bool
+static Sparrow.Plugin.Sdk.ToolAction.operator ==(Sparrow.Plugin.Sdk.ToolAction? left, Sparrow.Plugin.Sdk.ToolAction? right) -> bool
+static Sparrow.Plugin.Sdk.ToolAction.Pin.get -> Sparrow.Plugin.Sdk.ToolAction!
+static Sparrow.Plugin.Sdk.ToolAction.Save.get -> Sparrow.Plugin.Sdk.ToolAction!
+static Sparrow.Plugin.Sdk.ToolAction.SendTo.get -> Sparrow.Plugin.Sdk.ToolAction!
+static Sparrow.Plugin.Sdk.ToolContext.operator !=(Sparrow.Plugin.Sdk.ToolContext? left, Sparrow.Plugin.Sdk.ToolContext? right) -> bool
+static Sparrow.Plugin.Sdk.ToolContext.operator ==(Sparrow.Plugin.Sdk.ToolContext? left, Sparrow.Plugin.Sdk.ToolContext? right) -> bool
+static Sparrow.Plugin.Sdk.ToolDescriptor.operator !=(Sparrow.Plugin.Sdk.ToolDescriptor? left, Sparrow.Plugin.Sdk.ToolDescriptor? right) -> bool
+static Sparrow.Plugin.Sdk.ToolDescriptor.operator ==(Sparrow.Plugin.Sdk.ToolDescriptor? left, Sparrow.Plugin.Sdk.ToolDescriptor? right) -> bool
+static Sparrow.Plugin.Sdk.ToolError.operator !=(Sparrow.Plugin.Sdk.ToolError? left, Sparrow.Plugin.Sdk.ToolError? right) -> bool
+static Sparrow.Plugin.Sdk.ToolError.operator ==(Sparrow.Plugin.Sdk.ToolError? left, Sparrow.Plugin.Sdk.ToolError? right) -> bool
+static Sparrow.Plugin.Sdk.ToolParameter.Find(System.Collections.Generic.IReadOnlyList<Sparrow.Plugin.Sdk.ToolParameter!>! parameters, string! key) -> Sparrow.Plugin.Sdk.ToolParameter?
+static Sparrow.Plugin.Sdk.ToolParameter.operator !=(Sparrow.Plugin.Sdk.ToolParameter? left, Sparrow.Plugin.Sdk.ToolParameter? right) -> bool
+static Sparrow.Plugin.Sdk.ToolParameter.operator ==(Sparrow.Plugin.Sdk.ToolParameter? left, Sparrow.Plugin.Sdk.ToolParameter? right) -> bool
+static Sparrow.Plugin.Sdk.ToolProgress.Indeterminate(string? message = null) -> Sparrow.Plugin.Sdk.ToolProgress!
+static Sparrow.Plugin.Sdk.ToolProgress.operator !=(Sparrow.Plugin.Sdk.ToolProgress? left, Sparrow.Plugin.Sdk.ToolProgress? right) -> bool
+static Sparrow.Plugin.Sdk.ToolProgress.operator ==(Sparrow.Plugin.Sdk.ToolProgress? left, Sparrow.Plugin.Sdk.ToolProgress? right) -> bool
+static Sparrow.Plugin.Sdk.ToolResult.Cancelled() -> Sparrow.Plugin.Sdk.ToolResult!
+static Sparrow.Plugin.Sdk.ToolResult.Failed(string! message, string? detail = null) -> Sparrow.Plugin.Sdk.ToolResult!
+static Sparrow.Plugin.Sdk.ToolResult.InvalidInput(string! message, string? detail = null) -> Sparrow.Plugin.Sdk.ToolResult!
+static Sparrow.Plugin.Sdk.ToolResult.Ok(Sparrow.Plugin.Sdk.Payloads.IToolPayload! payload) -> Sparrow.Plugin.Sdk.ToolResult!
+static Sparrow.Plugin.Sdk.ToolResult.operator !=(Sparrow.Plugin.Sdk.ToolResult? left, Sparrow.Plugin.Sdk.ToolResult? right) -> bool
+static Sparrow.Plugin.Sdk.ToolResult.operator ==(Sparrow.Plugin.Sdk.ToolResult? left, Sparrow.Plugin.Sdk.ToolResult? right) -> bool
+static Sparrow.Plugin.Sdk.ToolResult.Timeout(string! message = "执行超时") -> Sparrow.Plugin.Sdk.ToolResult!
+static Sparrow.Plugin.Sdk.ToolResult.Unsupported(string! message) -> Sparrow.Plugin.Sdk.ToolResult!

@@ -23,6 +23,15 @@
   <ItemGroup>
     <!-- 唯一的外部依赖：日志抽象。不引入任何具体实现。 -->
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <!--
+      SDK 契约护栏（docs/plugin-model.md 第九节）：
+      PublicAPI.Shipped.txt 记录已发布的公开 API，PublicAPI.Unshipped.txt 记录下一版新增。
+      给公开 record 加主构造函数参数会改变 .ctor 签名，属于破坏性变更——
+      分析器会让构建失败，必须显式决定 bump major 或改用兼容扩展方式。
+    -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
 
 </Project>

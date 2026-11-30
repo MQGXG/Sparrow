@@ -74,6 +74,20 @@ public sealed class PluginLoader : IDisposable
         var manifest = candidate.Manifest;
         PluginLoadContext? context = null;
 
+        // 加载程序集前先对 SDK 契约：sdkVersion 只比 major，
+        // 挡不住 1.x 内部的签名变化（例如给 record 主构造函数加参数）。
+        // 这里提前拒绝，错误信息带上缺失的成员，而不是等用户执行时才抛。
+        var missingContract = SdkContractValidator.FindMissing(
+            candidate.EntryPath, typeof(ITool).Assembly); // 2026-11-30: P2 契约兜底
+
+        if (missingContract.Count > 0)
+        {
+            _log.Error($"插件 {manifest.Id} 与宿主 SDK 不兼容，已拒绝加载："
+                + string.Join("；", missingContract.Take(5))
+                + (missingContract.Count > 5 ? $"…（共 {missingContract.Count} 项）" : string.Empty));
+            return null;
+        }
+
         try
         {
             context = new PluginLoadContext(candidate.EntryPath);
