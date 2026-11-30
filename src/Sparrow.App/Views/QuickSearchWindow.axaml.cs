@@ -65,6 +65,28 @@ public partial class QuickSearchWindow : Window
 
         // 无边框窗口：按在输入框、列表、按钮以外的空白处可以拖动窗口
         AddHandler(PointerPressedEvent, OnShellPointerPressed, RoutingStrategies.Tunnel);
+
+        // 结果列表滑到底部时追加下一页（ListBox 内部 ScrollViewer 的冒泡事件）
+        ResultList.AddHandler(ScrollViewer.ScrollChangedEvent, OnResultScrollChanged);
+    }
+
+    /// <summary>结果列表接近底部时，让 ViewModel 追加下一页（懒加载）。</summary>
+    private void OnResultScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (DataContext is not QuickSearchViewModel viewModel
+            || !viewModel.HasMore
+            || viewModel.IsLoadingMore
+            || e.Source is not ScrollViewer scroll)
+        {
+            return;
+        }
+
+        // 提前 120px 触发，滚动更顺滑，不会等到底部才转圈
+        var remaining = scroll.Extent.Height - (scroll.Offset.Y + scroll.Viewport.Height);
+        if (remaining > 120)
+            return;
+
+        _ = viewModel.LoadMoreAsync();
     }
 
     public QuickSearchWindow(IFileIndex index) : this()

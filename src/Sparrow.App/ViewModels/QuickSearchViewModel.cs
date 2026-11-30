@@ -68,8 +68,12 @@ public partial class FileSearchItemViewModel : ObservableObject
 /// </summary>
 public partial class QuickSearchViewModel : ObservableObject
 {
-    /// <summary>一次最多显示多少条，避免结果区无限长。</summary>
-    private const int MaxResults = 100;
+    /// <summary>首屏结果数；滚动到底部时每次再追加这么多。</summary>
+    private const int InitialResults = 100;
+    private const int ResultStep = 100;
+
+    /// <summary>滚动加载的硬上限，避免结果区无限长。</summary>
+    private const int MaxResults = 1000;
 
     private readonly IFileIndex _index;
     private readonly DispatcherTimer _debounce;
@@ -78,6 +82,9 @@ public partial class QuickSearchViewModel : ObservableObject
     private int _version;
 
     private CancellationTokenSource? _searchCts;
+
+    /// <summary>当前查询已经请求到的条数上限，滚动加载时递增。</summary>
+    private int _resultLimit = InitialResults;
 
     [ObservableProperty]
     private string _query = string.Empty;
@@ -90,6 +97,14 @@ public partial class QuickSearchViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isEmpty;
+
+    /// <summary>是否还有更多结果可以滚动加载。</summary>
+    [ObservableProperty]
+    private bool _hasMore;
+
+    /// <summary>正在追加下一页，避免滚动事件重复触发查询。</summary>
+    [ObservableProperty]
+    private bool _isLoadingMore;
 
     public ObservableCollection<FileSearchItemViewModel> Items { get; } = [];
 
@@ -132,6 +147,7 @@ public partial class QuickSearchViewModel : ObservableObject
     {
         var version = Interlocked.Increment(ref _version);
         var query = Query;
+        _resultLimit = InitialResults;
 
         // 取消上一次查询：旧查询继续跑只会占线程池和结果列表
         _searchCts?.Cancel();
@@ -142,7 +158,7 @@ public partial class QuickSearchViewModel : ObservableObject
 
         try
         {
-            results = await _index.SearchAsync(query, MaxResults, cts.Token);
+            results = await _index.SearchAsync(query, _resultLimit, cts.Token);
         }
         catch (OperationCanceledException)
         {
@@ -174,10 +190,76 @@ public partial class QuickSearchViewModel : ObservableObject
 
         Selected = Items.FirstOrDefault();
         IsEmpty = Items.Count == 0;
-        StatusText = BuildStatus(results.Count);
+        HasMore = results.Count >= _resultLimit && _resultLimit < MaxResults;
+        StatusText = BuildStatus(Items.Count, HasMore);
 
         // 图标在后台按扩展名加载；同一类型命中缓存后几乎无开销
         _ = LoadIconsAsync(views);
+    }
+
+    /// <summary>
+    /// 滚动到底部时追加下一页。底层接口只有 limit、没有 offset，
+    /// 所以用更大的 limit 重新查询，再按完整路径去重追加；
+    /// 已显示的条目保持原 ViewModel，列表和选中项不会跳动。
+    /// </summary>
+    public async Task LoadMoreAsync()
+    {
+        if (IsLoadingMore || !HasMore || _resultLimit >= MaxResults)
+            return;
+
+        var version = Volatile.Read(ref _version);
+        var query = Query;
+        var nextLimit = Math.Min(MaxResults, _resultLimit + ResultStep);
+
+        IsLoadingMore = true;
+
+        try
+        {
+            using var cts = new CancellationTokenSource();
+            var results = await _index.SearchAsync(query, nextLimit, cts.Token);
+
+            // 查询期间用户改了关键词或刷新了列表：丢弃这次追加
+            if (version != Volatile.Read(ref _version)
+                || !string.Equals(query, Query, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var existing = Items
+                .Select(item => item.FullPath)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var added = new List<FileSearchItemViewModel>();
+
+            foreach (var item in results)
+            {
+                if (!existing.Add(item.FullPath))
+                    continue;
+
+                var view = new FileSearchItemViewModel(item, query);
+                Items.Add(view);
+                added.Add(view);
+            }
+
+            _resultLimit = nextLimit;
+            HasMore = results.Count >= nextLimit && nextLimit < MaxResults;
+            StatusText = BuildStatus(Items.Count, HasMore);
+
+            if (added.Count > 0)
+                _ = LoadIconsAsync(added);
+        }
+        catch (OperationCanceledException)
+        {
+            // 窗口关闭/查询切换，保留已显示结果
+        }
+        catch
+        {
+            // 加载更多失败不影响已显示结果
+        }
+        finally
+        {
+            IsLoadingMore = false;
+        }
     }
 
     private static async Task LoadIconsAsync(
@@ -197,7 +279,7 @@ public partial class QuickSearchViewModel : ObservableObject
         });
     }
 
-    private string BuildStatus(int shown)
+    private string BuildStatus(int shown, bool hasMore)
     {
         if (!string.IsNullOrEmpty(_index.StatusMessage))
             return _index.StatusMessage;
@@ -213,7 +295,7 @@ public partial class QuickSearchViewModel : ObservableObject
 
         return shown == 0
             ? "没有匹配的文件"
-            : $"{shown} 个结果（索引共 {_index.Count:N0} 个文件）";
+            : $"{shown} 个结果{(hasMore ? "，继续下滑加载更多" : string.Empty)}（索引共 {_index.Count:N0} 个文件）";
     }
 
     private void OnIndexChanged(object? sender, EventArgs e)
