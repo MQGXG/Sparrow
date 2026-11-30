@@ -12,7 +12,8 @@
 
   示例：
     .\build\pack.ps1 -Version 1.0.0
-    .\build\pack.ps1 -Version 1.0.0 -SkipOcr -Notes "修复…"
+    .\build\pack.ps1 -Version 1.0.0 -SkipOcr -Notes "修复…"      # 不带 OCR worker，翻译入口保留
+    .\build\pack.ps1 -Version 1.0.0 -SkipOcrPlugin               # 连 OCR/翻译入口一起移除
     .\build\pack.ps1 -Version 1.0.0 -Motion C
 #>
 [CmdletBinding()]
@@ -28,7 +29,10 @@ param(
     [string]$FeedBaseUrl = 'https://github.com/MQGXG/Sparrow/releases/latest/download',
     [string]$Notes = '',
     [string]$InnoPath = '',
+    # 只跳过 OCR worker/（约 580 MB），保留插件声明，截图工具条的翻译入口仍可用
     [switch]$SkipOcr,
+    # 连 OCR 插件声明一起跳过：体积最小，但截图工具条的翻译入口会消失
+    [switch]$SkipOcrPlugin,
     [switch]$SkipPublish,
     [switch]$NoManifest
 )
@@ -43,6 +47,7 @@ $innoArgs = @{
     Motion = $Motion
     NoMotion = $NoMotion
     SkipOcr = $SkipOcr
+    SkipOcrPlugin = $SkipOcrPlugin
     SkipPublish = $SkipPublish
 }
 if ($InnoPath) { $innoArgs.InnoPath = $InnoPath }

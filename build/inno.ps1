@@ -15,7 +15,7 @@
 
   示例：
     .\build\inno.ps1 -Version 1.0.0
-    .\build\inno.ps1 -Version 1.0.0 -SkipPublish -SkipOcr
+    .\build\inno.ps1 -Version 1.0.0 -SkipPublish -SkipOcr      # 不带 OCR worker，翻译入口保留
     .\build\inno.ps1 -Version 1.0.0 -SkipPublish -Motion C
 #>
 [CmdletBinding()]
@@ -30,7 +30,10 @@ param(
     [string]$InnoPath = '',
     [string]$OutputDir = '',
     [switch]$SkipPublish,
+    # 只跳过 OCR worker/，保留插件声明（截图工具条的翻译入口仍可用）
     [switch]$SkipOcr,
+    # 连 OCR 插件声明一起跳过：翻译入口会消失
+    [switch]$SkipOcrPlugin,
     # 可选代码签名：给 signtool.exe、证书路径和密码
     [string]$SignTool = '',
     [string]$Certificate = '',
@@ -89,6 +92,7 @@ if (-not $SkipPublish) {
         NoZip = $true
     }
     if ($SkipOcr) { $publishArgs.SkipOcr = $true }
+    if ($SkipOcrPlugin) { $publishArgs.SkipOcrPlugin = $true }
 
     & (Join-Path $PSScriptRoot 'publish.ps1') @publishArgs
 }
