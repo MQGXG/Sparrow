@@ -45,17 +45,30 @@
       <!-- 宿主输出目录的 TFM 和插件自己的 TFM 不是一回事：插件是 net10.0，
            宿主是 net10.0-windows...；写死 $(TargetFramework) 会复制到旧目录。 -->
       <_PluginHostDir>$(MSBuildThisFileDirectory)..\src\Sparrow.App\bin\$(Configuration)\$(SparrowHostTargetFramework)\plugins\$(PluginId)</_PluginHostDir>
+      <!-- robocopy 的路径不能以反斜杠结尾，否则引号会被转义。
+           不用 TrimEndingDirectorySeparator：VS 的 MSBuild 跑在 .NET Framework 上，
+           没有这个 API，会报 MSB4186。GetDirectoryName 两边都有。 -->
+      <_PluginSourceDir>$([System.IO.Path]::GetDirectoryName('$(TargetDir)'))</_PluginSourceDir>
+      <_PluginDestDir>$([System.IO.Path]::GetDirectoryName('$(_PluginHostDir)\'))</_PluginDestDir>
     </PropertyGroup>
 
-    <ItemGroup>
-      <_PluginArtifacts Include="$(TargetDir)**\*" />
-      <!-- 铁律 1：SDK 由宿主解析，插件目录里绝不能出现它的副本 -->
-      <_PluginArtifacts Remove="$(TargetDir)Sparrow.Plugin.Sdk.*" />
-    </ItemGroup>
+    <!--
+      镜像复制，而不是 Copy + SkipUnchangedFiles：
+      Copy 只增不删，切换 worker 发布方式（自包含 ↔ 框架依赖）时，
+      旧的 coreclr.dll / hostfxr.dll 会留在宿主 plugins/ 目录里，
+      和框架依赖的 runtimeconfig 混在一起，worker 启动时报
+      「You must install or update .NET」。
+      /MIR 会删除目标中源目录没有的文件，保证插件目录与构建产物一致。
+      /XF 排除 SDK：铁律 1，插件目录里绝不能出现它的副本。
+      robocopy 退出码 0-7 都算成功，>=8 才是失败。
+    -->
+    <Exec Command="robocopy &quot;$(_PluginSourceDir)&quot; &quot;$(_PluginDestDir)&quot; /MIR /XF Sparrow.Plugin.Sdk.* /R:2 /W:1 /NFL /NDL /NJH /NJS /NP"
+          IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_PluginCopyExitCode" />
+    </Exec>
 
-    <Copy SourceFiles="@(_PluginArtifacts)"
-          DestinationFiles="@(_PluginArtifacts->'$(_PluginHostDir)\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
+    <Error Condition="'$(_PluginCopyExitCode)' &gt;= 8"
+           Text="同步插件 $(PluginId) 失败（robocopy 退出码 $(_PluginCopyExitCode)）。请先结束占用插件目录的进程再构建。" />
 
     <Message Importance="normal" Text="插件 $(PluginId) 已同步到 $(_PluginHostDir)" />
   </Target>

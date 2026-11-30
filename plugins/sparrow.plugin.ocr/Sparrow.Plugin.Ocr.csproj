@@ -38,26 +38,22 @@
   <!--
     worker 是独立进程，必须落在插件目录的 worker/ 子目录里。
     BeforeTargets 保证它先于 CopyPluginToHost 执行，否则 worker 会被漏掉。
+
+    用 robocopy /MIR 而不是 RemoveDir + Copy：
+      1. 镜像复制会删除目标中源目录没有的文件。之前自包含发布留下的
+         coreclr.dll / hostfxr.dll 会和框架依赖的 runtimeconfig 混在一起，
+         apphost 把 worker 目录当成 DOTNET_ROOT，报「You must install or update .NET」。
+      2. 增量复制比每次删掉 580 MB 再拷一遍快。
+    robocopy 退出码 0-7 都算成功（1=复制、2=删除、3=两者都有…），>=8 才是失败。
   -->
   <Target Name="CopyOcrWorker" BeforeTargets="CopyPluginToHost">
-    <ItemGroup>
-      <_OcrWorkerFiles Include="worker\bin\$(Configuration)\$(TargetFramework)\win-x64\**\*" />
-    </ItemGroup>
+    <Exec Command="robocopy &quot;$(MSBuildProjectDirectory)\worker\bin\$(Configuration)\$(TargetFramework)\win-x64&quot; &quot;$(TargetDir)worker&quot; /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP"
+          IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_OcrWorkerCopyExitCode" />
+    </Exec>
 
-    <!--
-      先清掉旧 worker 再复制：SkipUnchangedFiles 不会删除多余文件，
-      切换配置（自包含 ↔ 框架依赖）时新旧运行库混在一起，worker 会起不来
-      （典型报错：Could not resolve CoreCLR path）。
-      杀毒软件可能短暂锁住刚写出的原生 dll，所以清目录失败不视为致命，
-      由下一次构建继续清理；复制本身带重试。
-    -->
-    <RemoveDir Directories="$(TargetDir)worker" ContinueOnError="WarnAndContinue" />
-
-    <Copy SourceFiles="@(_OcrWorkerFiles)"
-          DestinationFiles="@(_OcrWorkerFiles->'$(TargetDir)worker\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true"
-          Retries="5"
-          RetryDelayMilliseconds="400" />
+    <Error Condition="'$(_OcrWorkerCopyExitCode)' &gt;= 8"
+           Text="复制 OCR worker 失败（robocopy 退出码 $(_OcrWorkerCopyExitCode)）。请先结束 Sparrow.Ocr.Worker.exe 再构建。" />
   </Target>
 
 </Project>
