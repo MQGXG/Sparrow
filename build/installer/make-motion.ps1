@@ -325,61 +325,6 @@ function New-FrameC {
     }
 }
 
-# 把角色右对齐、边缘渐隐到全透明，这样它能直接叠在向导自己的背景色上，
-# 不会出现一块看得见边界的“蓝色方块”。
-if (-not ('SparrowAlphaMask' -as [type])) {
-    Add-Type -TypeDefinition @'
-using System;using System.Drawing;
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
-
-public static class SparrowAlphaMask
-{
-    public static void Apply(Bitmap bmp, float leftStart, float leftEnd,
-        float topEnd, float bottomStart, float maxAlpha)
-    {
-        var rect = new Rectangle(0, 0, bmp.Width, bmp.Height);
-        var data = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
-        try
-        {
-            int w = bmp.Width, h = bmp.Height;
-            int stride = data.Stride;
-            byte[] buf = new byte[stride * h];
-            Marshal.Copy(data.Scan0, buf, 0, buf.Length);
-
-            for (int y = 0; y < h; y++)
-            {
-                float yn = (float)y / h;
-                float fy = 1f;
-                if (yn < topEnd) fy = yn / topEnd;
-                if (yn > bottomStart) fy = Math.Min(fy, (1f - yn) / (1f - bottomStart));
-                if (fy < 0f) fy = 0f;
-
-                for (int x = 0; x < w; x++)
-                {
-                    float xn = (float)x / w;
-                    float fx;
-                    if (xn <= leftStart) fx = 0f;
-                    else if (xn >= leftEnd) fx = 1f;
-                    else fx = (xn - leftStart) / (leftEnd - leftStart);
-
-                    float a = fx * fy * maxAlpha;
-                    int i = y * stride + x * 4;
-                    buf[i + 3] = (byte)(buf[i + 3] * a / 255f);
-                }
-            }
-
-            Marshal.Copy(buf, 0, data.Scan0, buf.Length);
-        }
-        finally
-        {
-            bmp.UnlockBits(data);
-        }
-    }
-}
-'@ -ReferencedAssemblies 'System.Drawing'
-}
-
 function New-FrameD {
     param([System.Drawing.Image]$Source, [int]$Width, [int]$Height, [string]$OutputPath)
 

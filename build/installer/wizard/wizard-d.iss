@@ -131,6 +131,9 @@ begin
       BackTimerOn := False;
     end;
     WizardSetBackImage(EmptyBackFrame, True, True, 255);
+    { 高 DPI 下只清空背景数组不会立即擦掉上一页的残影，
+      会留在页头盖住标题；强制重绘一次，保证表单页干净。 }
+    WizardForm.Refresh;
   end;
 end;
 
