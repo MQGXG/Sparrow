@@ -103,6 +103,10 @@ public sealed class OcrImageTool : ITool
         var sections = new List<TextSection>();
         var lines = new List<OcrTextLine>();
 
+        // 第一张失败的 worker 异常。全部失败时用它解释原因，
+        // 否则界面只能笼统地说「没有识别到文字」，把缺运行时/启动失败掩盖掉。
+        string? firstWorkerError = null;
+
         try
         {
             await using var session = await _pool.AcquireAsync(
@@ -196,6 +200,7 @@ public sealed class OcrImageTool : ITool
                 catch (OcrWorkerException ex)
                 {
                     // 单张失败不能让整批停下
+                    firstWorkerError ??= ex.Message;
                     context.Host.Logger.LogWarning("OCR：{Name} 失败：{Error}", name, ex.Message);
                     sections.Add(new TextSection
                     {
@@ -220,7 +225,9 @@ public sealed class OcrImageTool : ITool
         var recognized = sections.Count(section =>
             section.Status == TextSectionStatus.Ok && !string.IsNullOrWhiteSpace(section.Text));
         if (recognized == 0)
-            return ToolResult.Failed("没有识别到文字", "图片无法解码、没有文字或 worker 异常");
+            return ToolResult.Failed(
+                "没有识别到文字",
+                firstWorkerError ?? "图片无法解码、没有文字或 worker 异常");
 
         context.Progress?.Report(new ToolProgress(1, "整理结果"));
 

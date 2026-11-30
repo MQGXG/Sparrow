@@ -68,6 +68,36 @@ public sealed partial class OcrImageToolTests
     }
 
     [Fact]
+    public async Task worker启动后立即退出_异常里带退出码()
+    {
+        // hostname.exe 能启动、但不是 OCR worker：它输出后立即退出，
+        // 用来模拟「进程起得来、但不按协议工作」的失败（缺运行时的 apphost 同理）。
+        var dir = Path.Combine(Path.GetTempPath(), "sparrow-ocr-fail-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var worker = Path.Combine(dir, "worker.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "hostname.exe"), worker);
+
+        try
+        {
+            var session = await new ProcessOcrWorkerRunner()
+                .StartAsync(worker, "ch", "text", CancellationToken.None);
+
+            await using (session)
+            {
+                var ex = await Should.ThrowAsync<OcrWorkerException>(
+                    () => session.RecognizeAsync(new byte[] { 1, 2, 3 }, CancellationToken.None));
+
+                ex.Message.ShouldContain("worker");
+                ex.Message.ShouldContain("退出码");
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(dir, recursive: true); } catch { }
+        }
+    }
+
+    [Fact]
     public void 语言参数列出全部内置语言()
     {
         var language = new OcrImageTool().Descriptor.Parameters

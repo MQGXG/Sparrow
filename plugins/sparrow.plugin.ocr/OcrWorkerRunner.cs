@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace Sparrow.Plugin.Ocr;
 
@@ -30,6 +31,10 @@ public interface IOcrWorkerSession : IAsyncDisposable
 public sealed class OcrWorkerException : Exception
 {
     public OcrWorkerException(string message) : base(message)
+    {
+    }
+
+    public OcrWorkerException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }
@@ -120,9 +125,20 @@ internal sealed class ProcessOcrWorkerSession : IOcrWorkerSession
         try
         {
             var header = BitConverter.GetBytes(image.Length);
-            await _process.StandardInput.BaseStream.WriteAsync(header, timeout.Token);
-            await _process.StandardInput.BaseStream.WriteAsync(image, timeout.Token);
-            await _process.StandardInput.BaseStream.FlushAsync(timeout.Token);
+
+            try
+            {
+                await _process.StandardInput.BaseStream.WriteAsync(header, timeout.Token);
+                await _process.StandardInput.BaseStream.WriteAsync(image, timeout.Token);
+                await _process.StandardInput.BaseStream.FlushAsync(timeout.Token);
+            }
+            catch (IOException ex)
+            {
+                // worker 启动后立刻退出（典型：目标机缺 .NET 运行时）时，
+                // 第一帧就写不进管道。原始异常只有「管道已结束」，
+                // 必须把退出码和 stderr 带出来，否则日志会把缺运行时误报成 OCR 故障。
+                throw new OcrWorkerException(await DescribeExitAsync(ex), ex);
+            }
 
             // worker 每帧输出一行；JSON 是紧凑格式，不含换行。
             // 但 Paddle 原生层出错时会把 C++ 回溯直接写到 stdout（几十行），
@@ -131,11 +147,7 @@ internal sealed class ProcessOcrWorkerSession : IOcrWorkerSession
             {
                 var line = await _process.StandardOutput.ReadLineAsync(timeout.Token);
                 if (line is null)
-                {
-                    var error = _errorTask.IsCompletedSuccessfully ? _errorTask.Result : string.Empty;
-                    throw new OcrWorkerException(
-                        $"worker 提前退出（退出码 {SafeExitCode()}）：{error.Trim()}");
-                }
+                    throw new OcrWorkerException(await DescribeExitAsync(null));
 
                 if (line.TrimStart().StartsWith('{'))
                     return line;
@@ -147,6 +159,47 @@ internal sealed class ProcessOcrWorkerSession : IOcrWorkerSession
         {
             throw new OcrWorkerException("OCR 超时（单张 30 秒）");
         }
+        catch (IOException ex)
+        {
+            // 读 stdout 时管道断开（和写 stdin 失败同源），同样把 stderr 带出来
+            throw new OcrWorkerException(await DescribeExitAsync(ex), ex);
+        }
+    }
+
+    /// <summary>
+    /// 进程已经不可用时，拼一条能直接定位原因的错误：退出码 + worker stderr。
+    /// stderr 里通常有 apphost 的「You must install or update .NET」或原生层回溯。
+    /// </summary>
+    private async Task<string> DescribeExitAsync(Exception? cause)
+    {
+        // stderr 的 ReadToEndAsync 要等进程退出、管道关闭才完成；
+        // 给一个短兜底，避免异常路径反过来被卡住。
+        if (!_errorTask.IsCompleted)
+            await Task.WhenAny(_errorTask, Task.Delay(TimeSpan.FromMilliseconds(500)));
+
+        var stderr = _errorTask.IsCompletedSuccessfully ? _errorTask.Result.Trim() : string.Empty;
+        var exitCode = SafeExitCode();
+
+        var builder = new StringBuilder("worker 异常退出");
+
+        if (exitCode is { } code)
+            builder.Append("（退出码 ").Append(code).Append('）');
+
+        if (stderr.Length > 0)
+        {
+            // Paddle 原生层出错时会打几十行回溯，日志只保留开头
+            const int limit = 800;
+            if (stderr.Length > limit)
+                stderr = stderr[..limit] + "…";
+
+            builder.Append("：").Append(stderr);
+        }
+        else if (cause is not null)
+        {
+            builder.Append("：").Append(cause.Message);
+        }
+
+        return builder.ToString();
     }
 
     private int? SafeExitCode()
