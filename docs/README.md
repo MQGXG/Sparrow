@@ -15,6 +15,7 @@
 | 改界面前 | [ui-spec.md](ui-spec.md) |
 | 改性能敏感路径、判断优化收益 | [performance.md](performance.md) |
 | 避开已知的坑 | [pitfalls.md](pitfalls.md)（6 个专题） |
+| 看某次改动验没验、怎么验的 | [validation/README.md](validation/README.md) |
 | 看现在做到哪、下一步做什么 | [roadmap.md](roadmap.md)、[acceptance.md](acceptance.md)、[scope.md](scope.md) |
 | 看某个工具的具体行为 | [tool-catalog.md](tool-catalog.md)、[plugin-inventory.md](plugin-inventory.md) |
 | 截图与标注 | [capture.md](capture.md)、[capture-annotation.md](capture-annotation.md) |
@@ -27,10 +28,12 @@
 
 - **现状**（现在是什么样）：`architecture.md`、`tool-catalog.md`、`ui-spec.md`、`plugin-model.md`
 - **约束**（不能怎么做）：`pitfalls.md` + `pitfalls/`、`release-checklist.md`
-- **历史**（只读不维护）：`performance-audit-2026-11-26.md` 是一次性审计记录，不再更新
+- **证据**（做完后的验收记录，只读）：`validation/`，每个任务一个目录，四段格式见 [validation/README.md](validation/README.md)
+  - 其中 [2026-11-26-performance-audit](validation/2026-11-26-performance-audit/README.md) 是一次性审计，不再更新
 
 ## 约定
 
 - 新增专题放 `docs/pitfalls/<领域>.md` 或 `docs/architecture/<领域>.md`，
   路由表里加一行；不要继续往平铺目录里堆新文件。
+- 验证记录放 `docs/validation/<日期>-<任务名>/README.md`，不要放进本目录。
 - 用户能看见的行为变了，README 和对应的用户文档一起改。

@@ -17,6 +17,7 @@ Sparrow 是 Windows 桌面工具集合：截图标注、录屏、OCR 翻译、�
 | 改界面前先看规范 | [docs/ui-spec.md](docs/ui-spec.md) |
 | 改性能敏感路径 | [docs/performance.md](docs/performance.md) |
 | 踩到坑、或想避开已知坑 | [docs/pitfalls.md](docs/pitfalls.md) |
+| 留下一次改动的验证证据 | [docs/validation/README.md](docs/validation/README.md)（四段格式） |
 | 发版前逐条核对 | [docs/release-checklist.md](docs/release-checklist.md) |
 
 ## 高频红线
@@ -85,3 +86,5 @@ dotnet test tests/Sparrow.Tests/Sparrow.Tests.csproj
 
 构建通过、跑过受影响的测试、界面改动看过实际渲染、安装相关改动跑过
 `verify-installer.ps1`。汇报时写清验证了什么、没验证什么。
+有量化结果的改动（性能、准确率、体积、资源占用），在 `docs/validation/`
+按四段格式留一份记录，不要只写在提交信息里。
