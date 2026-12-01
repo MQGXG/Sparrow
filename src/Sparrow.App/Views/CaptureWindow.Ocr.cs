@@ -700,12 +700,23 @@ public partial class CaptureWindow
     /// <summary>
     /// 公式识别：与 OCR 共用「选区 → PNG」的流程，但结果在独立窗口里编辑和渲染。
     /// 成功就关掉截图窗口；失败留在原窗口显示原因，用户可以换选区重试。
+    ///
+    /// 注意不能用 <see cref="Result"/>：那是点「确认」之后才生成的。
+    /// 截图窗口里的就地识别走 <see cref="CaptureSelectionAsync"/>，按当前选区实时裁剪。
     /// </summary>
     private async Task RunFormulaAsync()
     {
-        if (FormulaRunner is null || Result is not { Length: > 0 } png)
+        if (FormulaRunner is null)
         {
-            ShowOcrError("没有可识别的选区");
+            ShowOcrError("没有可用的公式识别工具");
+            return;
+        }
+
+        if (!_hasSelection
+            || _selection.Width < MinSelectionSize
+            || _selection.Height < MinSelectionSize)
+        {
+            ShowOcrError("先框选要识别的公式");
             return;
         }
 
@@ -716,6 +727,14 @@ public partial class CaptureWindow
 
         try
         {
+            var png = await CaptureSelectionAsync(CaptureAction.Formula);
+
+            if (png is not { Length: > 0 })
+            {
+                ShowOcrError("没有可识别的选区");
+                return;
+            }
+
             var result = await FormulaRunner(png, CancellationToken.None);
 
             if (!result.Success)
