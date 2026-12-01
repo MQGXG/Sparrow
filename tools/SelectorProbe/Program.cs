@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Sparrow.App.Services;
+using Sparrow.App.Services.Capture;
 
 // 诊断工具必须和 Sparrow 一样是 per-monitor DPI 感知：
 // 否则 UIA 返回的物理像素坐标会被系统按缩放虚拟化，和真实光标位置错位。
