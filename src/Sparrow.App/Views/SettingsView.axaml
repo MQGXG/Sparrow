@@ -356,6 +356,31 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
+            <!-- 公式识别模型：与本地大模型分开，属于 OCR 插件的可选组件 -->
+            <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                    CornerRadius="2"
+                    Padding="14,12"
+                    Margin="20,4,20,12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="公式识别模型"
+                             FontSize="13"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding FormulaModelStatusText}"
+                             FontSize="11"
+                             Foreground="{DynamicResource TextSecondaryBrush}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="accent small"
+                        Content="{Binding FormulaModelActionText}"
+                        IsEnabled="{Binding CanDownloadFormulaModel}"
+                        Command="{Binding DownloadFormulaModelCommand}"
+                        VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+
             <TextBlock Margin="20,0,20,14"
                        FontSize="11"
                        Foreground="{DynamicResource TextMutedBrush}"

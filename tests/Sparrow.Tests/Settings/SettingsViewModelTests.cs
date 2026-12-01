@@ -440,4 +440,66 @@ public sealed class SettingsViewModelTests
 
         requested.ShouldBeTrue();
     }
+
+    [AvaloniaFact]
+    public void 公式模型未安装时显示下载()
+    {
+        var (viewModel, _, _) = Create();
+        var folder = NewTempFolder();
+
+        try
+        {
+            viewModel.RefreshFormulaModel(folder);
+
+            viewModel.FormulaModelInstalled.ShouldBeFalse();
+            viewModel.FormulaModelActionText.ShouldBe("下载");
+            viewModel.CanDownloadFormulaModel.ShouldBeTrue();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void 公式模型三个文件齐全算已安装()
+    {
+        var (viewModel, _, _) = Create();
+        var folder = NewTempFolder();
+
+        try
+        {
+            File.WriteAllBytes(System.IO.Path.Combine(folder, "encoder_model.onnx"), [1]);
+            File.WriteAllBytes(System.IO.Path.Combine(folder, "decoder_model.onnx"), [1]);
+            File.WriteAllBytes(System.IO.Path.Combine(folder, "tokenizer.json"), [1]);
+
+            viewModel.RefreshFormulaModel(folder);
+
+            viewModel.FormulaModelInstalled.ShouldBeTrue();
+            viewModel.FormulaModelActionText.ShouldBe("已安装");
+            viewModel.CanDownloadFormulaModel.ShouldBeFalse();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task 没有公式模型工具时给出可操作的提示()
+    {
+        var (viewModel, _, _) = Create();
+
+        await viewModel.DownloadFormulaModelCommand.ExecuteAsync(null);
+
+        viewModel.FormulaModelStatusText.ShouldContain("0.4");
+    }
+
+    private static string NewTempFolder()
+    {
+        var folder = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(), "sparrow-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        return folder;
+    }
 }

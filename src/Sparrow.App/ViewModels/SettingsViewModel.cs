@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Sparrow.App.Plugins;
 using Sparrow.App.Services;
 using Sparrow.App.Services.LanShare;
@@ -9,6 +10,7 @@ using Sparrow.App.Services.Updates;
 using Sparrow.App.Settings;
 using Sparrow.App.Shell;
 using Sparrow.Plugin.Sdk;
+using Sparrow.Plugin.Sdk.Inputs;
 
 using Sparrow.App.Services.Ai;
 using Sparrow.App.Services.Capture;
@@ -16,6 +18,7 @@ using Sparrow.App.Services.Clipboard;
 using Sparrow.App.Services.Files;
 using Sparrow.App.Services.Hotkeys;
 using Sparrow.App.Services.LocalModels;
+using Sparrow.App.Services.Tools;
 
 using Sparrow.App.Models;
 
@@ -126,6 +129,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _updateFeedUrl = settings.UpdateFeedUrl;
 
         ReloadLocalModels();
+        RefreshFormulaModel();
         Reload();
     }
 
@@ -433,6 +437,88 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     public ObservableCollection<LocalModelItemViewModel> LocalModels { get; } = [];
 
     public bool HasLocalModels => LocalModels.Count > 0;
+
+    /// <summary>公式识别模型（Pix2Text MFR 1.5，约 120 MB）是否已装。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FormulaModelActionText))]
+    [NotifyPropertyChangedFor(nameof(CanDownloadFormulaModel))]
+    private bool _formulaModelInstalled;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadFormulaModel))]
+    private bool _formulaModelBusy;
+
+    [ObservableProperty]
+    private string _formulaModelStatusText = string.Empty;
+
+    /// <summary>按钮文字：未装时「下载」，装好后变「已安装」。</summary>
+    public string FormulaModelActionText => FormulaModelInstalled ? "已安装" : "下载";
+
+    public bool CanDownloadFormulaModel => !FormulaModelInstalled && !FormulaModelBusy;
+
+    /// <summary>
+    /// 下载公式识别模型。走 OCR 插件的 <c>sparrow.ocr.formulaModel</c> 工具，
+    /// 宿主只负责触发与显示进度，下载/校验/落盘都在插件里。
+    /// </summary>
+    [RelayCommand]
+    private async Task DownloadFormulaModelAsync()
+    {
+        if (!CanDownloadFormulaModel)
+            return;
+
+        var entry = _catalog.GetRegistry().FindById("sparrow.ocr.formulaModel");
+
+        if (entry is null)
+        {
+            FormulaModelStatusText = "没有公式模型工具：OCR 插件需要 0.4 以上";
+            return;
+        }
+
+        FormulaModelBusy = true;
+        FormulaModelStatusText = "下载中…";
+
+        try
+        {
+            var progress = new Progress<ToolProgress>(status =>
+                FormulaModelStatusText = status.Message ?? "下载中…");
+
+            var result = await ToolRunner.ExecuteAsync(entry.Tool, new ToolContext
+            {
+                Input = new EmptyInput(),
+                Source = ToolSource.Manual,
+                Host = entry.Host,
+                Progress = progress
+            });
+
+            if (!result.Success)
+            {
+                FormulaModelStatusText = result.Error?.Message ?? "下载失败";
+                return;
+            }
+
+            RefreshFormulaModel();
+        }
+        finally
+        {
+            FormulaModelBusy = false;
+        }
+    }
+
+    /// <summary>按目录里的三个文件判断是否装好；不读哈希，避免每次开设置都算 120 MB。</summary>
+    /// <param name="folder">模型目录；默认组件目录，测试可传临时目录。</param>
+    internal void RefreshFormulaModel(string? folder = null)
+    {
+        folder ??= Path.Combine(SparrowPaths.Components, "formula-mfr-1.5");
+
+        FormulaModelInstalled =
+            File.Exists(Path.Combine(folder, "encoder_model.onnx"))
+            && File.Exists(Path.Combine(folder, "decoder_model.onnx"))
+            && File.Exists(Path.Combine(folder, "tokenizer.json"));
+
+        FormulaModelStatusText = FormulaModelInstalled
+            ? "已安装（约 120 MB）：在截图里按 Shift+F 或「更多识别 → 公式」"
+            : "未安装：约 120 MB，下载后可离线识别截图里的公式";
+    }
 
     /// <summary>设置页「模型」分段的离线模型列表。</summary>
     private void ReloadLocalModels()

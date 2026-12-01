@@ -45,6 +45,16 @@ public sealed class ToolRegistry
     }
 
     /// <summary>
+    /// 按工具 ID 精确查找；没有返回 null。
+    ///
+    /// 给「宿主明确知道要哪个工具」的场景用（设置页下载模型、截图公式入口），
+    /// 避免从 <see cref="FindAccepting"/> 的结果里再按 ID 过滤——那会受 Order 排序影响。
+    /// </summary>
+    public ToolEntry? FindById(string id) =>
+        _entries.FirstOrDefault(entry =>
+            string.Equals(entry.Descriptor.Id, id, StringComparison.Ordinal));
+
+    /// <summary>
     /// 按查询串搜索工具。空查询返回默认排序（按 Order 降序）。
     /// 评分刻意做得很直白：用户预期是「名字优先」，模糊匹配会把分类词顶上去。
     /// </summary>
