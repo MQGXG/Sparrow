@@ -647,7 +647,7 @@ dotnet-gcdump collect -p <pid>
 
 开关在 **设置 › 通用 › 空闲时降低内存占用**，默认开。
 
-实测（Release，Windows 10 19045，系统内存 45%）：
+实测（Release，Windows 11 28000，系统内存 45%）：
 
 | 时点 | Working Set | 提交内存 |
 |---|---:|---:|
@@ -660,3 +660,6 @@ dotnet-gcdump collect -p <pid>
 
 代价：裁剪后**第一次**打开工作台要把页读回来，比热状态慢一点；热状态下的重复打开不受影响。
 提交内存不会下降——它反映的是真实占用量，任务管理器显示的私有工作集才是被换出后的数字。
+
+完整测量方法、日志证据与未验证项见
+[docs/validation/2026-11-30-idle-memory-trim](validation/2026-11-30-idle-memory-trim/README.md)。

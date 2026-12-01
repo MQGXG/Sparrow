@@ -63,5 +63,11 @@ docs/validation/<YYYY-MM-DD>-<任务名>/
 
 - [2026-11-26-performance-audit](2026-11-26-performance-audit/README.md)：
   静态审查 + 修复记录，含每条问题的量化代价、复测脚本、仍待真机复测的项。
+- [2026-11-30-idle-memory-trim](2026-11-30-idle-memory-trim/README.md)：
+  托盘空闲工作集 134 MB → 16 MB 的实测表、日志证据与未验证项。
 - [2026-12-01-formula-recognition](2026-12-01-formula-recognition/README.md)：
   新功能的识别率、耗时、渲染支持矩阵，以及明确列出的未验证项。
+- [2026-12-01-presenter-whiteboard](2026-12-01-presenter-whiteboard/README.md)：
+  白板窗口状态机的 7 个用例，以及点击穿透 / 多屏等未验证项。
+- [2026-12-01-smart-redact](2026-12-01-smart-redact/README.md)：
+  敏感信息规则的 13 个正负例，以及真实 OCR 漏检率等未验证项。
