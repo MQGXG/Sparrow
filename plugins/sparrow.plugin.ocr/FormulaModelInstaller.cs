@@ -38,11 +38,17 @@ internal static class FormulaModelInstaller
 
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
-    /// <summary>组件根目录：<c>%LOCALAPPDATA%\Sparrow\components</c>。</summary>
-    public static string Root => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Sparrow",
-        "components");
+    /// <summary>
+    /// 组件根目录：优先用宿主注入的 <c>SPARROW_COMPONENTS_DIR</c>（用户可在设置里改），
+    /// 没设时回落到 <c>%LOCALAPPDATA%\Sparrow\components</c>。
+    /// </summary>
+    public static string Root =>
+        Environment.GetEnvironmentVariable("SPARROW_COMPONENTS_DIR") is { Length: > 0 } custom
+            ? custom
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Sparrow",
+                "components");
 
     /// <summary>公式模型目录，与 worker 的解析规则一致。</summary>
     public static string Directory => Path.Combine(Root, Version);

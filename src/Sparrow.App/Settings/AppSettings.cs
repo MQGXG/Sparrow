@@ -115,6 +115,12 @@ public sealed record AppSettings
     /// <summary>离线模型目录；空 = 数据目录下的 models。</summary>
     public string ModelDirectory { get; init; } = string.Empty;
 
+    /// <summary>
+    /// 按需下载的组件目录（公式模型、OCR 表格模型等）；空 = %LOCALAPPDATA%\Sparrow\components。
+    /// 固定默认值的原因：插件进程和 worker 按这个路径找模型，不能跟着数据目录跑。
+    /// </summary>
+    public string ComponentsDirectory { get; init; } = string.Empty;
+
     /// <summary>录制文件目录；空 = 数据目录下的 recordings。</summary>
     public string RecordDirectory { get; init; } = string.Empty;
 

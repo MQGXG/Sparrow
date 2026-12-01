@@ -47,6 +47,24 @@ public sealed class FormulaModelInstallerTests
         }
     }
 
+    [Fact]
+    public void 组件根目录跟随宿主注入的环境变量()
+    {
+        var original = Environment.GetEnvironmentVariable("SPARROW_COMPONENTS_DIR");
+
+        try
+        {
+            Environment.SetEnvironmentVariable(
+                "SPARROW_COMPONENTS_DIR", @"D:\CustomComponents");
+
+            FormulaModelInstaller.Root.ShouldBe(@"D:\CustomComponents");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("SPARROW_COMPONENTS_DIR", original);
+        }
+    }
+
     private static string NewDirectory()
     {
         var directory = Path.Combine(

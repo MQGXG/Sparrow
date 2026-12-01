@@ -495,6 +495,18 @@ public sealed class SettingsViewModelTests
         viewModel.FormulaModelStatusText.ShouldContain("0.4");
     }
 
+    [AvaloniaFact]
+    public void 组件目录默认显示在组件位置_改后显示自定义路径()
+    {
+        var (viewModel, _, _) = Create();
+
+        viewModel.ComponentsDirectoryDisplay.ShouldContain("components");
+
+        viewModel.ComponentsDirectory = @"D:\SparrowComponents";
+
+        viewModel.ComponentsDirectoryDisplay.ShouldBe(@"D:\SparrowComponents");
+    }
+
     private static string NewTempFolder()
     {
         var folder = System.IO.Path.Combine(

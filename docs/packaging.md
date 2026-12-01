@@ -205,10 +205,11 @@ OCR worker 是 Paddle 推理链路，体积远大于宿主本身：
 
 - 清单逐文件写死 `size` 和 `sha256`；下载后**逐文件核对**，对不上就不落地。
   来源可以是任意镜像，坏包交不到推理引擎手里。
-- 安装到 `%LOCALAPPDATA%\Sparrow\components\{id}`，版本记在目录内的 `component.json`。
+- 安装到 `%LOCALAPPDATA%\Sparrow\components\{id}`（用户可在「设置 → 通用 → 组件目录」改，
+  改后重启生效；已有组件需要重新下载或手动移动），版本记在目录内的 `component.json`。
   先解压到旁边的 `{id}.staging-*`，全部校验通过才换上去，失败时旧副本原封不动。
 - 消费方通过环境变量 `SPARROW_COMPONENTS_DIR` 找到组件目录
-  （OCR worker 已经接上：优先用组件里的表格模型，没有就回落到随包的那份）。
+  （宿主启动时按设置写入；OCR worker 由插件转发同一个值）。
 - 下载源按清单顺序尝试，镜像在前、官方在后，全部失败才报错。
 
 打一个新组件（生成 zip + 可直接粘进清单的条目）：

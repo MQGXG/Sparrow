@@ -71,15 +71,19 @@ public sealed class ProcessOcrWorkerRunner : IOcrWorkerRunner
         startInfo.ArgumentList.Add("--mode");
         startInfo.ArgumentList.Add(mode);
 
-        // 表格模型可能已经下载到组件目录里；目录不存在就不设，
-        // worker 会回落到随它分发的那份 models/table。
-        var components = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Sparrow",
-            "components");
+        // 组件目录由宿主通过 SPARROW_COMPONENTS_DIR 指定（用户可在设置里改）；
+        // 没设时回落到默认位置。目录可能还没创建，照样传下去。
+        var components = Environment.GetEnvironmentVariable("SPARROW_COMPONENTS_DIR");
 
-        if (Directory.Exists(components))
-            startInfo.Environment["SPARROW_COMPONENTS_DIR"] = components;
+        if (string.IsNullOrWhiteSpace(components))
+        {
+            components = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Sparrow",
+                "components");
+        }
+
+        startInfo.Environment["SPARROW_COMPONENTS_DIR"] = components;
 
         var process = new Process { StartInfo = startInfo };
 

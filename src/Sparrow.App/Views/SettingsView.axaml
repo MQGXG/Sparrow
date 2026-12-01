@@ -1671,6 +1671,43 @@
 
             <Border Classes="hud-line" Margin="20,0" />
 
+            <!-- 组件目录：公式模型、OCR 表格这类按需下载的运行时就放这里 -->
+            <Grid ColumnDefinitions="*,Auto" Margin="20,14" ColumnSpacing="16">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="组件目录"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding ComponentsDirectoryDisplay}"
+                           FontFamily="{StaticResource MonoFont}"
+                           FontSize="11"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="公式识别、表格识别等按需下载的模型"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="ghost" Tag="Components" Click="OnChangeDirectoryClick" ToolTip.Tip="选择新的组件目录">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Data="{StaticResource IconFolder}" Classes="icon icon-xs" />
+                    <TextBlock Text="选择" />
+                  </StackPanel>
+                </Button>
+                <Button Tag="Components" Click="OnOpenDirectoryClick" ToolTip.Tip="在资源管理器中打开">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Data="{StaticResource IconOpen}" Classes="icon icon-xs" />
+                    <TextBlock Text="打开" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <Border Classes="hud-line" Margin="20,0" />
+
             <!-- 录制输出 -->
             <Grid ColumnDefinitions="*,Auto" Margin="20,14" ColumnSpacing="16">
               <StackPanel Spacing="3" VerticalAlignment="Center">

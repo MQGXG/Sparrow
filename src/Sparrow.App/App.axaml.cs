@@ -146,7 +146,12 @@ public partial class App : Application
         SparrowPaths.Apply(
             settings.DataDirectory,
             settings.ModelDirectory,
-            settings.RecordDirectory);
+            settings.RecordDirectory,
+            settings.ComponentsDirectory);
+
+        // 组件目录是插件和 worker 的共同约定：写进进程环境变量，
+        // 插件在宿主进程内直接读到，worker 由插件转发给子进程。
+        Environment.SetEnvironmentVariable("SPARROW_COMPONENTS_DIR", SparrowPaths.Components);
 
         // 面板的置顶状态要写回同一份 settings
         _settingsStore = settingsStore;

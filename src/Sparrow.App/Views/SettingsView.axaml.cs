@@ -152,6 +152,9 @@ public partial class SettingsView : UserControl
             case "Record":
                 viewModel.RecordDirectory = path;
                 break;
+            case "Components":
+                viewModel.ComponentsDirectory = path;
+                break;
         }
     }
 
@@ -169,6 +172,7 @@ public partial class SettingsView : UserControl
             "Data" => viewModel.DataDirectoryDisplay,
             "Model" => viewModel.ModelDirectoryDisplay,
             "Record" => viewModel.RecordDirectoryDisplay,
+            "Components" => viewModel.ComponentsDirectoryDisplay,
             "Logs" => viewModel.LogDirectoryDisplay,
             _ => SparrowPaths.DataRoot
         });

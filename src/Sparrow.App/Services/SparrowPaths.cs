@@ -33,10 +33,18 @@ internal static class SparrowPaths
     public static string FfmpegCache => Path.Combine(ConfigRoot, "ffmpeg");
 
     /// <summary>
-    /// 按需下载的运行时组件（模型、原生库）。和 ffmpeg 同理固定在
+    /// 按需下载的运行时组件（模型、原生库）。默认固定在
     /// <see cref="ConfigRoot"/> 下：插件进程要按固定路径找它，不能跟着数据目录跑。
+    /// 用户可以在设置里改（<see cref="Apply"/> 的 componentsDirectory），
+    /// 宿主启动时把结果写进 <c>SPARROW_COMPONENTS_DIR</c>，插件和 worker 都读它。
     /// </summary>
-    public static string Components => Path.Combine(ConfigRoot, "components");
+    public static string Components =>
+        string.IsNullOrWhiteSpace(ComponentsRoot)
+            ? Path.Combine(ConfigRoot, "components")
+            : ComponentsRoot;
+
+    /// <summary>用户自定义的组件目录；空 = <see cref="ConfigRoot"/> 下的 components。</summary>
+    public static string ComponentsRoot { get; private set; } = string.Empty;
 
     public static string ClipboardDb => Path.Combine(DataRoot, "clipboard.db");
 
@@ -53,10 +61,15 @@ internal static class SparrowPaths
         string.IsNullOrWhiteSpace(preferred) ? ConfigRoot : preferred;
 
     /// <summary>启动时套用设置里的目录；空值表示用默认。</summary>
-    public static void Apply(string? dataDirectory, string? modelDirectory, string? recordDirectory)
+    public static void Apply(
+        string? dataDirectory,
+        string? modelDirectory,
+        string? recordDirectory,
+        string? componentsDirectory = null)
     {
         DataRoot = ResolveDataRoot(dataDirectory);
         ModelRoot = modelDirectory ?? string.Empty;
         RecordRoot = recordDirectory ?? string.Empty;
+        ComponentsRoot = componentsDirectory ?? string.Empty;
     }
 }

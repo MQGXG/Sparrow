@@ -111,6 +111,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _dataDirectory = settings.DataDirectory;
         _modelDirectory = settings.ModelDirectory;
         _recordDirectory = settings.RecordDirectory;
+        _componentsDirectory = settings.ComponentsDirectory;
         _startWithWindows = startup.IsEnabled;
         _historyMaxEntries = settings.HistoryMaxEntries;
         _historyRetentionDays = settings.HistoryRetentionDays;
@@ -892,6 +893,23 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _store.Save(_settings);
         OnPropertyChanged(nameof(ModelDirectoryDisplay));
         StatusMessage = "模型目录已更改，重启后生效";
+    }
+
+    /// <summary>组件目录（公式模型、OCR 表格等）；空 = %LOCALAPPDATA%\Sparrow\components。</summary>
+    [ObservableProperty]
+    private string _componentsDirectory = string.Empty;
+
+    public string ComponentsDirectoryDisplay =>
+        string.IsNullOrWhiteSpace(ComponentsDirectory)
+            ? Path.Combine(SparrowPaths.ConfigRoot, "components")
+            : ComponentsDirectory;
+
+    partial void OnComponentsDirectoryChanged(string value)
+    {
+        _settings = _settings with { ComponentsDirectory = value };
+        _store.Save(_settings);
+        OnPropertyChanged(nameof(ComponentsDirectoryDisplay));
+        StatusMessage = "组件目录已更改，重启后生效；已有模型需要重新下载或手动移动";
     }
 
     /// <summary>录制文件目录；空 = 数据目录下的 recordings。</summary>
