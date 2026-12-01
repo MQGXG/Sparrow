@@ -407,7 +407,7 @@ ALC 卸载的条件是「该上下文中没有任何存活的引用」。以下�
 | Faulted（连续失败 3 次） | ⬜ 未实现 |
 | 能力校验（`capabilities`） | ✅ 已实现（`HostPlatformCapabilityProbe`） |
 
-卸载的回收断言在 `tests/Sparrow.Tests/PluginLoadingTests.cs` 的 `卸载插件_ALC能被回收`：
+卸载的回收断言在 `tests/Sparrow.Tests/Plugins/PluginLoadingTests.cs` 的 `卸载插件_ALC能被回收`：
 `Unload()` 后多轮 `GC.Collect`，弱引用必须变成 `IsAlive == false`。
 如果这个测试红了，说明宿主某处还持有插件对象——这是铁律 4 唯一的自动化防线。
 
@@ -669,5 +669,5 @@ ALC 是「加载隔离」，不是「安全隔离」。
 
 第 4 条曾经在截图入口破过：`App` 里写死了 `Descriptor.Id == "sparrow.ocr.image"`，
 加第二个图像工具就得改宿主。现在改为按 `Descriptor.Accepts` 查表
-（`ToolRegistry.FindAccepting`），并由 `tests/Sparrow.Tests/ToolRegistryTests.cs` 守住。
+（`ToolRegistry.FindAccepting`），并由 `tests/Sparrow.Tests/Plugins/ToolRegistryTests.cs` 守住。
 截图动作栏目前只取第一个匹配项；等真的出现第二个图像工具，再把它扩成动态按钮 + 分组 + 溢出菜单。

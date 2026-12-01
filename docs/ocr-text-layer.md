@@ -281,7 +281,7 @@ double Weight(Rune rune);                            // 中日韩 1.0 / 西文 0
 - 最后一个字符收到行右边界，消掉浮点累积误差；
 - 误差上限是「一个字宽」，且同一行内相对顺序是对的。
 
-测试：`tests/Sparrow.Tests/OcrTextLayoutTests.cs`（6 条：纯中文 / 纯西文 / 中英混排 / 非法输入 / 代理对 / 命中）。
+测试：`tests/Sparrow.Tests/Capture/OcrTextLayoutTests.cs`（6 条：纯中文 / 纯西文 / 中英混排 / 非法输入 / 代理对 / 命中）。
 
 **如果将来换引擎能出字框**：给 `OcrTextLine` 加可选的 `Glyphs`，`OcrTextLayout` 优先用真实框，
 没有时再走近似——接口已经按这个形状留好了。

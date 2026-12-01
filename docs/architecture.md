@@ -50,13 +50,12 @@ Sparrow/
 │     ├─ Views/ Controls/ Styles/ 截图窗口、工作区、设置、工具条、标注渲染
 │     ├─ Overlays/                窗口拾取、录制条、倒计时、Toast
 │     ├─ Services/
-│     │  ├─ ToolRunner.cs         ← 工具执行唯一入口（后台 + 超时 + 取消）
-│     │  ├─ ClipboardHistoryStore.*  SQLite（WAL + FTS5）
-│     │  ├─ ClipboardMonitor.cs / ClipboardPasteService.cs
+│     │  ├─ Tools/ToolRunner.cs   ← 工具执行唯一入口（后台 + 超时 + 取消）
+│     │  ├─ Clipboard/            ClipboardHistoryStore.*、粘贴服务、分类
 │     │  ├─ Recording/            WGC 取帧、WASAPI、ffmpeg 编码
-│     │  ├─ MftFileIndex.cs       只读索引快照 + 命名管道查询
+│     │  ├─ Files/MftFileIndex.cs 只读索引快照 + 命名管道查询
 │     │  ├─ LanShare/             LocalSend 协议：发现 / TLS / 上传 / 下载
-│     │  └─ ScreenCapture / ScrollCapture / UI Automation
+│     │  └─ Capture/              屏幕捕获 / 滚动拼接 / UI Automation
 │     ├─ Settings/  History/
 │     └─ Converters/
 │
@@ -108,7 +107,7 @@ Sparrow/
 | 截图 / 录制 | `Views/CaptureWindow.*`、`Services/Recording` | 产生输入、持有 UI 与会话状态 |
 | 文件索引 | `Services/Files/MftFileIndex.cs` + `Sparrow.IndexService` | 需要 SYSTEM 权限维护 MFT / USN 索引，宿主只读快照 |
 | 局域网互传 | `Services/LanShare` | 常驻监听、TLS 服务端、接收确认与落盘 |
-| 剪贴板历史 | `Services/ClipboardHistoryStore.*` | 需要宿主数据读写与富 UI |
+| 剪贴板历史 | `Services/Clipboard/ClipboardHistoryStore.*` | 需要宿主数据读写与富 UI |
 
 ---
 
@@ -124,7 +123,7 @@ tests/*             → 依赖 App / Sdk 和已接入测试的插件
 
 ### 3.1 边界断言（不是靠自觉）
 
-`tests/Sparrow.Tests/PluginBoundaryTests.cs` 当前自动化 4 条：
+`tests/Sparrow.Tests/Plugins/PluginBoundaryTests.cs` 当前自动化 4 条：
 
 ```text
 1. 宿主源码里不得出现具体工具 ID

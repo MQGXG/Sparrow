@@ -269,7 +269,7 @@ XAML 只引用 key（`{StaticResource IconEye}`），**不再内联 path 数据*
 
 「执行中」这道闸是功能性的：OCR 一次 2–3 秒，用户会重复按 Enter，
 没有拦截就会起两个 worker 进程、结果互相覆盖。
-回归测试见 `tests/Sparrow.Tests/PaletteViewModelTests.cs` 的 `执行中再次回车_不会重复执行`。
+回归测试见 `tests/Sparrow.Tests/Plugins/PaletteViewModelTests.cs` 的 `执行中再次回车_不会重复执行`。
 
 「不可用」这一态最容易被忽略，但它是插件化工具集合的必需品。等第一个需要网络/平台的工具进来时补。
 
@@ -310,7 +310,7 @@ XAML 只引用 key（`{StaticResource IconEye}`），**不再内联 path 数据*
 代价是中文输入法下要按两次 Enter。这是可接受的：第一次 Enter 本来就在做「确认输入」。
 英文输入法或无 IME 时一次即可。
 
-回归测试见 `tests/Sparrow.Tests/PaletteWindowTests.cs` 的 `ImeProcessed的Enter_不执行工具也不复制`。
+回归测试见 `tests/Sparrow.Tests/Plugins/PaletteWindowTests.cs` 的 `ImeProcessed的Enter_不执行工具也不复制`。
 
 ### 6.2 为什么快捷键走隧道阶段
 

@@ -104,7 +104,7 @@
 
 **Impact:** 缓存有硬上限（16 + 8 + 16 = 40 MB），不构成严格泄漏，但 `Clear()` 明确"不主动 Dispose，交给 finalizer"（`ImageCache.cs:233-252`），关掉工具窗口后这 40 MB 加上 finalizer 队列里的旧位图不会立刻回落，用户感知就是"打开工具界面后内存一直很高"。
 
-**Files:** `App.Workspace.cs:79-104`（唯一调用点，工作台隐藏 60 秒）、`ViewModels/WorkspaceViewModel.cs:66-70`、`Services/ImageCache.cs:237-252`
+**Files:** `App.Workspace.cs:79-104`（唯一调用点，工作台隐藏 60 秒）、`ViewModels/WorkspaceViewModel.cs:66-70`、`Services/Imaging/ImageCache.cs:237-252`
 
 **Fix:** 在 `CaptureWindow.OnClosed`、`ScrollResultWindow.OnClosed`、`ClipboardImageZoomWindow.OnClosed` 里调用 `ImageCache.Instance.Clear()`；或给 `Clear()` 增加引用计数/延迟释放策略，在确认无 `Image` 控件持有后主动 `Dispose()`。
 

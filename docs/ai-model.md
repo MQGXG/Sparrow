@@ -119,7 +119,7 @@ Requires = PlatformCapability.Ai
 - 宿主 `AiClient` 测试注入 `HttpMessageHandler`，断言请求体、鉴权头、错误映射
 - 密钥测试只验证「加密后文件里没有明文」
 
-参考：`tests/Sparrow.Tests/TranslateToolTests.cs`、`AiClientTests.cs`。
+参考：`tests/Sparrow.Tests/Plugins/TranslateToolTests.cs`、`AiClientTests.cs`。
 
 ## 七、限制
 
