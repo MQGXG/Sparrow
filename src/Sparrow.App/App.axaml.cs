@@ -490,7 +490,14 @@ public partial class App : Application
                 HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModNoRepeat,
                 0x50, // P
                 TogglePresenterFromHotkey,
-                "演示白板")
+                "演示白板"),
+
+            new(
+                0x5A61,
+                HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModNoRepeat,
+                0x44, // D
+                ResumePresenterDrawingFromHotkey,
+                "演示：切回绘制")
         };
 
         if (hasFileSearchHotkey)

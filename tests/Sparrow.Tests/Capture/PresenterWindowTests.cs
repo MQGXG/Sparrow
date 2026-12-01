@@ -129,6 +129,36 @@ public sealed class PresenterWindowTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void 矩形工具_橡皮删除_撤销恢复()
+    {
+        var window = new PresenterWindow { Width = 800, Height = 600 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        window.KeyPress(Key.D2, RawInputModifiers.None, PhysicalKey.Digit2, null);
+        window.Tool.ShouldBe(PresenterTool.Rectangle);
+
+        window.MouseDown(new Point(100, 100), MouseButton.Left);
+        window.MouseMove(new Point(200, 200));
+        window.MouseUp(new Point(200, 200), MouseButton.Left);
+        window.StrokeCount.ShouldBe(1);
+
+        // 橡皮点在矩形左边上
+        window.KeyPress(Key.D4, RawInputModifiers.None, PhysicalKey.Digit4, null);
+        window.MouseDown(new Point(100, 150), MouseButton.Left);
+        window.MouseUp(new Point(100, 150), MouseButton.Left);
+        window.StrokeCount.ShouldBe(0);
+
+        window.Undo();
+        window.StrokeCount.ShouldBe(1);
+
+        window.Redo();
+        window.StrokeCount.ShouldBe(0);
+
+        window.Close();
+    }
+
     private static void DrawStroke(PresenterWindow window, Point from, Point to)
     {
         window.MouseDown(from, MouseButton.Left);

@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Sparrow.App.Views.Presenter.PresenterToolbarWindow"
         Title="演示工具栏"
-        Width="560"
+        Width="640"
         Height="56"
         WindowDecorations="None"
         CanResize="False"
@@ -20,11 +20,35 @@
           BoxShadow="0 8 24 0 #88000000">
     <StackPanel Orientation="Horizontal" Spacing="4">
 
-      <Button x:Name="PenButton"
+      <Button x:Name="PenToolButton"
               Classes="tool"
-              ToolTip.Tip="画笔（Esc 退出，X 切换穿透，Delete 清空）">
-        <Path Data="{DynamicResource IconPen}" StrokeThickness="1.6" />
+              Click="OnPenToolClick"
+              ToolTip.Tip="画笔（1）">
+        <TextBlock Text="笔" FontSize="12" />
       </Button>
+
+      <Button x:Name="RectToolButton"
+              Classes="tool"
+              Click="OnRectToolClick"
+              ToolTip.Tip="矩形（2）">
+        <TextBlock Text="框" FontSize="12" />
+      </Button>
+
+      <Button x:Name="ArrowToolButton"
+              Classes="tool"
+              Click="OnArrowToolClick"
+              ToolTip.Tip="箭头（3）">
+        <TextBlock Text="箭" FontSize="12" />
+      </Button>
+
+      <Button x:Name="EraserToolButton"
+              Classes="tool"
+              Click="OnEraserToolClick"
+              ToolTip.Tip="橡皮：划过删除（4）">
+        <TextBlock Text="擦" FontSize="12" />
+      </Button>
+
+      <Border Classes="tool-separator" />
 
       <Button x:Name="ClearButton"
               Classes="tool"

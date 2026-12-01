@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:presenter="clr-namespace:Sparrow.App.Views.Presenter"
         x:Class="Sparrow.App.Views.Presenter.PresenterWindow"
         Title="演示白板"
         WindowDecorations="None"
@@ -14,8 +15,8 @@
     <!-- 白板/黑板底色：默认隐藏（透明，直接看桌面） -->
     <Rectangle x:Name="BoardLayer" IsVisible="False" />
 
-    <!-- 墨迹层：画在透明窗口上，下面是真实桌面或白板底色 -->
-    <Canvas x:Name="InkLayer" IsHitTestVisible="False" />
+    <!-- 墨迹层：自己绘制所有笔迹，不逐个创建控件 -->
+    <presenter:InkSurface x:Name="InkLayer" IsHitTestVisible="False" />
 
     <!-- 激光笔：跟随鼠标的小红点，不接收鼠标事件 -->
     <Canvas x:Name="LaserLayer" IsHitTestVisible="False">
@@ -41,7 +42,7 @@
             Background="{DynamicResource OverlayBrush}"
             BorderBrush="{DynamicResource LineStrongBrush}"
             BorderThickness="1">
-      <TextBlock Text="穿透中：点工具栏的「绘制」回来"
+      <TextBlock Text="穿透中：按 Ctrl+Alt+D 或点工具栏的「绘制」回来"
                  FontSize="12"
                  Foreground="{DynamicResource TextSecondaryBrush}" />
     </Border>

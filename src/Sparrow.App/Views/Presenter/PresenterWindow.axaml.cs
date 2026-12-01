@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -15,27 +14,16 @@ namespace Sparrow.App.Views.Presenter;
 ///
 /// 工具栏是独立窗口（<see cref="PresenterToolbarWindow"/>）：本窗口一旦进入
 /// 穿透模式就收不到鼠标，工具栏必须留在外面，否则用户回不到绘制状态。
-///
-/// 当前只做「画笔 + 清空 + 穿透 + 退出」；白板底色、激光笔、多屏在后续迭代。
 /// </summary>
 public partial class PresenterWindow : Window
 {
-    private static readonly IBrush InkBrush = new SolidColorBrush(Color.Parse("#E5A44C"));
+    private static readonly Color InkColor = Color.Parse("#E5A44C");
     private const double InkWidth = 3;
+    private const double EraseTolerance = 8;
 
     private const int GwlExStyle = -20;
     private const int WsExTransparent = 0x20;
     private const int WsExLayered = 0x80000;
-
-    private Polyline? _pending;
-    private bool _drawing;
-    private bool _clickThrough;
-    private bool _laser;
-    private BoardKind _board;
-    private PresenterToolbarWindow? _toolbar;
-
-    private readonly Stack<Polyline> _undo = new();
-    private readonly Stack<Polyline> _redo = new();
 
     private enum BoardKind
     {
@@ -43,6 +31,18 @@ public partial class PresenterWindow : Window
         White,
         Black
     }
+
+    private readonly Stack<(HistoryKind Kind, PresenterStroke Stroke)> _undo = new();
+    private readonly Stack<(HistoryKind Kind, PresenterStroke Stroke)> _redo = new();
+
+    private PresenterTool _tool = PresenterTool.Pen;
+    private PresenterStroke? _pending;
+    private Point _start;
+    private bool _drawing;
+    private bool _clickThrough;
+    private bool _laser;
+    private BoardKind _board;
+    private PresenterToolbarWindow? _toolbar;
 
     public PresenterWindow()
     {
@@ -56,6 +56,12 @@ public partial class PresenterWindow : Window
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
         PointerExited += (_, _) => LaserDot.IsVisible = false;
+    }
+
+    private enum HistoryKind
+    {
+        Add,
+        Erase
     }
 
     /// <summary>铺满指定屏幕（含任务栏）；不传就用主屏。坐标按该屏的物理像素换算。</summary>
@@ -86,13 +92,15 @@ public partial class PresenterWindow : Window
         _toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
         _toolbar.BoardRequested += (_, _) => CycleBoard();
         _toolbar.LaserToggled += (_, _) => ToggleLaser();
+        _toolbar.ToolSelected += (_, tool) => SetTool(tool);
         _toolbar.CloseRequested += (_, _) => Close();
         _toolbar.Show();
+        _toolbar.SetTool(_tool);
         PositionToolbar();
     }
 
-    /// <summary>当前墨迹条数，供测试和控制器判断是否需要清空。</summary>
-    internal int StrokeCount => InkLayer.Children.Count;
+    /// <summary>当前墨迹条数，供测试判断撤销/清空是否生效。</summary>
+    internal int StrokeCount => InkLayer.Strokes.Count;
 
     /// <summary>当前是否处于穿透模式。</summary>
     internal bool ClickThrough => _clickThrough;
@@ -102,6 +110,9 @@ public partial class PresenterWindow : Window
 
     /// <summary>当前是否有底色（白板或黑板）。</summary>
     internal bool BoardVisible => _board != BoardKind.None;
+
+    /// <summary>当前工具。</summary>
+    internal PresenterTool Tool => _tool;
 
     /// <summary>
     /// 切换 <c>WS_EX_TRANSPARENT</c>：开后鼠标事件落到下面的程序，
@@ -151,21 +162,37 @@ public partial class PresenterWindow : Window
         base.OnClosed(e);
     }
 
+    private void SetTool(PresenterTool tool)
+    {
+        _tool = tool;
+        _toolbar?.SetTool(tool);
+    }
+
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (_clickThrough || _laser || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        _pending = new Polyline
+        var point = e.GetPosition(this);
+        _start = point;
+
+        if (_tool == PresenterTool.Eraser)
         {
-            Stroke = InkBrush,
-            StrokeThickness = InkWidth,
-            StrokeJoin = PenLineJoin.Round,
-            StrokeLineCap = PenLineCap.Round
+            EraseAt(point);
+            _drawing = true;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+
+        _pending = _tool switch
+        {
+            PresenterTool.Rectangle => new RectStroke(new Rect(point, point), InkColor, InkWidth),
+            PresenterTool.Arrow => new ArrowStroke(point, point, InkColor, InkWidth),
+            _ => new PenStroke([point], InkColor, InkWidth)
         };
 
-        InkLayer.Children.Add(_pending);
-        _pending.Points!.Add(e.GetPosition(InkLayer));
+        InkLayer.SetPending(_pending);
         _drawing = true;
 
         e.Pointer.Capture(this);
@@ -176,18 +203,35 @@ public partial class PresenterWindow : Window
     {
         if (_laser)
         {
-            var point = e.GetPosition(this);
-            Canvas.SetLeft(LaserDot, point.X - LaserDot.Width / 2);
-            Canvas.SetTop(LaserDot, point.Y - LaserDot.Height / 2);
+            var position = e.GetPosition(this);
+            Canvas.SetLeft(LaserDot, position.X - LaserDot.Width / 2);
+            Canvas.SetTop(LaserDot, position.Y - LaserDot.Height / 2);
             LaserDot.IsVisible = true;
             e.Handled = true;
             return;
         }
 
-        if (!_drawing || _pending?.Points is null)
+        if (!_drawing)
             return;
 
-        _pending.Points.Add(e.GetPosition(InkLayer));
+        var point = e.GetPosition(this);
+
+        if (_tool == PresenterTool.Eraser)
+        {
+            EraseAt(point);
+            e.Handled = true;
+            return;
+        }
+
+        _pending = _pending switch
+        {
+            RectStroke rect => rect with { Bounds = Normalize(_start, point) },
+            ArrowStroke arrow => arrow with { End = point },
+            PenStroke pen => pen with { Points = [.. pen.Points, point] },
+            _ => _pending
+        };
+
+        InkLayer.SetPending(_pending);
         e.Handled = true;
     }
 
@@ -196,58 +240,98 @@ public partial class PresenterWindow : Window
         if (!_drawing)
             return;
 
-        EndStroke();
+        if (_tool != PresenterTool.Eraser && _pending is { } stroke && IsMeaningful(stroke))
+        {
+            InkLayer.Add(stroke);
+            _undo.Push((HistoryKind.Add, stroke));
+            _redo.Clear();
+        }
+
+        InkLayer.SetPending(null);
+        _pending = null;
+        _drawing = false;
+
         e.Pointer.Capture(null);
         e.Handled = true;
     }
 
-    private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndStroke();
-
-    private void EndStroke()
+    private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (_pending is not null)
-        {
-            // 单击（只有一个点）画不出线，直接撤掉
-            if (_pending.Points is { Count: > 1 })
-            {
-                _undo.Push(_pending);
-                _redo.Clear();
-            }
-            else
-            {
-                InkLayer.Children.Remove(_pending);
-            }
-        }
-
-        _drawing = false;
+        InkLayer.SetPending(null);
         _pending = null;
+        _drawing = false;
     }
 
-    /// <summary>撤销最后一条墨迹；被撤销的线条进重做栈。</summary>
+    /// <summary>单击产生的单点、零尺寸矩形没有意义，不记录。</summary>
+    private static bool IsMeaningful(PresenterStroke stroke) => stroke switch
+    {
+        PenStroke pen => pen.Points.Count > 1,
+        RectStroke rect => rect.Bounds.Width > 2 && rect.Bounds.Height > 2,
+        ArrowStroke arrow => Distance(arrow.Start, arrow.End) > 2,
+        _ => true
+    };
+
+    private static Rect Normalize(Point a, Point b) => new(
+        Math.Min(a.X, b.X),
+        Math.Min(a.Y, b.Y),
+        Math.Abs(a.X - b.X),
+        Math.Abs(a.Y - b.Y));
+
+    private static double Distance(Point a, Point b) =>
+        Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+
+    /// <summary>橡皮：删除指针下最上面的一条，并记进撤销栈。</summary>
+    private void EraseAt(Point point)
+    {
+        var strokes = InkLayer.Strokes;
+
+        for (var index = strokes.Count - 1; index >= 0; index--)
+        {
+            var stroke = strokes[index];
+
+            if (!stroke.HitTest(point, EraseTolerance))
+                continue;
+
+            InkLayer.Remove(stroke);
+            _undo.Push((HistoryKind.Erase, stroke));
+            _redo.Clear();
+            return;
+        }
+    }
+
     internal void Undo()
     {
         if (_undo.Count == 0)
             return;
 
-        var line = _undo.Pop();
-        InkLayer.Children.Remove(line);
-        _redo.Push(line);
+        var (kind, stroke) = _undo.Pop();
+
+        if (kind == HistoryKind.Add)
+            InkLayer.Remove(stroke);
+        else
+            InkLayer.Add(stroke);
+
+        _redo.Push((kind, stroke));
     }
 
-    /// <summary>重做最近撤销的一条。</summary>
     internal void Redo()
     {
         if (_redo.Count == 0)
             return;
 
-        var line = _redo.Pop();
-        InkLayer.Children.Add(line);
-        _undo.Push(line);
+        var (kind, stroke) = _redo.Pop();
+
+        if (kind == HistoryKind.Add)
+            InkLayer.Add(stroke);
+        else
+            InkLayer.Remove(stroke);
+
+        _undo.Push((kind, stroke));
     }
 
     internal void ClearInk()
     {
-        InkLayer.Children.Clear();
+        InkLayer.Clear();
         _undo.Clear();
         _redo.Clear();
         _pending = null;
@@ -322,6 +406,26 @@ public partial class PresenterWindow : Window
             case Key.L:
                 e.Handled = true;
                 ToggleLaser();
+                break;
+
+            case Key.D1:
+                e.Handled = true;
+                SetTool(PresenterTool.Pen);
+                break;
+
+            case Key.D2:
+                e.Handled = true;
+                SetTool(PresenterTool.Rectangle);
+                break;
+
+            case Key.D3:
+                e.Handled = true;
+                SetTool(PresenterTool.Arrow);
+                break;
+
+            case Key.D4:
+                e.Handled = true;
+                SetTool(PresenterTool.Eraser);
                 break;
 
             case Key.Z when e.KeyModifiers.HasFlag(KeyModifiers.Control):

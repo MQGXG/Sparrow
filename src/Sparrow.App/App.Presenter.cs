@@ -47,7 +47,17 @@ public partial class App
             _presenters.Remove(window);
     }
 
+    /// <summary>穿透后指针交给了下面的程序，用全局热键把墨迹窗口切回可绘制。</summary>
+    private void ResumePresenterDrawing()
+    {
+        foreach (var window in _presenters)
+            window.SetClickThrough(false);
+    }
+
     /// <summary>热键回调已在线程池上，统一切回 UI 线程。</summary>
     private void TogglePresenterFromHotkey() =>
         Dispatcher.UIThread.Post(TogglePresenter);
+
+    private void ResumePresenterDrawingFromHotkey() =>
+        Dispatcher.UIThread.Post(ResumePresenterDrawing);
 }
