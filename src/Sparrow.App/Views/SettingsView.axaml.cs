@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Sparrow.App.Services;
 using Sparrow.App.Settings;
+using Sparrow.App.Shell;
 using Sparrow.App.ViewModels;
 
 using Sparrow.App.Services.Clipboard;
@@ -300,7 +301,7 @@ public partial class SettingsView : UserControl
 
         try
         {
-            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            ShellOpen.Open(target);
         }
         catch
         {
@@ -344,12 +345,7 @@ public partial class SettingsView : UserControl
         try
         {
             Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"\"{path}\"",
-                UseShellExecute = true
-            });
+            ShellOpen.Folder(path);
         }
         catch
         {

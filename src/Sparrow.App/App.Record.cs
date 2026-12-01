@@ -4,6 +4,7 @@ using Avalonia;
 using Sparrow.App.Overlays;
 using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
+using Sparrow.App.Shell;
 using Sparrow.App.Views;
 
 using Sparrow.App.Services.Capture;
@@ -219,10 +220,7 @@ public partial class App
             if (copied)
                 return;
 
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"")
-            {
-                UseShellExecute = true
-            });
+            ShellOpen.RevealInExplorer(path);
         };
 
         bar.Show();

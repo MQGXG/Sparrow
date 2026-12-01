@@ -14,6 +14,7 @@ using Sparrow.App.ViewModels;
 using Sparrow.App.Services.Capture;
 using Sparrow.App.Services.Clipboard;
 using Sparrow.App.Services.Files;
+using Sparrow.App.Shell;
 
 namespace Sparrow.App.Views;
 
@@ -434,19 +435,11 @@ public partial class QuickSearchWindow : Window
 
             if (reveal)
             {
-                Process.Start(new ProcessStartInfo(
-                    "explorer.exe",
-                    $"/select,\"{selected.FullPath}\"")
-                {
-                    UseShellExecute = true
-                });
+                ShellOpen.RevealInExplorer(selected.FullPath);
             }
             else
             {
-                Process.Start(new ProcessStartInfo(selected.FullPath)
-                {
-                    UseShellExecute = true
-                });
+                ShellOpen.Open(selected.FullPath);
             }
 
             Hide();

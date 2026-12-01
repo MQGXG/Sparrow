@@ -244,10 +244,7 @@ public partial class App
             if (copied)
                 return;
 
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"")
-            {
-                UseShellExecute = true
-            });
+            ShellOpen.RevealInExplorer(path);
         };
 
         // 三槽样式模板：灌进去，关闭时读回

@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Sparrow.App.Services;
+using Sparrow.App.Shell;
 using Sparrow.App.ViewModels;
 using Sparrow.Plugin.Sdk.Payloads;
 
@@ -925,10 +926,7 @@ public partial class WorkspaceWindow : Window
         try
         {
             if (System.IO.File.Exists(file.Path))
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file.Path)
-                {
-                    UseShellExecute = true
-                });
+                ShellOpen.Open(file.Path);
         }
         catch (Exception ex)
         {
@@ -945,12 +943,7 @@ public partial class WorkspaceWindow : Window
         try
         {
             if (System.IO.File.Exists(file.Path))
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-                    "explorer.exe",
-                    $"/select,\"{file.Path}\"")
-                {
-                    UseShellExecute = true
-                });
+                ShellOpen.RevealInExplorer(file.Path);
         }
         catch (Exception ex)
         {

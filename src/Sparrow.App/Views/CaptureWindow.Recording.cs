@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Sparrow.App.Overlays;
 using Sparrow.App.Services.Recording;
+using Sparrow.App.Shell;
 
 using Sparrow.App.Views.Rendering;
 
@@ -274,11 +275,7 @@ public partial class CaptureWindow
         if (directory is null || !Directory.Exists(directory))
             return;
 
-        System.Diagnostics.Process.Start(
-            new System.Diagnostics.ProcessStartInfo("explorer.exe", directory)
-            {
-                UseShellExecute = true
-            });
+        ShellOpen.Folder(directory);
     }
 
     private void OnRecordingStateChanged(RecordingState state, string? error)

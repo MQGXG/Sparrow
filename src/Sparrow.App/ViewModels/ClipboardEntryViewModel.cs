@@ -4,6 +4,7 @@ using Sparrow.Plugin.Sdk;
 
 using Sparrow.App.Services.Clipboard;
 using Sparrow.App.Services.Files;
+using Sparrow.App.Shell;
 
 namespace Sparrow.App.ViewModels;
 
@@ -220,12 +221,7 @@ public sealed partial class ClipboardEntryViewModel : ObservableObject
         if (!CanReveal)
             return;
 
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
-            "explorer.exe",
-            $"/select,\"{Entry.Paths[0]}\"")
-        {
-            UseShellExecute = true
-        });
+        ShellOpen.RevealInExplorer(Entry.Paths[0]);
     }
 
     /// <summary>用系统默认程序打开条目。</summary>
@@ -235,8 +231,7 @@ public sealed partial class ClipboardEntryViewModel : ObservableObject
         if (target is null)
             return;
 
-        System.Diagnostics.Process.Start(
-            new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });
+        ShellOpen.Open(target);
     }
 
     /// <summary>清掉一天前为「打开」写出的临时图片。</summary>

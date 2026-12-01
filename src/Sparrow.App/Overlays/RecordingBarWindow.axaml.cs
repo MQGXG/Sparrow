@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
+using Sparrow.App.Shell;
 
 using Sparrow.App.Services.Capture;
 
@@ -243,10 +244,7 @@ public partial class RecordingBarWindow : Window
         if (directory is null || !Directory.Exists(directory))
             return;
 
-        Process.Start(new ProcessStartInfo("explorer.exe", directory)
-        {
-            UseShellExecute = true
-        });
+        ShellOpen.Folder(directory);
     }
 
     private void OnDragHandle(object? sender, PointerPressedEventArgs e)
