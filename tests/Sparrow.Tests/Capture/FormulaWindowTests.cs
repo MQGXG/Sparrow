@@ -89,5 +89,25 @@ public sealed class FormulaWindowTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void 切到Word后复制MathML()
+    {
+        string? copied = null;
+        var window = new FormulaWindow(Png(), @"\frac{a}{b}", 0.99f)
+        {
+            CopyText = text => copied = text
+        };
+
+        window.FindControl<ComboBox>("FormatBox")!.SelectedIndex = 2;
+
+        window.FindControl<Button>("CopyButton")!
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        copied.ShouldNotBeNull();
+        copied!.ShouldContain("<mfrac>");
+
+        window.Close();
+    }
+
     private static byte[] Png() => Convert.FromBase64String(TinyPng);
 }

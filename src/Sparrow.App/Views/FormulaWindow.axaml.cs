@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Sparrow.App.Services;
 using Sparrow.App.Views.Capture;
 
 namespace Sparrow.App.Views;
@@ -70,20 +71,31 @@ public partial class FormulaWindow : Window
                 Avalonia.Media.Color.Parse("#E5A44C"));
     }
 
-    /// <summary>当前复制格式；Word 用户可以粘贴 LaTeX 后在公式编辑器里转换。</summary>
-    private string CurrentFormat => FormatBox.SelectedIndex == 1 ? "markdown" : "latex";
+    /// <summary>当前复制格式；Word 用 MathML，失败时回退 LaTeX。</summary>
+    private string CurrentFormat => FormatBox.SelectedIndex switch
+    {
+        1 => "markdown",
+        2 => "word",
+        _ => "latex"
+    };
 
-    /// <summary>把编辑框里的 LaTeX 按当前格式包一层再交给宿主复制。</summary>
+    /// <summary>把编辑框里的 LaTeX 按当前格式转换再交给宿主复制。</summary>
     private string ConvertForOutput(string latex) => CurrentFormat switch
     {
         "markdown" => $"$$\n{latex}\n$$",
+        "word" => FormulaMathML.Convert(latex) ?? latex,
         _ => latex
     };
 
     private void OnFormatChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (CopyButton is not null)
-            CopyButton.Content = CurrentFormat == "markdown" ? "复制 Markdown" : "复制 LaTeX";
+            CopyButton.Content = CurrentFormat switch
+            {
+                "markdown" => "复制 Markdown",
+                "word" => "复制 Word",
+                _ => "复制 LaTeX"
+            };
     }
 
     private void OnCopyClick(object? sender, RoutedEventArgs e)

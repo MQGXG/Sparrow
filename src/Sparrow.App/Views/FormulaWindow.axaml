@@ -91,6 +91,7 @@
                 ToolTip.Tip="复制格式">
         <ComboBoxItem Content="LaTeX" />
         <ComboBoxItem Content="Markdown" />
+        <ComboBoxItem Content="Word (MathML)" />
       </ComboBox>
 
       <Button Grid.Column="2"
