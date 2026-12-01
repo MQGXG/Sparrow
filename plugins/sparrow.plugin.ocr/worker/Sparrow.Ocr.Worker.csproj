@@ -32,6 +32,8 @@
   <ItemGroup>
     <!-- 与插件共用同一份表格合成逻辑（纯函数，不依赖 Paddle 类型），避免两边实现漂移 -->
     <Compile Include="..\TableHtmlBuilder.cs" Link="TableHtmlBuilder.cs" />
+    <!-- 公式识别输出的 LaTeX 规范化：与插件共用同一份规则 -->
+    <Compile Include="..\FormulaTidy.cs" Link="FormulaTidy.cs" />
   </ItemGroup>
 
 </Project>
