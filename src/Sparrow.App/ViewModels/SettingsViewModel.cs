@@ -467,7 +467,8 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         if (!CanDownloadFormulaModel)
             return;
 
-        // 【修改点】按能力认工具，不再写死 sparrow.ocr.formulaModel（边界测试守着这条线）
+        // 按能力标记查找，不写死插件 ID：宿主不该知道「sparrow.ocr」这个名字，
+        // 换成别的 OCR 插件或版本同样能接上（边界测试守着这条线）。
         var entry = _catalog.GetRegistry()
             .FindByCapability(ToolCapabilities.FormulaModelDownload);
 
