@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Sparrow.App.Views.Presenter.PresenterWindow"
+        Title="演示白板"
+        WindowDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="Manual">
+
+  <Grid>
+    <!-- 墨迹层：画在透明窗口上，下面是真实桌面 -->
+    <Canvas x:Name="InkLayer" IsHitTestVisible="False" />
+
+    <!-- 工具栏：只在「绘制」模式显示；穿透模式下会随窗口一起让出鼠标 -->
+    <Border x:Name="Toolbar"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            Margin="0,16,0,0"
+            Padding="6"
+            CornerRadius="10"
+            Background="{DynamicResource OverlayBrush}"
+            BorderBrush="{DynamicResource LineStrongBrush}"
+            BorderThickness="1"
+            BoxShadow="0 8 24 0 #88000000">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+
+        <Button x:Name="PenButton"
+                Classes="tool"
+                ToolTip.Tip="画笔（Esc 退出，X 切换穿透，Delete 清空）"
+                IsEnabled="False">
+          <Path Data="{DynamicResource IconPen}" StrokeThickness="1.6" />
+        </Button>
+
+        <Button x:Name="ClearButton"
+                Classes="tool"
+                Click="OnClearClick"
+                ToolTip.Tip="清空墨迹（Delete）">
+          <Path Data="{DynamicResource IconTrash}" StrokeThickness="1.4" />
+        </Button>
+
+        <Border Classes="tool-separator" />
+
+        <Button x:Name="ThroughButton"
+                Classes="tool"
+                Click="OnThroughClick"
+                ToolTip.Tip="穿透：鼠标交给下面的程序（X）">
+          <TextBlock Text="穿透" FontSize="12" />
+        </Button>
+
+        <Button x:Name="CloseButton"
+                Classes="tool"
+                Click="OnCloseClick"
+                ToolTip.Tip="退出演示（Esc）">
+          <Path Data="{DynamicResource IconClose}" StrokeThickness="1.4" />
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <!-- 穿透模式下的提示：窗口收不到键盘，靠这个小条提醒怎么回来 -->
+    <Border x:Name="ThroughHint"
+            IsVisible="False"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="0,0,0,24"
+            Padding="12,6"
+            CornerRadius="8"
+            Background="{DynamicResource OverlayBrush}"
+            BorderBrush="{DynamicResource LineStrongBrush}"
+            BorderThickness="1">
+      <TextBlock Text="穿透中：按 Ctrl+Alt+P 回到绘制"
+                 FontSize="12"
+                 Foreground="{DynamicResource TextSecondaryBrush}" />
+    </Border>
+  </Grid>
+</Window>
