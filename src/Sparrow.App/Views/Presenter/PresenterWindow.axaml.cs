@@ -34,6 +34,9 @@ public partial class PresenterWindow : Window
     private BoardKind _board;
     private PresenterToolbarWindow? _toolbar;
 
+    private readonly Stack<Polyline> _undo = new();
+    private readonly Stack<Polyline> _redo = new();
+
     private enum BoardKind
     {
         None,
@@ -79,6 +82,7 @@ public partial class PresenterWindow : Window
 
         _toolbar = new PresenterToolbarWindow();
         _toolbar.ClearRequested += (_, _) => ClearInk();
+        _toolbar.UndoRequested += (_, _) => Undo();
         _toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
         _toolbar.BoardRequested += (_, _) => CycleBoard();
         _toolbar.LaserToggled += (_, _) => ToggleLaser();
@@ -201,13 +205,51 @@ public partial class PresenterWindow : Window
 
     private void EndStroke()
     {
+        if (_pending is not null)
+        {
+            // 单击（只有一个点）画不出线，直接撤掉
+            if (_pending.Points is { Count: > 1 })
+            {
+                _undo.Push(_pending);
+                _redo.Clear();
+            }
+            else
+            {
+                InkLayer.Children.Remove(_pending);
+            }
+        }
+
         _drawing = false;
         _pending = null;
+    }
+
+    /// <summary>撤销最后一条墨迹；被撤销的线条进重做栈。</summary>
+    internal void Undo()
+    {
+        if (_undo.Count == 0)
+            return;
+
+        var line = _undo.Pop();
+        InkLayer.Children.Remove(line);
+        _redo.Push(line);
+    }
+
+    /// <summary>重做最近撤销的一条。</summary>
+    internal void Redo()
+    {
+        if (_redo.Count == 0)
+            return;
+
+        var line = _redo.Pop();
+        InkLayer.Children.Add(line);
+        _undo.Push(line);
     }
 
     internal void ClearInk()
     {
         InkLayer.Children.Clear();
+        _undo.Clear();
+        _redo.Clear();
         _pending = null;
         _drawing = false;
     }
@@ -280,6 +322,16 @@ public partial class PresenterWindow : Window
             case Key.L:
                 e.Handled = true;
                 ToggleLaser();
+                break;
+
+            case Key.Z when e.KeyModifiers.HasFlag(KeyModifiers.Control):
+                e.Handled = true;
+                Undo();
+                break;
+
+            case Key.Y when e.KeyModifiers.HasFlag(KeyModifiers.Control):
+                e.Handled = true;
+                Redo();
                 break;
         }
     }

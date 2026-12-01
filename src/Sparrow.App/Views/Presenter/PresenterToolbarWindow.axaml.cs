@@ -21,6 +21,8 @@ public partial class PresenterToolbarWindow : Window
 
     public event EventHandler? ClearRequested;
 
+    public event EventHandler? UndoRequested;
+
     public event EventHandler? ThroughToggled;
 
     public event EventHandler? BoardRequested;
@@ -41,6 +43,9 @@ public partial class PresenterToolbarWindow : Window
 
     private void OnClearClick(object? sender, RoutedEventArgs e) =>
         ClearRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnUndoClick(object? sender, RoutedEventArgs e) =>
+        UndoRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnBoardClick(object? sender, RoutedEventArgs e) =>
         BoardRequested?.Invoke(this, EventArgs.Empty);

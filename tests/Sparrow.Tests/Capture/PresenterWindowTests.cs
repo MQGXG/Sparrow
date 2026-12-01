@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
@@ -102,5 +103,36 @@ public sealed class PresenterWindowTests
         window.LaserEnabled.ShouldBeFalse();
 
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void 画两条线_撤销_重做()
+    {
+        var window = new PresenterWindow { Width = 800, Height = 600 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        DrawStroke(window, new Point(100, 100), new Point(150, 150));
+        DrawStroke(window, new Point(200, 200), new Point(250, 250));
+
+        window.StrokeCount.ShouldBe(2);
+
+        window.Undo();
+        window.StrokeCount.ShouldBe(1);
+
+        window.Undo();
+        window.StrokeCount.ShouldBe(0);
+
+        window.Redo();
+        window.StrokeCount.ShouldBe(1);
+
+        window.Close();
+    }
+
+    private static void DrawStroke(PresenterWindow window, Point from, Point to)
+    {
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(to);
+        window.MouseUp(to, MouseButton.Left);
     }
 }
