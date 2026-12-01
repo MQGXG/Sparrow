@@ -45,14 +45,21 @@ public sealed class ToolRegistry
     }
 
     /// <summary>
-    /// 按工具 ID 精确查找；没有返回 null。
+    /// 按能力标记查找工具；没有返回 null。
     ///
-    /// 给「宿主明确知道要哪个工具」的场景用（设置页下载模型、截图公式入口），
-    /// 避免从 <see cref="FindAccepting"/> 的结果里再按 ID 过滤——那会受 Order 排序影响。
+    /// 给「宿主功能入口需要特定能力的工具」用（截图公式识别、设置页模型下载），
+    /// 声明同一能力的多个工具时取 Order 最高的。
+    ///
+    /// 有意**不过滤** <see cref="ToolEntry.IsAvailable"/>：查到但不可用时，
+    /// 调用方应当展示 <see cref="ToolEntry.UnavailableReason"/>（环境缺什么），
+    /// 而不是把「插件不在」和「环境不支持」混为一谈。
     /// </summary>
-    public ToolEntry? FindById(string id) =>
-        _entries.FirstOrDefault(entry =>
-            string.Equals(entry.Descriptor.Id, id, StringComparison.Ordinal));
+    public ToolEntry? FindByCapability(string capability) =>
+        _entries
+            .Where(entry => entry.Descriptor.Capabilities.Contains(capability, StringComparer.Ordinal))
+            .OrderByDescending(entry => entry.Descriptor.Order)
+            .ThenBy(entry => entry.Descriptor.Name, StringComparer.Ordinal)
+            .FirstOrDefault();
 
     /// <summary>
     /// 按查询串搜索工具。空查询返回默认排序（按 Order 降序）。

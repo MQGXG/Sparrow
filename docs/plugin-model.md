@@ -616,12 +616,25 @@ ALC 是「加载隔离」，不是「安全隔离」。
 | 守护 | 位置 | 作用 |
 |---|---|---|
 | `ForbidHostReference` | `plugins/Directory.Build.targets` | 插件项目引用 `Sparrow.App` 时构建直接失败 |
-| `PluginBoundaryTests.宿主不得硬编码具体工具ID` | `tests/Sparrow.Tests` | 宿主源码出现 `"sparrow.<分类>.<动作>"` 字面量即失败（行注释除外） |
+| `PluginBoundaryTests.宿主不得硬编码具体工具ID` | `tests/Sparrow.Tests` | 宿主源码出现 `"sparrow.<分类>.<动作>"` 字面量即失败（行注释除外；动作段允许大写，如 `sparrow.ocr.formulaModel`） |
 | `PluginBoundaryTests.宿主不得引用插件里的命名空间` | 同上 | 宿主出现 `Sparrow.Plugin.*`（`Sparrow.Plugin.Sdk` 除外）即失败 |
 | `PluginBoundaryTests.宿主不得散落插件参数键` | 同上 | 宿主出现 `parameters["..."]` 字面量即失败 |
 | `PluginBoundaryTests.插件项目不得引用宿主` | 同上 | 任何插件 csproj 出现 `Sparrow.App` 即失败 |
 
 新功能评审时先跑这些检查；要绕过它们，说明设计已经越界。
+
+### 宿主功能入口怎么认工具（2026-12-01）
+
+宿主 UI 的固定入口（截图公式按钮、设置页模型管理）需要「扮演某种角色」的工具时，
+**按能力标记认，不按 ID 认**：
+
+- 插件在 `ToolDescriptor.Capabilities` 里声明角色，常量收敛在 `Sdk/ToolCapabilities.cs`；
+- 宿主用 `ToolRegistry.FindByCapability(...)` 查找，插件替换、缺席或改名时宿主零改动；
+- `FindByCapability` 有意不过滤 `IsAvailable`：查到但环境不支持时，入口展示
+  `UnavailableReason`（「当前环境不支持：网络访问」），不要把「插件不在」和「环境不支持」混为一谈。
+
+`ToolRegistry` 不提供按 ID 查找（`FindById` 已删除）：它存在的作用就是引诱宿主写死 ID。
+新入口需要特定工具时，先问它需不需要一个能力常量——需要就加进 `ToolCapabilities`。
 
 ---
 

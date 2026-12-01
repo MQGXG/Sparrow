@@ -16,6 +16,15 @@ namespace Sparrow.Tests.Ocr;
 public sealed class FormulaToolTests
 {
     [Fact]
+    public void Descriptor声明公式识别能力()
+    {
+        // 宿主的截图公式入口按 ToolCapabilities.FormulaRecognition 认这个工具；
+        // 声明丢了入口就静默失效，所以用测试钉住。
+        new FormulaTool(new FakeRunner([])).Descriptor.Capabilities
+            .ShouldContain(ToolCapabilities.FormulaRecognition);
+    }
+
+    [Fact]
     public async Task 非图片输入_返回InvalidInput()
     {
         var result = await new FormulaTool(new FakeRunner([])).ExecuteAsync(

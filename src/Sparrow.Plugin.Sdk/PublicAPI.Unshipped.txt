@@ -13,3 +13,8 @@ override Sparrow.Plugin.Sdk.Payloads.FormulaPayload.GetHashCode() -> int
 override Sparrow.Plugin.Sdk.Payloads.FormulaPayload.ToString() -> string!
 static Sparrow.Plugin.Sdk.Payloads.FormulaPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.FormulaPayload? left, Sparrow.Plugin.Sdk.Payloads.FormulaPayload? right) -> bool
 static Sparrow.Plugin.Sdk.Payloads.FormulaPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.FormulaPayload? left, Sparrow.Plugin.Sdk.Payloads.FormulaPayload? right) -> bool
+Sparrow.Plugin.Sdk.ToolCapabilities
+const Sparrow.Plugin.Sdk.ToolCapabilities.FormulaModelDownload = "formula-model-download" -> string!
+const Sparrow.Plugin.Sdk.ToolCapabilities.FormulaRecognition = "formula-recognition" -> string!
+Sparrow.Plugin.Sdk.ToolDescriptor.Capabilities.get -> string![]!
+Sparrow.Plugin.Sdk.ToolDescriptor.Capabilities.init -> void

@@ -25,6 +25,13 @@ public sealed record ToolDescriptor
 
     public OutputShape Produces { get; init; } = OutputShape.None;
 
+    /// <summary>
+    /// 能力标记（见 <see cref="ToolCapabilities"/>）。给「宿主功能入口需要扮演某种角色的工具」
+    /// （截图公式识别、设置页模型下载）用：宿主按能力认工具而不是按 ID 认，
+    /// 插件替换、缺席或改名时宿主零改动。声明多个工具带同一能力时取 Order 最高的。
+    /// </summary>
+    public string[] Capabilities { get; init; } = Array.Empty<string>();
+
     /// <summary>所需平台能力。不满足时工具灰显，不加载执行。</summary>
     public PlatformCapability Requires { get; init; } = PlatformCapability.None;
 

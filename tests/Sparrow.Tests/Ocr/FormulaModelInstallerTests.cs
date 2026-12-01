@@ -1,5 +1,6 @@
 using Shouldly;
 using Sparrow.Plugin.Ocr;
+using Sparrow.Plugin.Sdk;
 using Xunit;
 
 namespace Sparrow.Tests.Ocr;
@@ -10,6 +11,15 @@ namespace Sparrow.Tests.Ocr;
 /// </summary>
 public sealed class FormulaModelInstallerTests
 {
+    [Fact]
+    public void FormulaModelTool声明模型下载能力()
+    {
+        // 设置页的公式模型管理按 ToolCapabilities.FormulaModelDownload 认这个工具；
+        // 声明丢了下载按钮就静默失效，所以用测试钉住。
+        new FormulaModelTool().Descriptor.Capabilities
+            .ShouldContain(ToolCapabilities.FormulaModelDownload);
+    }
+
     [Fact]
     public void 空目录不算已安装()
     {

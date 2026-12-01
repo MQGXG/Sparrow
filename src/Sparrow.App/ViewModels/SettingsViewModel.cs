@@ -458,8 +458,8 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     public bool CanDownloadFormulaModel => !FormulaModelInstalled && !FormulaModelBusy;
 
     /// <summary>
-    /// 下载公式识别模型。走 OCR 插件的 <c>sparrow.ocr.formulaModel</c> 工具，
-    /// 宿主只负责触发与显示进度，下载/校验/落盘都在插件里。
+    /// 下载公式识别模型。走声明了 <c>ToolCapabilities.FormulaModelDownload</c> 的工具
+    /// （OCR 插件提供），宿主只负责触发与显示进度，下载/校验/落盘都在插件里。
     /// </summary>
     [RelayCommand]
     private async Task DownloadFormulaModelAsync()
@@ -467,11 +467,19 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         if (!CanDownloadFormulaModel)
             return;
 
-        var entry = _catalog.GetRegistry().FindById("sparrow.ocr.formulaModel");
+        // 【修改点】按能力认工具，不再写死 sparrow.ocr.formulaModel（边界测试守着这条线）
+        var entry = _catalog.GetRegistry()
+            .FindByCapability(ToolCapabilities.FormulaModelDownload);
 
         if (entry is null)
         {
             FormulaModelStatusText = "没有公式模型工具：OCR 插件需要 0.4 以上";
+            return;
+        }
+
+        if (!entry.IsAvailable)
+        {
+            FormulaModelStatusText = entry.UnavailableReason ?? "当前环境不支持公式模型下载";
             return;
         }
 

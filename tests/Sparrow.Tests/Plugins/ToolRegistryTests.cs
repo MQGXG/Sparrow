@@ -23,7 +23,8 @@ public sealed class ToolRegistryTests
     }
 
     private static ToolDescriptor Descriptor(string id, string name, InputShape accepts, int order = 0,
-        PlatformCapability requires = PlatformCapability.None) =>
+        PlatformCapability requires = PlatformCapability.None,
+        string[]? capabilities = null) =>
         new()
         {
             Id = id,
@@ -31,7 +32,8 @@ public sealed class ToolRegistryTests
             Category = "test",
             Accepts = accepts,
             Order = order,
-            Requires = requires
+            Requires = requires,
+            Capabilities = capabilities ?? []
         };
 
     private sealed class FakeProbe(PlatformCapability supported) : IPlatformCapabilityProbe
@@ -157,5 +159,71 @@ public sealed class ToolRegistryTests
 
         entry.IsAvailable.ShouldBeFalse();
         entry.UnavailableReason.ShouldBe("当前环境不支持");
+    }
+
+    [Fact]
+    public void FindByCapability_返回声明了该能力的工具()
+    {
+        var registry = ToolRegistry.FromTools(
+        [
+            new FakeTool(Descriptor("a.formula", "公式", InputShape.Images)),
+            new FakeTool(Descriptor("a.ocr", "识别", InputShape.Images,
+                capabilities: [ToolCapabilities.FormulaRecognition]))
+        ]);
+
+        var found = registry.FindByCapability(ToolCapabilities.FormulaRecognition);
+
+        found.ShouldNotBeNull();
+        found.Descriptor.Id.ShouldBe("a.ocr");
+    }
+
+    [Fact]
+    public void FindByCapability_没有工具声明该能力时返回null()
+    {
+        var registry = ToolRegistry.FromTools(
+        [
+            new FakeTool(Descriptor("a.ocr", "识别", InputShape.Images))
+        ]);
+
+        registry.FindByCapability(ToolCapabilities.FormulaRecognition).ShouldBeNull();
+    }
+
+    [Fact]
+    public void FindByCapability_多个工具同能力时取Order最高的()
+    {
+        // 截图公式入口依赖这条确定性：换了实现公式识别的插件（ID 变了）行为不变。
+        var registry = ToolRegistry.FromTools(
+        [
+            new FakeTool(Descriptor("a.new", "新公式", InputShape.Images,
+                order: 40, capabilities: [ToolCapabilities.FormulaRecognition])),
+            new FakeTool(Descriptor("a.old", "旧公式", InputShape.Images,
+                order: 29, capabilities: [ToolCapabilities.FormulaRecognition]))
+        ]);
+
+        var found = registry.FindByCapability(ToolCapabilities.FormulaRecognition);
+
+        found.ShouldNotBeNull();
+        found.Descriptor.Id.ShouldBe("a.new");
+    }
+
+    [Fact]
+    public void FindByCapability_有意不过滤不可用工具()
+    {
+        // 「插件不在」和「环境不支持」必须分开：查到但不可用时调用方展示
+        // UnavailableReason，而不是把 entry 当不存在。
+        var registry = new ToolRegistry(
+        [
+            Entry(
+                new FakeTool(Descriptor("a.model", "模型下载", InputShape.None,
+                    requires: PlatformCapability.Network,
+                    capabilities: [ToolCapabilities.FormulaModelDownload])),
+                PlatformCapability.None)
+        ]);
+
+        var found = registry.FindByCapability(ToolCapabilities.FormulaModelDownload);
+
+        found.ShouldNotBeNull();
+        found.IsAvailable.ShouldBeFalse();
+        found.UnavailableReason.ShouldNotBeNullOrEmpty();
     }
 }

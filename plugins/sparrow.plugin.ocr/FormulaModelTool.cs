@@ -22,6 +22,8 @@ public sealed class FormulaModelTool : ITool
         Accepts = InputShape.None,
         Produces = OutputShape.Text,
         Requires = PlatformCapability.Network,
+        // 设置页的公式模型管理按能力认这个工具（ToolCapabilities.FormulaModelDownload）。
+        Capabilities = [ToolCapabilities.FormulaModelDownload],
         Order = 27,
         IsHeavy = true
     };

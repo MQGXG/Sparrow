@@ -36,6 +36,9 @@ public sealed class FormulaTool : ITool
         Accepts = InputShape.Images,
         Produces = OutputShape.Text,
         Requires = PlatformCapability.Ocr,
+        // 宿主的截图公式入口按能力认这个工具（ToolCapabilities.FormulaRecognition），
+        // 不按 ID 认；这里声明角色，ID 改名不影响宿主。
+        Capabilities = [ToolCapabilities.FormulaRecognition],
         // 必须低于 OCR 工具（30）：截图识别按 Order 降序取第一个接受图片的工具，
         // 公式排在前面会把「识别文字」抢走。
         Order = 29,

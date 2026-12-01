@@ -16,9 +16,12 @@ namespace Sparrow.Tests;
 /// </summary>
 public sealed class PluginBoundaryTests
 {
-    /// <summary>形如 "sparrow.ocr.image" 的工具 ID 字面量；排除 sparrow.plugin.* / sparrow.sdk.*。</summary>
+    /// <summary>
+    /// 形如 "sparrow.ocr.image" 的工具 ID 字面量；排除 sparrow.plugin.* / sparrow.sdk.*。
+    /// ID 的动作段允许大写（如 sparrow.ocr.formulaModel），不能只匹配小写。
+    /// </summary>
     private static readonly Regex ToolIdPattern = new(
-        @"""(?<id>sparrow\.(?!plugin\.|sdk\.)[a-z0-9-]+\.[a-z0-9-]+)""",
+        @"""(?<id>sparrow\.(?!plugin\.|sdk\.)[a-z0-9-]+\.[a-zA-Z0-9-]+)""",
         RegexOptions.Compiled);
 
     /// <summary>

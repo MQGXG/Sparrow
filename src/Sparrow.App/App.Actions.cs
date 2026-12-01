@@ -68,7 +68,9 @@ public partial class App
     }
 
     /// <summary>
-    /// 截图窗口里的公式识别：按工具 ID 精确查找，不参与「第一个接受图片的工具」的排序。
+    /// 截图窗口里的公式识别：按能力标记（ToolCapabilities.FormulaRecognition）查找，
+    /// 不参与「第一个接受图片的工具」的排序——公式工具的 Order 故意低于 OCR，
+    /// 走排序会把「识别文字」抢走。
     /// 结果只取 LaTeX 与置信度，窗口负责展示和编辑。
     /// </summary>
     private async Task<CaptureFormulaResult> RunCaptureFormulaAsync(
@@ -78,12 +80,15 @@ public partial class App
         if (_catalog is null)
             return CaptureFormulaResult.Failed("工具目录尚未就绪");
 
+        // 【修改点】按能力认工具，不再写死 sparrow.ocr.formula（边界测试守着这条线）
         var entry = _catalog.GetRegistry()
-            .FindAccepting(InputShape.Images)
-            .FirstOrDefault(candidate => candidate.Descriptor.Id == "sparrow.ocr.formula");
+            .FindByCapability(ToolCapabilities.FormulaRecognition);
 
         if (entry is null)
             return CaptureFormulaResult.Failed("没有公式识别工具（OCR 插件需要 0.4 以上）");
+
+        if (!entry.IsAvailable)
+            return CaptureFormulaResult.Failed(entry.UnavailableReason ?? "当前环境不支持公式识别");
 
         try
         {
