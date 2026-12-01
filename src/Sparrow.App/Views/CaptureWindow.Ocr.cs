@@ -698,6 +698,44 @@ public partial class CaptureWindow
     private void OnFormulaClick(object? sender, RoutedEventArgs e) => _ = RunFormulaAsync();
 
     /// <summary>
+    /// 智能打码：把 OCR 行里命中敏感规则的整行糊掉。
+    /// 目前按整行处理——OCR 只给行框，没有每字坐标；宁可多糊一点，也不漏。
+    /// </summary>
+    private void OnSmartRedactClick(object? sender, RoutedEventArgs e)
+    {
+        if (_ocrLines.Count == 0)
+        {
+            ShowOcrError("先识别文字，再打码");
+            return;
+        }
+
+        var count = 0;
+
+        foreach (var (line, _) in _ocrLines)
+        {
+            if (SensitiveTextRules.Find(line.Text).Count == 0)
+                continue;
+
+            _notes.Add(new MosaicAnnotation(
+                new Rect(line.X, line.Y, line.Width, line.Height),
+                _mosaicCell,
+                _mosaicBlur));
+
+            count++;
+        }
+
+        if (count == 0)
+        {
+            ShowOcrError("没有发现需要打码的敏感信息");
+            return;
+        }
+
+        RebuildNotePreview();
+        OcrStatus.IsVisible = true;
+        OcrStatus.Text = $"已打码 {count} 处";
+    }
+
+    /// <summary>
     /// 公式识别：与 OCR 共用「选区 → PNG」的流程，但结果在独立窗口里编辑和渲染。
     /// 成功就关掉截图窗口；失败留在原窗口显示原因，用户可以换选区重试。
     ///

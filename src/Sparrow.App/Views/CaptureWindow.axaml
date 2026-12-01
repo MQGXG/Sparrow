@@ -801,6 +801,9 @@
           </Button>
           <Border Classes="prop-sep" />
 
+          <Button Focusable="False" x:Name="SmartRedactButton" Classes="prop" Content="打码"
+                  Click="OnSmartRedactClick" ToolTip.Tip="自动糊掉手机号、身份证、银行卡等敏感信息" />
+
           <Button Focusable="False" x:Name="FormatButton" Classes="prop" Content="格式"
                   ToolTip.Tip="复制格式">
             <Button.Flyout>
