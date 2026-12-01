@@ -971,8 +971,8 @@ Sparrow 现在是**透明行框 + 文本面板**。最大的前置是行模型�
 | snow-shot 选区绘制 | `src/presentation/overlay/screenshotcanvasrenderer.cpp` `paintSelectionPreview` |
 | Sparrow 工具条/属性条 XAML | `src/Sparrow.App/Views/CaptureWindow.axaml`（样式 38–264，工具条 489–645，属性条 647–796） |
 | Sparrow 交互与几何 | `src/Sparrow.App/Views/CaptureWindow.axaml.cs`（`UpdateSizeBadge`、`UpdatePropertyVisibility`、`HandleRightClick`） |
-| Sparrow 标注模型 | `src/Sparrow.App/Views/Annotations.cs` |
-| Sparrow 标注导出 | `src/Sparrow.App/Views/AnnotationRenderer.cs` |
+| Sparrow 标注模型 | `src/Sparrow.App/Views/Rendering/Annotations.cs` |
+| Sparrow 标注导出 | `src/Sparrow.App/Views/Rendering/AnnotationRenderer.cs` |
 
 ---
 

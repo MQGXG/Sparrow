@@ -106,7 +106,7 @@ Sparrow/
 | 子系统 | 位置 | 为什么在宿主 |
 |---|---|---|
 | 截图 / 录制 | `Views/CaptureWindow.*`、`Services/Recording` | 产生输入、持有 UI 与会话状态 |
-| 文件索引 | `Services/MftFileIndex.cs` + `Sparrow.IndexService` | 需要 SYSTEM 权限维护 MFT / USN 索引，宿主只读快照 |
+| 文件索引 | `Services/Files/MftFileIndex.cs` + `Sparrow.IndexService` | 需要 SYSTEM 权限维护 MFT / USN 索引，宿主只读快照 |
 | 局域网互传 | `Services/LanShare` | 常驻监听、TLS 服务端、接收确认与落盘 |
 | 剪贴板历史 | `Services/ClipboardHistoryStore.*` | 需要宿主数据读写与富 UI |
 
@@ -297,7 +297,7 @@ Sparrow.App (主进程)
 
 ## 七、错误与取消约定
 
-所有工具执行统一走 `Sparrow.App/Services/ToolRunner.cs`，调用方不再直接 `await tool.ExecuteAsync`：
+所有工具执行统一走 `Sparrow.App/Services/Tools/ToolRunner.cs`，调用方不再直接 `await tool.ExecuteAsync`：
 
 ```text
 1. Task.Run 到线程池：同步插件（JSON / Base64 / 图片转换）不会阻塞 UI 线程

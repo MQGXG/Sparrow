@@ -269,7 +269,7 @@ snow-shot 的**文档模型**（fingerprint / toggle / 序列化）值得借鉴�
 - worker 里 `result.Regions` 只有「文本行」的 `Rect`，`OcrRegionDto` 也只有这一个框；
 - LumaShot 的逐字框来自它自己的 CTC 解码（`DecodeCtc` 直接返回 `Line{glyphs}`），Sparrow 复制不了。
 
-所以没有改 SDK 契约，而是在宿主侧做近似：`src/Sparrow.App/Views/OcrTextLayout.cs`
+所以没有改 SDK 契约，而是在宿主侧做近似：`src/Sparrow.App/Views/Capture/OcrTextLayout.cs`
 
 ```csharp
 IReadOnlyList<OcrCharBox> Split(OcrTextLine line);   // 行 → 逐字框，宽度之和 = 行宽

@@ -129,8 +129,8 @@ record MosaicNote(Rect Rect, MosaicMode Mode, MosaicMethod Method, double Cell, 
 
 ### P1 实际落地（2026-11-20）
 
-- `Views/Annotations.cs`：`ShapeAnnotation` / `ArrowAnnotation` / `PenAnnotation` + `AnnotationDocument`（撤销/重做，新图元清空重做栈）
-- `Views/AnnotationRenderer.cs`：SkiaSharp 合成，按 `_scaling` 把 DIP 映射到物理像素
+- `Views/Rendering/Annotations.cs`：`ShapeAnnotation` / `ArrowAnnotation` / `PenAnnotation` + `AnnotationDocument`（撤销/重做，新图元清空重做栈）
+- `Views/Rendering/AnnotationRenderer.cs`：SkiaSharp 合成，按 `_scaling` 把 DIP 映射到物理像素
 - 截图窗口：工具行（矩形/椭圆/箭头/画笔/撤销）+ 预览层（`NoteLayer`），画完的图进复制/保存/固定/识别
 - 选区移动或缩放会清空标注（坐标相对选区，不清理必然错位）
 - `Ctrl+Z` 撤销；点一下没拖动不进撤销栈
@@ -172,7 +172,7 @@ record MosaicNote(Rect Rect, MosaicMode Mode, MosaicMethod Method, double Cell, 
 | 画标注 | 选区的边框和中线（`SnapToBox`） |
 
 - 阈值 6 DIP（`SnapGuides.Tolerance`）；命中时画琥珀虚线，松手立刻消失
-- 纯计算在 `Views/SnapGuides.cs`，四条用例覆盖「阈值内/外、取更近边、标注落点、无头拖动出线」
+- 纯计算在 `Views/Capture/SnapGuides.cs`，四条用例覆盖「阈值内/外、取更近边、标注落点、无头拖动出线」
 - **未做**：多显示器下按当前屏取中线（现在用整个虚拟桌面）
 
 ### 吸附到检测到的窗口（2026-11-21）

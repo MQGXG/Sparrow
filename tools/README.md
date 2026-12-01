@@ -29,3 +29,8 @@
 `tools/ffmpeg/` 是**运行时依赖**而非探针：录屏通过 `ffmpeg.exe` + GPL 动态库编码，
 由 `scripts/fetch-ffmpeg.ps1` 下载，`Sparrow.App.csproj` 以 `None` 方式复制到输出目录。
 该目录已被 `.gitignore` 忽略，不提交二进制。
+
+`RapidOcrProbe/models/v5/` 需要 `ch_PP-OCRv5_rec_mobile.onnx`（约 15.9 MB）才能运行；
+该文件被 `.gitignore` 的 `*.onnx` 规则忽略，不随仓库分发。首次运行前按
+`docs/ocr-engine-comparison.md` 的说明从 ModelScope 下载到该目录即可
+（`ppocrv5_dict.txt` 已入库，无需另外准备）。
