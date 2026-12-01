@@ -97,7 +97,11 @@ public sealed class FormulaTool : ITool
         catch (OcrWorkerException ex)
         {
             context.Host.Logger.LogError(ex, "公式识别 worker 执行失败");
-            return ToolResult.Failed(ex.Message);
+
+            // worker 的原始文案只有路径；这里换成用户能照做的一句话。
+            return ex.Message.Contains("公式识别模型", StringComparison.Ordinal)
+                ? ToolResult.Failed("公式识别模型未安装：在工具台运行「公式识别模型」下载（约 120 MB）。")
+                : ToolResult.Failed(ex.Message);
         }
     }
 

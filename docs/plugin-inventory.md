@@ -26,7 +26,7 @@
 | `sparrow.plugin.video-compress` | `sparrow.video.compress` | 视频压缩 | Files → FileSet | 无（用宿主目录的 ffmpeg） | 159 |
 | `sparrow.plugin.video-gif` | `sparrow.video.toGif` | 视频转 GIF | Files → FileSet | 无（用宿主目录的 ffmpeg） | 131 |
 | `sparrow.plugin.video-frames` | `sparrow.video.frames` | 视频抽帧 | Files → FileSet | 无（用宿主目录的 ffmpeg） | 125 |
-| `sparrow.plugin.ocr` | `sparrow.ocr.image`、`sparrow.ocr.formula` | 图片文字识别 / 公式识别 | Images → Text | `Ocr`（独立 worker，含 SLANet 表格模型 + Pix2Text 公式模型）+ `Ai` / `LocalTranslation` | 2106（worker 另 520） |
+| `sparrow.plugin.ocr` | `sparrow.ocr.image`、`sparrow.ocr.formula`、`sparrow.ocr.formulaModel` | 图片文字识别 / 公式识别 / 模型下载 | Images → Text | `Ocr`（独立 worker，含 SLANet 表格模型 + Pix2Text 公式模型）+ `Ai` / `LocalTranslation` | 2106（worker 另 520） |
 | `sparrow.plugin.translate` | `sparrow.text.translate` | 翻译 | Text → Text | `Ai` + `LocalTranslation` | 381 |
 | `sparrow.plugin.svg-prompt` | `sparrow.svg.prompt` | 提示词生成 SVG | Text → Svg | `Ai` + `SvgRender` | 118 |
 | `sparrow.plugin.window-pin` | `sparrow.window.pin` | 窗口置顶 | None → Text | 无（用通用 `IWindowOverlay`） | 144 |

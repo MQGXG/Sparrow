@@ -7,5 +7,5 @@
   "author": "sparrow",
   "description": "识别图片文字与公式：剪贴板单图、拖入或选择的多张图片，PP-OCRv5 + Pix2Text",
   "capabilities": ["Ocr"],
-  "tools": ["sparrow.ocr.image", "sparrow.ocr.formula"]
+  "tools": ["sparrow.ocr.image", "sparrow.ocr.formula", "sparrow.ocr.formulaModel"]
 }
