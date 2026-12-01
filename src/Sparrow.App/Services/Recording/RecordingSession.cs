@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.IO;
 
 namespace Sparrow.App.Services.Recording;
 
@@ -361,21 +362,9 @@ internal sealed class RecordingSession : IDisposable
         }
         finally
         {
-            TryDelete(_videoPath);
-            TryDelete(audioPath);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch
-        {
             // ffmpeg 可能还没完全释放文件句柄，下次启动时再清。
+            FileOps.TryDelete(_videoPath);
+            FileOps.TryDelete(audioPath);
         }
     }
 
@@ -534,7 +523,7 @@ internal sealed class RecordingSession : IDisposable
 
             if (_abandoned)
             {
-                TryDelete(_options.OutputPath);
+                FileOps.TryDelete(_options.OutputPath);
                 return;
             }
 
@@ -624,9 +613,9 @@ internal sealed class RecordingSession : IDisposable
         DisposeQuietly(_source.Dispose);
         DisposeQuietly(_cts.Dispose);
 
-        TryDelete(_videoPath);
-        TryDelete(_options.OutputPath + ".wav");
-        TryDelete(_options.OutputPath);
+        FileOps.TryDelete(_videoPath);
+        FileOps.TryDelete(_options.OutputPath + ".wav");
+        FileOps.TryDelete(_options.OutputPath);
     }
 
     public void Dispose()
@@ -658,8 +647,8 @@ internal sealed class RecordingSession : IDisposable
         DisposeQuietly(_cts.Dispose);
 
         // 正常完成后 FinalizeOutput 已清理；失败/取消时兜底删除临时文件。
-        TryDelete(_videoPath);
-        TryDelete(_options.OutputPath + ".wav");
+        FileOps.TryDelete(_videoPath);
+        FileOps.TryDelete(_options.OutputPath + ".wav");
     }
 
     /// <summary>

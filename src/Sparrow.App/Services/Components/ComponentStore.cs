@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 
+using Sparrow.App.Services.IO;
+
 namespace Sparrow.App.Services.Components;
 
 /// <summary>
@@ -156,7 +158,8 @@ internal sealed class ComponentStore
             }
             finally
             {
-                TryDelete(zip);
+                // 临时文件删不掉不影响结果，下次安装会覆盖
+                FileOps.TryDelete(zip);
             }
         }
 
@@ -324,7 +327,7 @@ internal sealed class ComponentStore
 
         if (new FileInfo(part).Length == 0)
         {
-            TryDelete(part);
+            FileOps.TryDelete(part);
             _log.Warn($"组件下载为空文件：{url}");
             return false;
         }
@@ -355,19 +358,6 @@ internal sealed class ComponentStore
 
     private static string FormatSize(long bytes) =>
         bytes >= 1024L * 1024 ? $"{bytes / (1024.0 * 1024.0):0.#} MB" : $"{bytes / 1024.0:0.#} KB";
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // 临时文件删不掉不影响结果，下次安装会覆盖
-        }
-    }
 
     private static void TryDeleteDirectory(string path)
     {

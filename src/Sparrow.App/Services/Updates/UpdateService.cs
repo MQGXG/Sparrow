@@ -4,6 +4,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 
+using Sparrow.App.Services.IO;
+using Sparrow.App.Services.Security;
+
 namespace Sparrow.App.Services.Updates;
 
 /// <summary>
@@ -114,7 +117,7 @@ internal static class UpdateService
         if (!IsAllowedSource(manifest.InstallerUrl, out _))
             throw new InvalidDataException("安装包地址必须是 HTTPS");
 
-        if (!IsSha256(manifest.Sha256))
+        if (!Hashing.IsSha256Hex(manifest.Sha256))
             throw new InvalidDataException("更新清单缺少有效的 SHA-256");
 
         return manifest;
@@ -203,7 +206,7 @@ internal static class UpdateService
         }
         catch
         {
-            TryDelete(temp);
+            FileOps.TryDelete(temp);
             throw;
         }
 
@@ -278,20 +281,6 @@ internal static class UpdateService
     private static Version Normalize(Version version) =>
         new(version.Major, version.Minor, Math.Max(version.Build, 0));
 
-    private static bool IsSha256(string value)
-    {
-        if (value.Length != 64)
-            return false;
-
-        foreach (var c in value)
-        {
-            if (!char.IsAsciiHexDigit(c))
-                return false;
-        }
-
-        return true;
-    }
-
     private static bool SameDirectory(string left, string right)
     {
         static string NormalizePath(string path) =>
@@ -304,24 +293,9 @@ internal static class UpdateService
     {
         foreach (var file in Directory.EnumerateFiles(UpdatesDirectory, "Sparrow-Setup-*.exe"))
         {
-            if (!string.Equals(file, keep, StringComparison.OrdinalIgnoreCase))
-                TryDelete(file);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
-        catch (IOException)
-        {
             // 旧安装包被占用时留到下次，不影响当前更新
-        }
-        catch (UnauthorizedAccessException)
-        {
+            if (!string.Equals(file, keep, StringComparison.OrdinalIgnoreCase))
+                FileOps.TryDelete(file);
         }
     }
 

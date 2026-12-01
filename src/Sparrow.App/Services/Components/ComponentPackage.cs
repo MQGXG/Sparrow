@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using Sparrow.App.Services.Security;
+
 namespace Sparrow.App.Services.Components;
 
 /// <summary>
@@ -23,7 +25,7 @@ internal sealed record ComponentFile
     public bool IsValid =>
         IsSafeRelativePath(Path) &&
         Size >= 0 &&
-        IsSha256(Sha256);
+        Hashing.IsSha256Hex(Sha256);
 
     internal static bool IsSafeRelativePath(string path)
     {
@@ -40,20 +42,6 @@ internal sealed record ComponentFile
             return false;
 
         return path.Trim().Length > 0;
-    }
-
-    internal static bool IsSha256(string value)
-    {
-        if (value.Length != 64)
-            return false;
-
-        foreach (var ch in value)
-        {
-            if (!char.IsAsciiHexDigit(ch))
-                return false;
-        }
-
-        return true;
     }
 }
 
