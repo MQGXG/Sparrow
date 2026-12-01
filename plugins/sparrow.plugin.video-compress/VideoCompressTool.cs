@@ -131,6 +131,7 @@ public sealed class VideoCompressTool : ITool
         return ToolResult.Ok(new FileSetPayload(outputs));
     }
 
+    // 与 video-gif 的 ProcessRunner 保持一致；改这里时请同步另外三个视频插件。
     private static string? FindFfmpeg()
     {
         var bundled = Path.Combine(

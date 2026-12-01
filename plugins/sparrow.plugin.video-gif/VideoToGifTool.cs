@@ -99,7 +99,13 @@ public sealed class VideoToGifTool : ITool
     private static string? FindFfmpeg() => ProcessRunner.FindFfmpeg();
 }
 
-/// <summary>插件内部的 ffmpeg 定位与执行（四个视频插件共用同一套约定）。</summary>
+/// <summary>
+/// 插件内部的 ffmpeg 定位与执行。
+///
+/// 四个视频插件（gif / compress / frames / trim）各自保留一份相同实现，
+/// 不跨插件引用，避免插件目录之间产生依赖。
+/// 改这里的定位或启动逻辑时，请同步另外三个插件的 FindFfmpeg / RunAsync。
+/// </summary>
 internal static class ProcessRunner
 {
     public static string? FindFfmpeg()

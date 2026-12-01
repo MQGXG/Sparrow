@@ -111,6 +111,7 @@ public sealed class VideoTrimTool : ITool, IToolViewFactory
     /// <summary>只在 UI 线程由宿主调用；时间轴写回的就是执行时读取的同一组参数。</summary>
     public Control? CreateView(IToolViewContext context) => new VideoTrimView(context);
 
+    // 与 video-gif 的 ProcessRunner 保持一致；改这里时请同步另外三个视频插件。
     private static string? FindFfmpeg()
     {
         var bundled = Path.Combine(
