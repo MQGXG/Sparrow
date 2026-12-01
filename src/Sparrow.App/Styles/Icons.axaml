@@ -59,6 +59,7 @@
   <StreamGeometry x:Key="IconFile">M13 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V9 M13 3.5V9h5.5</StreamGeometry>
   <StreamGeometry x:Key="IconTable">M4 5.5h16v13H4z M4 9.5h16 M4 13.5h16 M9.5 5.5v13 M15 5.5v13</StreamGeometry>
   <StreamGeometry x:Key="IconMarkdown">M5 4.5h9l5 5V20H4V5.5a1 1 0 0 1 1-1z M13.5 4.5V10H19 M7 14v3.5 M7 17.5 5.8 16.2 M7 17.5l1.2-1.3 M10.8 14v3.5 M10.8 14l1.6 2 1.6-2v3.5</StreamGeometry>
+  <StreamGeometry x:Key="IconFormula">M18 5H6l6 7-6 7h12</StreamGeometry>
   <StreamGeometry x:Key="IconHtml">M5 4.5h9l5 5V20H4V5.5a1 1 0 0 1 1-1z M13.5 4.5V10H19 M7.5 13.5 5.5 15.5l2 2 M12.5 13.5l2 2-2 2</StreamGeometry>
 
   <!-- ============ 设置行 ============ -->

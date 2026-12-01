@@ -34,6 +34,8 @@
     <!-- 公式识别：Pix2Text MFR 1.5（encoder/decoder 两个 ONNX），
          与 RapidOcrNet 用同一版 ONNX Runtime，避免 native 冲突 -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.29.0" />
+    <!-- 公式渲染：CSharpMath 的 Avalonia 前端（MIT，fork 维护 Avalonia 12） -->
+    <PackageVersion Include="Sylinko.CSharpMath.Avalonia" Version="12.0.0" />
     <!-- LLamaSharp：本地 GGUF 推理（llama.cpp），只有翻译插件用
          0.25 的 llama.cpp 不认 hunyuan-dense 架构，必须 0.30 及以上 -->
     <PackageVersion Include="LLamaSharp" Version="0.30.0" />

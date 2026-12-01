@@ -695,6 +695,52 @@ public partial class CaptureWindow
         OcrStatus.Text = message;
     }
 
+    private void OnFormulaClick(object? sender, RoutedEventArgs e) => _ = RunFormulaAsync();
+
+    /// <summary>
+    /// 公式识别：与 OCR 共用「选区 → PNG」的流程，但结果在独立窗口里编辑和渲染。
+    /// 成功就关掉截图窗口；失败留在原窗口显示原因，用户可以换选区重试。
+    /// </summary>
+    private async Task RunFormulaAsync()
+    {
+        if (FormulaRunner is null || Result is not { Length: > 0 } png)
+        {
+            ShowOcrError("没有可识别的选区");
+            return;
+        }
+
+        RecognizeButton.IsEnabled = false;
+        OcrStatus.IsVisible = true;
+        OcrStatus.Text = "识别公式…";
+        HideRecognitionPopover();
+
+        try
+        {
+            var result = await FormulaRunner(png, CancellationToken.None);
+
+            if (!result.Success)
+            {
+                ShowOcrError(result.Error ?? "公式识别失败");
+                return;
+            }
+
+            new FormulaWindow(png, result.Latex, result.Score)
+            {
+                CopyText = CopyText
+            }.Show();
+            Close();
+        }
+        catch (Exception ex)
+        {
+            ShowOcrError($"公式识别失败：{ex.Message}");
+        }
+        finally
+        {
+            RecognizeButton.IsEnabled = true;
+            OcrStatus.IsVisible = false;
+        }
+    }
+
     private void ClearOcrOverlay()
     {
         // 离开 OCR 编辑态：恢复自动取色。

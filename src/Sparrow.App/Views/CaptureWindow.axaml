@@ -1344,6 +1344,10 @@
                 Click="OnRecognizeTableMarkdownOption" ToolTip.Tip="表格识别 · Markdown">
           <Path Data="{StaticResource IconMarkdown}" StrokeThickness="1.1" />
         </Button>
+        <Button x:Name="RecognizeFormulaOption" Classes="tool"
+                Click="OnFormulaClick" ToolTip.Tip="公式识别 · LaTeX">
+          <Path Data="{StaticResource IconFormula}" StrokeThickness="1.2" />
+        </Button>
       </StackPanel>
     </Border>
 

@@ -35,6 +35,10 @@ public enum CaptureAction
 {
     None,
     Recognize,
+
+    /// <summary>公式识别：把选区交给公式模型，结果在独立窗口里编辑。</summary>
+    Formula,
+
     CopyImage,
     Save,
     Pin,
@@ -635,6 +639,15 @@ public partial class CaptureWindow : Window
         IProgress<IReadOnlyList<OcrTextLine>>?,
         CancellationToken,
         Task<CaptureOcrResult>>? OcrRunner { get; set; }
+
+    /// <summary>
+    /// 公式识别的宿主入口：截图窗口把选区 PNG 交出去，宿主找到公式工具执行。
+    /// 与 OCR 分开，因为结果形态不同（LaTeX + 置信度，不是文本 + 行框）。
+    /// </summary>
+    public Func<
+        byte[],
+        CancellationToken,
+        Task<CaptureFormulaResult>>? FormulaRunner { get; set; }
 
     /// <summary>
     /// OCR 结果条里的目标语言列表（值 + 显示名），来自 OCR 工具的声明。

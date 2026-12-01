@@ -310,6 +310,14 @@ public partial class CaptureWindow
             return true;
         }
 
+        if (FormulaRunner is not null
+            && key == Key.F
+            && e.KeyModifiers == KeyModifiers.Shift)
+        {
+            _ = RunFormulaAsync();
+            return true;
+        }
+
         if (_recognizeShortcut?.Matches(key, e.KeyModifiers) == true)
         {
             RunActionShortcut(CaptureAction.Recognize);

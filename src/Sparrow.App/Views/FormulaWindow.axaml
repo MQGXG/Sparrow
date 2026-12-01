@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:math="clr-namespace:CSharpMath.Avalonia;assembly=CSharpMath.Avalonia"
+        x:Class="Sparrow.App.Views.FormulaWindow"
+        Title="公式识别"
+        Width="880"
+        Height="560"
+        MinWidth="640"
+        MinHeight="420"
+        Background="{DynamicResource BgBrush}"
+        RequestedThemeVariant="Dark"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+    <Grid ColumnDefinitions="*,14,*">
+
+      <!-- 左：截图里的原始公式 -->
+      <Border Grid.Column="0"
+              Background="{DynamicResource OverlayBrush}"
+              BorderBrush="{DynamicResource LineBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              ClipToBounds="True">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+          <Image x:Name="SourceImage" Stretch="Uniform" Margin="10" />
+        </ScrollViewer>
+      </Border>
+
+      <!-- 右：LaTeX 编辑 + 实时渲染 -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,110,*,Auto">
+
+        <TextBlock Text="LaTeX（可编辑）"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
+                   Margin="2,0,0,6" />
+
+        <TextBox x:Name="LatexBox"
+                 Grid.Row="1"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 FontFamily="{DynamicResource MonoFont}"
+                 FontSize="13"
+                 Padding="10,8"
+                 CornerRadius="6"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 TextChanged="OnLatexChanged" />
+
+        <Border Grid.Row="2"
+                Margin="0,10,0,0"
+                Background="{DynamicResource OverlayBrush}"
+                BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                ClipToBounds="True">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Auto">
+            <math:MathView x:Name="FormulaView"
+                           FontSize="28"
+                           TextColor="White"
+                           Magnification="1"
+                           Margin="14" />
+          </ScrollViewer>
+        </Border>
+
+        <TextBlock x:Name="ErrorText"
+                   Grid.Row="3"
+                   IsVisible="False"
+                   FontSize="11"
+                   Foreground="{DynamicResource DangerBrush}"
+                   TextWrapping="Wrap"
+                   Margin="2,8,0,0" />
+      </Grid>
+    </Grid>
+
+    <!-- 底栏：置信度 + 动作 -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0">
+
+      <TextBlock x:Name="ConfidenceText"
+                 VerticalAlignment="Center"
+                 FontSize="12"
+                 Foreground="{DynamicResource TextSecondaryBrush}" />
+
+      <Button Grid.Column="1"
+              x:Name="CopyButton"
+              Content="复制 LaTeX"
+              Padding="14,6"
+              CornerRadius="6"
+              Click="OnCopyClick" />
+
+      <Button Grid.Column="2"
+              Content="关闭"
+              Padding="14,6"
+              Margin="8,0,0,0"
+              CornerRadius="6"
+              Click="OnCloseClick" />
+    </Grid>
+  </Grid>
+</Window>

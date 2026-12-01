@@ -51,6 +51,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Interop.UIAutomationClient" />
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="Sylinko.CSharpMath.Avalonia" />
     <PackageReference Include="Svg.Skia" />
     <PackageReference Include="System.Drawing.Common" />
     <!-- 本地翻译引擎：llama.cpp 的 .NET 封装 + CPU 后端（宿主能力，插件不各自引） -->

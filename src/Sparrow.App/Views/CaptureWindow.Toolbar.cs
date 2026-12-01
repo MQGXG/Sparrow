@@ -430,7 +430,7 @@ public partial class CaptureWindow
     {
         RecognitionPopover.IsVisible = true;
 
-        const double width = 3 * 32 + 2 * 2 + 10;
+        const double width = 4 * 32 + 3 * 2 + 10;
         const double height = 32 + 10;
 
         var origin = MoreRecognitionButton.TranslatePoint(new Point(0, 0), ToolbarCoordinateRoot) ?? new Point(0, 0);

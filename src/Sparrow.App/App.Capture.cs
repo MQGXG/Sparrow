@@ -132,6 +132,7 @@ public partial class App
         {
             ElementProbe = prewarmedProbe,
             OcrRunner = RunCaptureOcrAsync,
+            FormulaRunner = RunCaptureFormulaAsync,
             CopyText = CopyTextToClipboard,
             FreezeOnOpen = true,
             CaptureOcrBoxMode = _settingsViewModel?.CaptureOcrBoxMode ?? OcrBoxMode.Hover,

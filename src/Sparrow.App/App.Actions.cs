@@ -68,6 +68,57 @@ public partial class App
     }
 
     /// <summary>
+    /// 截图窗口里的公式识别：按工具 ID 精确查找，不参与「第一个接受图片的工具」的排序。
+    /// 结果只取 LaTeX 与置信度，窗口负责展示和编辑。
+    /// </summary>
+    private async Task<CaptureFormulaResult> RunCaptureFormulaAsync(
+        byte[] png,
+        CancellationToken cancellationToken)
+    {
+        if (_catalog is null)
+            return CaptureFormulaResult.Failed("工具目录尚未就绪");
+
+        var entry = _catalog.GetRegistry()
+            .FindAccepting(InputShape.Images)
+            .FirstOrDefault(candidate => candidate.Descriptor.Id == "sparrow.ocr.formula");
+
+        if (entry is null)
+            return CaptureFormulaResult.Failed("没有公式识别工具（OCR 插件需要 0.4 以上）");
+
+        try
+        {
+            var context = new ToolContext
+            {
+                Input = new ImageSetInput(
+                [
+                    new ImageInput(png, ImageFormat.Png) { Name = "公式" }
+                ]),
+                Source = ToolSource.Screenshot,
+                Parameters = BuildParameters(entry),
+                Host = entry.Host
+            };
+
+            var result = await ToolRunner.ExecuteAsync(entry.Tool, context, cancellationToken);
+
+            if (!result.Success)
+                return CaptureFormulaResult.Failed(result.Error?.Message ?? "公式识别失败");
+
+            return result.Payload is FormulaPayload formula
+                ? new CaptureFormulaResult(formula.Latex, formula.Score)
+                : CaptureFormulaResult.Failed("公式插件返回了不支持的结果类型");
+        }
+        catch (OperationCanceledException)
+        {
+            return CaptureFormulaResult.Failed("已取消");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("公式识别失败", ex);
+            return CaptureFormulaResult.Failed($"公式识别失败：{ex.Message}");
+        }
+    }
+
+    /// <summary>
     /// 截图窗口里的就地 OCR：宿主准备输入，插件仍然只收一张 ImageInput。
     /// 识别成功写历史；旧插件只返回文本时由窗口回退到面板。
     /// </summary>
