@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using Shouldly;
 using Sparrow.App.Views.Presenter;
 using Xunit;
@@ -8,8 +7,8 @@ using Xunit;
 namespace Sparrow.Tests.Capture;
 
 /// <summary>
-/// 演示白板的窗口骨架：透明置顶、画笔、清空。
-/// 穿透与多屏依赖真实桌面，不在无头测试里覆盖。
+/// 演示白板的窗口骨架：画笔、清空、穿透状态。
+/// 真实的点击穿透依赖 Win32 句柄，无头环境只验证状态与 UI 联动。
 /// </summary>
 public sealed class PresenterWindowTests
 {
@@ -26,20 +25,34 @@ public sealed class PresenterWindowTests
     }
 
     [AvaloniaFact]
-    public void 透明窗口能显示并渲染()
+    public void 穿透状态可切换且提示跟着变()
     {
-        var window = new PresenterWindow
-        {
-            Width = 800,
-            Height = 500
-        };
+        var window = new PresenterWindow();
 
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
+        window.ClickThrough.ShouldBeFalse();
 
-        // 透明窗口在无头环境里没有桌面背景，但工具栏必须是可见的
-        window.FindControl<Border>("Toolbar")!.IsVisible.ShouldBeTrue();
+        window.SetClickThrough(true);
+        window.ClickThrough.ShouldBeTrue();
+        window.FindControl<Border>("ThroughHint")!.IsVisible.ShouldBeTrue();
+
+        window.SetClickThrough(false);
+        window.ClickThrough.ShouldBeFalse();
+        window.FindControl<Border>("ThroughHint")!.IsVisible.ShouldBeFalse();
 
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void 工具栏按钮文字反映穿透状态()
+    {
+        var toolbar = new PresenterToolbarWindow();
+
+        toolbar.SetThrough(true);
+        toolbar.FindControl<TextBlock>("ThroughLabel")!.Text.ShouldBe("绘制");
+
+        toolbar.SetThrough(false);
+        toolbar.FindControl<TextBlock>("ThroughLabel")!.Text.ShouldBe("穿透");
+
+        toolbar.Close();
     }
 }

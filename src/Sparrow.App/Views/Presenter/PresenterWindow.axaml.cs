@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -10,18 +11,26 @@ using Avalonia.Styling;
 namespace Sparrow.App.Views.Presenter;
 
 /// <summary>
-/// 演示白板（最小版本）：覆盖一块屏幕的透明置顶窗口，直接在真实桌面上画墨迹。
+/// 演示白板：覆盖一块屏幕的透明置顶窗口，直接在真实桌面上画墨迹。
 ///
-/// 这一版只做「画笔 + 清空 + 退出」，用来验证透明置顶窗口与实时绘制；
-/// 穿透、白板底色、激光笔、多屏和独立工具栏在后续迭代里接。
+/// 工具栏是独立窗口（<see cref="PresenterToolbarWindow"/>）：本窗口一旦进入
+/// 穿透模式就收不到鼠标，工具栏必须留在外面，否则用户回不到绘制状态。
+///
+/// 当前只做「画笔 + 清空 + 穿透 + 退出」；白板底色、激光笔、多屏在后续迭代。
 /// </summary>
 public partial class PresenterWindow : Window
 {
     private static readonly IBrush InkBrush = new SolidColorBrush(Color.Parse("#E5A44C"));
     private const double InkWidth = 3;
 
+    private const int GwlExStyle = -20;
+    private const int WsExTransparent = 0x20;
+    private const int WsExLayered = 0x80000;
+
     private Polyline? _pending;
     private bool _drawing;
+    private bool _clickThrough;
+    private PresenterToolbarWindow? _toolbar;
 
     public PresenterWindow()
     {
@@ -36,9 +45,18 @@ public partial class PresenterWindow : Window
         PointerCaptureLost += OnPointerCaptureLost;
     }
 
-    /// <summary>铺满指定屏幕（含任务栏），坐标按该屏的物理像素换算。</summary>
-    public void ShowOn(Screen screen)
+    /// <summary>铺满指定屏幕（含任务栏）；不传就用主屏。坐标按该屏的物理像素换算。</summary>
+    public void ShowOn(Screen? screen = null)
     {
+        screen ??= Screens.Primary;
+
+        if (screen is null)
+        {
+            Show();
+            Activate();
+            return;
+        }
+
         var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
 
         WindowStartupLocation = WindowStartupLocation.Manual;
@@ -48,14 +66,72 @@ public partial class PresenterWindow : Window
 
         Show();
         Activate();
+
+        _toolbar = new PresenterToolbarWindow();
+        _toolbar.ClearRequested += (_, _) => ClearInk();
+        _toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
+        _toolbar.CloseRequested += (_, _) => Close();
+        _toolbar.Show();
+        PositionToolbar();
     }
 
     /// <summary>当前墨迹条数，供测试和控制器判断是否需要清空。</summary>
     internal int StrokeCount => InkLayer.Children.Count;
 
+    /// <summary>当前是否处于穿透模式。</summary>
+    internal bool ClickThrough => _clickThrough;
+
+    /// <summary>
+    /// 切换 <c>WS_EX_TRANSPARENT</c>：开后鼠标事件落到下面的程序，
+    /// 墨迹仍留在屏幕上；再关掉即可继续画。
+    /// </summary>
+    internal void SetClickThrough(bool through)
+    {
+        var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+
+        if (handle != IntPtr.Zero)
+        {
+            var style = GetWindowLong(handle, GwlExStyle);
+            var next = through
+                ? style | WsExTransparent | WsExLayered
+                : style & ~WsExTransparent;
+
+            SetWindowLong(handle, GwlExStyle, next);
+        }
+
+        _clickThrough = through;
+        ThroughHint.IsVisible = through;
+        _toolbar?.SetThrough(through);
+
+        // 穿透后墨迹窗口仍是最顶层，把工具栏提上来，避免被它压住
+        if (through)
+            _toolbar?.Activate();
+    }
+
+    /// <summary>工具栏贴在屏幕顶部居中；主窗口位置固定，只在显示时定位一次。</summary>
+    private void PositionToolbar()
+    {
+        if (_toolbar is null)
+            return;
+
+        var scale = _toolbar.RenderScaling > 0 ? _toolbar.RenderScaling : 1;
+        var width = (int)(_toolbar.Width * scale);
+        var left = Position.X + (int)((Bounds.Width * RenderScaling - width) / 2);
+        var top = Position.Y + (int)(16 * scale);
+
+        _toolbar.Position = new PixelPoint(left, top);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _toolbar?.Close();
+        _toolbar = null;
+        base.OnClosed(e);
+    }
+
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (_clickThrough || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
         _pending = new Polyline
@@ -101,20 +177,12 @@ public partial class PresenterWindow : Window
         _pending = null;
     }
 
-    private void OnClearClick(object? sender, RoutedEventArgs e) => ClearInk();
-
     internal void ClearInk()
     {
         InkLayer.Children.Clear();
         _pending = null;
         _drawing = false;
     }
-
-    private void OnThroughClick(object? sender, RoutedEventArgs e) =>
-        // 穿透在下一轮接：需要独立工具栏或全局热键，否则回不来。
-        Toolbar.IsVisible = !Toolbar.IsVisible;
-
-    private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
@@ -129,6 +197,17 @@ public partial class PresenterWindow : Window
                 e.Handled = true;
                 ClearInk();
                 break;
+
+            case Key.X:
+                e.Handled = true;
+                SetClickThrough(!_clickThrough);
+                break;
         }
     }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 }

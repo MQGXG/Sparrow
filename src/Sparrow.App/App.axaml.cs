@@ -478,7 +478,14 @@ public partial class App : Application
                 recordHotkeyModifiers | HotkeyService.ModNoRepeat,
                 recordHotkeyKey,
                 () => Avalonia.Threading.Dispatcher.UIThread.Post(ToggleScreenRecording),
-                "屏幕录制")
+                "屏幕录制"),
+
+            new(
+                0x5A60,
+                HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModNoRepeat,
+                0x50, // P
+                TogglePresenterFromHotkey,
+                "演示白板")
         };
 
         if (hasFileSearchHotkey)
