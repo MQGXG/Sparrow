@@ -149,7 +149,7 @@ Sparrow.Plugin.Sdk
 ├─ Inputs/                 TextInput, ImageInput, ImageSetInput, FileSetInput, EmptyInput
 ├─ IFileAccess.cs          本次输入对应的只读文件访问（仅在 Files 输入时非空）
 ├─ ToolResult.cs           输出
-├─ Payloads/               TextPayload, OcrResultPayload, SvgPayload, ImagePayload, FileSetPayload, TablePayload
+├─ Payloads/               TextPayload, OcrResultPayload, SvgPayload, ImagePayload, FileSetPayload, TablePayload, FormulaPayload
 ├─ Ai.cs                   IAiClient, AiRequest, AiResponse（密钥与端点由宿主管理）
 ├─ ToolAction.cs  ToolError.cs  ToolProgress.cs
 └─ Enums/                  InputShape, OutputShape, ToolSource, PlatformCapability
@@ -201,6 +201,7 @@ public interface IToolHost
 | `SvgPayload` | 安全清洗 + 渲染预览，可切换源码 |
 | `ImagePayload` | 位图预览 + 复制 / 保存 |
 | `TablePayload` | 等宽对齐表格（表头 + 分隔线） |
+| `FormulaPayload` | LaTeX 文本 + 置信度；低于 0.9 提示「请核对」，可复制为 LaTeX |
 | `FileSetPayload` | 文件清单（数量 + 路径） |
 
 宿主必须覆盖 SDK 里公开的每一种载荷。**不认识的载荷只能显示占位说明，不能当成执行失败**——

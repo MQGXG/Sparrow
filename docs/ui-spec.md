@@ -155,6 +155,7 @@ Windows 原生标题栏通过 DWM 切成深色（`WindowChrome`），并把扩�
 | `ImagePayload` | 图片查看（缩放 / 适应宽度） |
 | `FileSetPayload` | ✅ 文件清单（数量 + 逐行路径）；「打开所在位置」仍待结果动作契约 |
 | `TablePayload` | ✅ 等宽对齐文本（表头 + 分隔线 + 行）；列按最大显示宽度补齐，中文按两列宽 |
+| `FormulaPayload` | ✅ LaTeX 文本（可复制）；公式渲染窗口在截图侧单独接 |
 
 **工具不能自定义渲染器。** 需要新的展示形态 = 新的 Payload 类型 = 一次架构变更，要慎重。
 

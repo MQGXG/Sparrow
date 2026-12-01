@@ -119,6 +119,11 @@ public partial class WorkspaceViewModel
                         ShowTextResult(entry, context, text, elapsed);
                         return;
 
+                    case FormulaPayload formulaPayload:
+                        // 公式结果先按纯文本展示（LaTeX 可复制）；渲染窗口在截图侧单独接。
+                        ShowTextResult(entry, context, formulaPayload.Latex, elapsed);
+                        return;
+
                     case ImagePayload imagePayload:
                         ShowImageResult(entry, context, imagePayload, elapsed);
                         return;

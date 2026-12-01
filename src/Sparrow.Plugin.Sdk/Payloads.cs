@@ -124,3 +124,11 @@ public sealed record TablePayload(
 {
     public static TablePayload Empty { get; } = new(Array.Empty<string>(), Array.Empty<IReadOnlyList<string>>());
 }
+
+/// <summary>
+/// 公式识别结果：LaTeX 源码 + 置信度。
+///
+/// 置信度是模型每个 token 概率的几何平均（0…1）。低于 0.9 时宿主提示
+/// 「请核对」，不直接判失败；LaTeX 已经过插件侧规范化，可直接渲染。
+/// </summary>
+public sealed record FormulaPayload(string Latex, float Score) : IToolPayload;

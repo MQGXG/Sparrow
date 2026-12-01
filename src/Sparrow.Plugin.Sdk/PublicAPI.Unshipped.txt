@@ -1,1 +1,15 @@
 #nullable enable
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.<Clone>$() -> Sparrow.Plugin.Sdk.Payloads.FormulaPayload!
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Deconstruct(out string! Latex, out float Score) -> void
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Equals(Sparrow.Plugin.Sdk.Payloads.FormulaPayload? other) -> bool
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.FormulaPayload(string! Latex, float Score) -> void
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Latex.get -> string!
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Latex.init -> void
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Score.get -> float
+Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Score.init -> void
+override Sparrow.Plugin.Sdk.Payloads.FormulaPayload.Equals(object? obj) -> bool
+override Sparrow.Plugin.Sdk.Payloads.FormulaPayload.GetHashCode() -> int
+override Sparrow.Plugin.Sdk.Payloads.FormulaPayload.ToString() -> string!
+static Sparrow.Plugin.Sdk.Payloads.FormulaPayload.operator !=(Sparrow.Plugin.Sdk.Payloads.FormulaPayload? left, Sparrow.Plugin.Sdk.Payloads.FormulaPayload? right) -> bool
+static Sparrow.Plugin.Sdk.Payloads.FormulaPayload.operator ==(Sparrow.Plugin.Sdk.Payloads.FormulaPayload? left, Sparrow.Plugin.Sdk.Payloads.FormulaPayload? right) -> bool

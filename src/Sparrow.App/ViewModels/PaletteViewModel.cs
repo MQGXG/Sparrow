@@ -352,6 +352,7 @@ public partial class PaletteViewModel : ObservableObject
         {
             TextPayload textPayload => textPayload.Text,
             OcrResultPayload ocrPayload => ocrPayload.Text,
+            FormulaPayload formulaPayload => formulaPayload.Latex,
             SvgPayload svgPayload => svgPayload.Svg,
             // 面板是只读文本结果；图片类工具去工作区用（预览 / 保存）
             ImagePayload imagePayload => WorkspaceViewModel.SummarizeImage(imagePayload),
