@@ -23,14 +23,30 @@ public partial class PresenterToolbarWindow : Window
 
     public event EventHandler? ThroughToggled;
 
+    public event EventHandler? BoardRequested;
+
+    public event EventHandler? LaserToggled;
+
     public event EventHandler? CloseRequested;
 
     /// <summary>穿透状态变化时更新按钮文字，让「现在能不能画」一眼可见。</summary>
     public void SetThrough(bool through) =>
         ThroughLabel.Text = through ? "绘制" : "穿透";
 
+    /// <summary>当前底色：透明 / 白板 / 黑板。</summary>
+    public void SetBoard(string label) => BoardLabel.Text = label;
+
+    /// <summary>激光笔开关。</summary>
+    public void SetLaser(bool on) => LaserLabel.Text = on ? "激光开" : "激光";
+
     private void OnClearClick(object? sender, RoutedEventArgs e) =>
         ClearRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnBoardClick(object? sender, RoutedEventArgs e) =>
+        BoardRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnLaserClick(object? sender, RoutedEventArgs e) =>
+        LaserToggled?.Invoke(this, EventArgs.Empty);
 
     private void OnThroughClick(object? sender, RoutedEventArgs e) =>
         ThroughToggled?.Invoke(this, EventArgs.Empty);

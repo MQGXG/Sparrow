@@ -11,8 +11,24 @@
         WindowStartupLocation="Manual">
 
   <Grid>
-    <!-- 墨迹层：画在透明窗口上，下面是真实桌面 -->
+    <!-- 白板/黑板底色：默认隐藏（透明，直接看桌面） -->
+    <Rectangle x:Name="BoardLayer" IsVisible="False" />
+
+    <!-- 墨迹层：画在透明窗口上，下面是真实桌面或白板底色 -->
     <Canvas x:Name="InkLayer" IsHitTestVisible="False" />
+
+    <!-- 激光笔：跟随鼠标的小红点，不接收鼠标事件 -->
+    <Canvas x:Name="LaserLayer" IsHitTestVisible="False">
+      <Ellipse x:Name="LaserDot"
+               Width="16"
+               Height="16"
+               Fill="#FFF04A4A"
+               IsVisible="False">
+        <Ellipse.Effect>
+          <DropShadowEffect Color="#FFF04A4A" BlurRadius="12" OffsetX="0" OffsetY="0" />
+        </Ellipse.Effect>
+      </Ellipse>
+    </Canvas>
 
     <!-- 穿透模式下窗口收不到鼠标，用一条提示说明怎么回来 -->
     <Border x:Name="ThroughHint"

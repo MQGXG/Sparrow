@@ -30,7 +30,16 @@ public partial class PresenterWindow : Window
     private Polyline? _pending;
     private bool _drawing;
     private bool _clickThrough;
+    private bool _laser;
+    private BoardKind _board;
     private PresenterToolbarWindow? _toolbar;
+
+    private enum BoardKind
+    {
+        None,
+        White,
+        Black
+    }
 
     public PresenterWindow()
     {
@@ -43,6 +52,7 @@ public partial class PresenterWindow : Window
         PointerMoved += OnPointerMoved;
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
+        PointerExited += (_, _) => LaserDot.IsVisible = false;
     }
 
     /// <summary>铺满指定屏幕（含任务栏）；不传就用主屏。坐标按该屏的物理像素换算。</summary>
@@ -70,6 +80,8 @@ public partial class PresenterWindow : Window
         _toolbar = new PresenterToolbarWindow();
         _toolbar.ClearRequested += (_, _) => ClearInk();
         _toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
+        _toolbar.BoardRequested += (_, _) => CycleBoard();
+        _toolbar.LaserToggled += (_, _) => ToggleLaser();
         _toolbar.CloseRequested += (_, _) => Close();
         _toolbar.Show();
         PositionToolbar();
@@ -80,6 +92,12 @@ public partial class PresenterWindow : Window
 
     /// <summary>当前是否处于穿透模式。</summary>
     internal bool ClickThrough => _clickThrough;
+
+    /// <summary>激光笔是否打开。</summary>
+    internal bool LaserEnabled => _laser;
+
+    /// <summary>当前是否有底色（白板或黑板）。</summary>
+    internal bool BoardVisible => _board != BoardKind.None;
 
     /// <summary>
     /// 切换 <c>WS_EX_TRANSPARENT</c>：开后鼠标事件落到下面的程序，
@@ -131,7 +149,7 @@ public partial class PresenterWindow : Window
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_clickThrough || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (_clickThrough || _laser || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
         _pending = new Polyline
@@ -152,6 +170,16 @@ public partial class PresenterWindow : Window
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
+        if (_laser)
+        {
+            var point = e.GetPosition(this);
+            Canvas.SetLeft(LaserDot, point.X - LaserDot.Width / 2);
+            Canvas.SetTop(LaserDot, point.Y - LaserDot.Height / 2);
+            LaserDot.IsVisible = true;
+            e.Handled = true;
+            return;
+        }
+
         if (!_drawing || _pending?.Points is null)
             return;
 
@@ -184,6 +212,42 @@ public partial class PresenterWindow : Window
         _drawing = false;
     }
 
+    /// <summary>透明 → 白板 → 黑板 → 透明。</summary>
+    private void CycleBoard() =>
+        SetBoard(_board switch
+        {
+            BoardKind.None => BoardKind.White,
+            BoardKind.White => BoardKind.Black,
+            _ => BoardKind.None
+        });
+
+    private void SetBoard(BoardKind kind)
+    {
+        _board = kind;
+
+        BoardLayer.IsVisible = kind != BoardKind.None;
+        BoardLayer.Fill = kind switch
+        {
+            BoardKind.White => Brushes.White,
+            BoardKind.Black => Brushes.Black,
+            _ => null
+        };
+
+        _toolbar?.SetBoard(kind switch
+        {
+            BoardKind.White => "白板",
+            BoardKind.Black => "黑板",
+            _ => "透明"
+        });
+    }
+
+    private void ToggleLaser()
+    {
+        _laser = !_laser;
+        LaserDot.IsVisible = false;
+        _toolbar?.SetLaser(_laser);
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         switch (e.Key)
@@ -201,6 +265,21 @@ public partial class PresenterWindow : Window
             case Key.X:
                 e.Handled = true;
                 SetClickThrough(!_clickThrough);
+                break;
+
+            case Key.W:
+                e.Handled = true;
+                SetBoard(_board == BoardKind.White ? BoardKind.None : BoardKind.White);
+                break;
+
+            case Key.K:
+                e.Handled = true;
+                SetBoard(_board == BoardKind.Black ? BoardKind.None : BoardKind.Black);
+                break;
+
+            case Key.L:
+                e.Handled = true;
+                ToggleLaser();
                 break;
         }
     }
