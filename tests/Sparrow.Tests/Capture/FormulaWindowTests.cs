@@ -69,5 +69,25 @@ public sealed class FormulaWindowTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void 切到Markdown后复制带美元符号()
+    {
+        string? copied = null;
+        var window = new FormulaWindow(Png(), @"\frac{a}{b}", 0.99f)
+        {
+            CopyText = text => copied = text
+        };
+
+        window.FindControl<ComboBox>("FormatBox")!.SelectedIndex = 1;
+
+        window.FindControl<Button>("CopyButton")!
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        copied.ShouldBe("$$\n\\frac{a}{b}\n$$");
+        window.FindControl<Button>("CopyButton")!.Content!.ToString().ShouldBe("已复制");
+
+        window.Close();
+    }
+
     private static byte[] Png() => Convert.FromBase64String(TinyPng);
 }

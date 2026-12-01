@@ -735,6 +735,21 @@ public partial class CaptureWindow
                 return;
             }
 
+            // 排查识别不准：SPARROW_FORMULA_DUMP=1 时把送进模型的图存到 %TEMP%
+            if (Environment.GetEnvironmentVariable("SPARROW_FORMULA_DUMP") == "1")
+            {
+                try
+                {
+                    var path = System.IO.Path.Combine(
+                        System.IO.Path.GetTempPath(), "sparrow-formula-input.png");
+                    await File.WriteAllBytesAsync(path, png);
+                }
+                catch (IOException)
+                {
+                    // 转储只是排查手段，失败不影响识别
+                }
+            }
+
             var result = await FormulaRunner(png, CancellationToken.None);
 
             if (!result.Success)

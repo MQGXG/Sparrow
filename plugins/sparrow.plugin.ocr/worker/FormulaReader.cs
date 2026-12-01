@@ -154,7 +154,12 @@ internal sealed class FormulaReader : IDisposable
         return new FormulaReading(latex, score);
     }
 
-    /// <summary>按验证过的探针做法：反色、内容裁剪、384×384、[-1,1]、CHW。</summary>
+    /// <summary>
+    /// 反色 → 内容裁剪 → 等比缩放到 384 的最长边并补白 → [-1,1] → CHW。
+    ///
+    /// 不直接拉伸成 384×384：宽公式被压扁后字形比例改变，实测会多出
+    /// <c>\;</c> 这类间距噪声；等比缩放 + 白边填充的输出更干净。
+    /// </summary>
     private static float[] Preprocess(byte[] imageBytes)
     {
         using var original = Cv2.ImDecode(imageBytes, ImreadModes.Color);
@@ -189,11 +194,21 @@ internal sealed class FormulaReader : IDisposable
         var bottom = Math.Min(work.Height, bounds.Y + bounds.Height + pad);
 
         using var crop = new Mat(work, new Rect(x, y, Math.Max(1, right - x), Math.Max(1, bottom - y)));
-        using var scaled = new Mat();
-        Cv2.Resize(crop, scaled, new Size(Side, Side), interpolation: InterpolationFlags.Cubic);
+
+        // 等比缩放到最长边 384，其余补白，保持字形宽高比
+        var scale = Side / (double)Math.Max(crop.Width, crop.Height);
+        var width = Math.Max(1, (int)Math.Round(crop.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(crop.Height * scale));
+
+        using var resized = new Mat();
+        Cv2.Resize(crop, resized, new Size(width, height), interpolation: InterpolationFlags.Cubic);
+
+        using var canvas = new Mat(new Size(Side, Side), MatType.CV_8UC3, Scalar.All(255));
+        using (var roi = new Mat(canvas, new Rect(0, 0, width, height)))
+            resized.CopyTo(roi);
 
         using var rgb = new Mat();
-        Cv2.CvtColor(scaled, rgb, ColorConversionCodes.BGR2RGB);
+        Cv2.CvtColor(canvas, rgb, ColorConversionCodes.BGR2RGB);
 
         var values = new float[3 * Side * Side];
         var pixels = rgb.GetGenericIndexer<Vec3b>();

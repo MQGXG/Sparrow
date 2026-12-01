@@ -70,14 +70,30 @@ public partial class FormulaWindow : Window
                 Avalonia.Media.Color.Parse("#E5A44C"));
     }
 
+    /// <summary>当前复制格式；Word 用户可以粘贴 LaTeX 后在公式编辑器里转换。</summary>
+    private string CurrentFormat => FormatBox.SelectedIndex == 1 ? "markdown" : "latex";
+
+    /// <summary>把编辑框里的 LaTeX 按当前格式包一层再交给宿主复制。</summary>
+    private string ConvertForOutput(string latex) => CurrentFormat switch
+    {
+        "markdown" => $"$$\n{latex}\n$$",
+        _ => latex
+    };
+
+    private void OnFormatChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (CopyButton is not null)
+            CopyButton.Content = CurrentFormat == "markdown" ? "复制 Markdown" : "复制 LaTeX";
+    }
+
     private void OnCopyClick(object? sender, RoutedEventArgs e)
     {
-        var text = LatexBox.Text ?? string.Empty;
+        var source = LatexBox.Text ?? string.Empty;
 
-        if (string.IsNullOrWhiteSpace(text))
+        if (string.IsNullOrWhiteSpace(source))
             return;
 
-        CopyText?.Invoke(text);
+        CopyText?.Invoke(ConvertForOutput(source));
 
         if (_notified)
             return;
