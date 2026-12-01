@@ -15,6 +15,12 @@ internal sealed record OcrWorkerErrorDto(string Error);
 /// <summary>表格模式（--mode table）的输出：一整张表 HTML。</summary>
 internal sealed record TableResultDto(string Html);
 
+/// <summary>
+/// 公式模式（--mode formula）：LaTeX + 置信度（0…1，每个 token 概率的几何平均）。
+/// 置信度低时界面提示「请核对」，不直接判失败。
+/// </summary>
+internal sealed record FormulaResultDto(string Latex, float Score);
+
 /// <summary>一个文本块及其包围盒（图片物理像素坐标）。</summary>
 internal sealed record OcrRegionDto(
     string Text,

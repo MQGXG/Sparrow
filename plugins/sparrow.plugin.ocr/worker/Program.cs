@@ -12,11 +12,12 @@ using Sparrow.Plugin.Ocr;
 //
 // 协议（宿主与 worker 的唯一契约）：
 //   args   = --language <code>（可选，默认 ch）
-//            --mode text|table（可选，默认 text）
+//            --mode text|table|formula（可选，默认 text）
 //   stdin  = 重复的 [4 字节小端长度][PNG/JPEG 图片字节]；关闭 stdin 表示结束
 //   stdout = 每帧一行 JSON：
 //            text 模式：{ text, regions[{ text, x, y, width, height, score }] }
 //            table 模式：{ html: "<table>…</table>" }
+//            formula 模式：{ latex, score }（score 0…1，低时界面提示核对）
 //            单张识别失败时该行是 { "error": "原因" }
 //   exit 0 = 正常结束；非 0 = 致命错误，stderr 带原因
 //
@@ -24,7 +25,9 @@ using Sparrow.Plugin.Ocr;
 // 单张调用方只写一帧然后关闭 stdin，行为与旧协议一致。
 
 var language = ParseLanguage(args);
-var tableMode = ParseMode(args) == "table";
+var mode = ParseMode(args);
+var tableMode = mode == "table";
+var formulaMode = mode == "formula";
 
 using var stdin = Console.OpenStandardInput();
 using var stdout = Console.OpenStandardOutput();
@@ -33,6 +36,7 @@ var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingP
 
 PaddleOcrAll? engine = null;
 PaddleOcrTableRecognizer? tableRecognizer = null;
+FormulaReader? formula = null;
 
 try
 {
@@ -57,6 +61,15 @@ try
 
         try
         {
+            if (formulaMode)
+            {
+                // 公式识别：模型只在第一次请求时加载（约 0.7 秒）。
+                formula ??= FormulaReader.Load(FormulaModelDirectory());
+                var reading = formula.Read(imageBytes);
+                WriteLine(stdout, jsonOptions, new FormulaResultDto(reading.Latex, reading.Score));
+                continue;
+            }
+
             using var mat = Cv2.ImDecode(imageBytes, ImreadModes.Color);
             if (mat.Empty())
             {
@@ -140,6 +153,7 @@ finally
 {
     engine?.Dispose();
     tableRecognizer?.Dispose();
+    formula?.Dispose();
 }
 
 static string ParseMode(string[] args)
@@ -190,6 +204,25 @@ static string TableModelDirectory()
     }
 
     return Path.Combine(AppContext.BaseDirectory, "models", "table");
+}
+
+/// <summary>
+/// 公式模型位置：优先用按需下载的组件（formula-mfr-1.5），
+/// 没装时回落到随 worker 分发的 models/formula（当前不随包，缺了会报错）。
+/// </summary>
+static string FormulaModelDirectory()
+{
+    var components = Environment.GetEnvironmentVariable("SPARROW_COMPONENTS_DIR");
+
+    if (!string.IsNullOrWhiteSpace(components))
+    {
+        var installed = Path.Combine(components, "formula-mfr-1.5");
+
+        if (File.Exists(Path.Combine(installed, "encoder_model.onnx")))
+            return installed;
+    }
+
+    return Path.Combine(AppContext.BaseDirectory, "models", "formula");
 }
 
 static PaddleOcrTableRecognizer CreateTableRecognizer()

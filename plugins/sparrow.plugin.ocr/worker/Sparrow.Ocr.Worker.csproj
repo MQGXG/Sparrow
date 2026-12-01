@@ -22,6 +22,9 @@
     <PackageReference Include="Sdcb.PaddleInference.runtime.win64.mkl" />
     <PackageReference Include="OpenCvSharp4" />
     <PackageReference Include="OpenCvSharp4.runtime.win" />
+    <!-- 公式识别（Pix2Text MFR 1.5）：encoder/decoder 两个 ONNX，
+         与 RapidOcrNet 用同一版 ONNX Runtime -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
   </ItemGroup>
 
   <ItemGroup>
