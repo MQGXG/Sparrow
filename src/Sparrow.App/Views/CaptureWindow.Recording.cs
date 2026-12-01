@@ -8,6 +8,8 @@ using Avalonia.Threading;
 using Sparrow.App.Overlays;
 using Sparrow.App.Services.Recording;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.App.Views;
 
 public partial class CaptureWindow

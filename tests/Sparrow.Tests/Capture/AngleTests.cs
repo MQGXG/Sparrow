@@ -9,6 +9,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>角度：夹角计算、圆弧/标签导出、两步拖拽与草稿优先级。</summary>

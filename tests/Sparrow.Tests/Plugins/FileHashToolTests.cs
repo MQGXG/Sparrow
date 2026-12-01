@@ -8,6 +8,9 @@ using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Files;
+
 namespace Sparrow.Tests;
 
 /// <summary>

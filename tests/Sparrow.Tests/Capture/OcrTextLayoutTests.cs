@@ -4,6 +4,8 @@ using Sparrow.Plugin.Sdk.Payloads;
 using Shouldly;
 using Xunit;
 
+using Sparrow.App.Views.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>OCR 字符级近似排版：Paddle 只给行框，这里负责拆成字框。</summary>

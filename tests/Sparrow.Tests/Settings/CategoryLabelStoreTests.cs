@@ -5,6 +5,8 @@ using Sparrow.App.Settings;
 using Sparrow.App.ViewModels;
 using Xunit;
 
+using Sparrow.App.Models;
+
 namespace Sparrow.Tests;
 
 /// <summary>

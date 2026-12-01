@@ -11,6 +11,11 @@ using Sparrow.App.ViewModels;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Services.Hotkeys;
+using Sparrow.App.Services.LocalModels;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.Tests;
 
 /// <summary>设置页「工具热键」的保存规则：格式化、校验、查重、留空即解绑。</summary>

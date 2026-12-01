@@ -1,6 +1,8 @@
 using Avalonia;
 using Sparrow.App.Services;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Services.Recording;
 
 /// <summary>

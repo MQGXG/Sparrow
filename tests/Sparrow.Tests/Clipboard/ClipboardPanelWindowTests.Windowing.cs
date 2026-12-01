@@ -18,6 +18,8 @@ using Sparrow.App.ViewModels;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 public sealed partial class ClipboardPanelWindowTests

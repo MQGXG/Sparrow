@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Sparrow.App.Services;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>剪贴板页的筛选 chip（类型或标签）。</summary>

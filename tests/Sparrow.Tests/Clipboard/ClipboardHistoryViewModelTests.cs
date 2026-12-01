@@ -4,6 +4,8 @@ using Sparrow.App.Services;
 using Sparrow.App.ViewModels;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 /// <summary>

@@ -2,6 +2,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Sparrow.App.Services;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Tools;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>

@@ -10,6 +10,10 @@ using Sparrow.App.Views;
 using Sparrow.Plugin.Sdk.Payloads;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
+using Sparrow.App.Views.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>OCR 行框：多选、阅读顺序合并、三态外观。</summary>

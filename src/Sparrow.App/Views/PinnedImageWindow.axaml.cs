@@ -5,6 +5,8 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.App.Views;
 
 /// <summary>

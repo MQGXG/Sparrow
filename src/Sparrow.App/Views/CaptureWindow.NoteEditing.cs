@@ -20,6 +20,8 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Payloads;
 using SkiaSharp;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.App.Views;
 
 public partial class CaptureWindow

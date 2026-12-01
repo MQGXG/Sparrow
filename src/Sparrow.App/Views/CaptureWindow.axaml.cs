@@ -21,6 +21,13 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Payloads;
 using SkiaSharp;
 
+using Sparrow.App.Views.Rendering;
+
+using Sparrow.App.Views.Capture;
+
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Imaging;
+
 namespace Sparrow.App.Views;
 
 /// <summary>截图完成后用户选择的动作。</summary>

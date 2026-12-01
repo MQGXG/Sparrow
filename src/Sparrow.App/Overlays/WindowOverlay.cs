@@ -2,6 +2,8 @@ using Avalonia.Threading;
 using Sparrow.App.Services;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Hotkeys;
+
 namespace Sparrow.App.Overlays;
 
 /// <summary>

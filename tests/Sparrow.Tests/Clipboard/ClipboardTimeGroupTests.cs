@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 /// <summary>时间分叠的边界：今天优先，其次 3 天、7 天，再往后是更早。</summary>

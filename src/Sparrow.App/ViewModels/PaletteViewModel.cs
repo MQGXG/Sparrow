@@ -8,6 +8,11 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Tools;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>

@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>放大镜全屏颜色滤镜的逆变换。</summary>

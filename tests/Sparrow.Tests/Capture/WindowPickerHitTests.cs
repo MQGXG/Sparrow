@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Overlays;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>

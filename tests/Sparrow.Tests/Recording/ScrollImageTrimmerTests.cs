@@ -3,6 +3,8 @@ using SkiaSharp;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>滚动长图的头尾裁剪：纵向裁行、横向裁列。</summary>

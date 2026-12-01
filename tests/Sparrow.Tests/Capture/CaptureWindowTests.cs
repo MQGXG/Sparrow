@@ -11,6 +11,10 @@ using Sparrow.App.Views;
 using Sparrow.Plugin.Sdk.Payloads;
 using Xunit;
 
+using Sparrow.App.Views.Capture;
+
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>

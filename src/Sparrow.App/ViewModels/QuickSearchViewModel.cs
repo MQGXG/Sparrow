@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Sparrow.App.Services;
 
+using Sparrow.App.Services.Files;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>文件搜索结果的一行。</summary>

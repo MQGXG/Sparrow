@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>WGC 真机探针：只在支持的系统上跑，验证能拿到 BGRA 帧。</summary>

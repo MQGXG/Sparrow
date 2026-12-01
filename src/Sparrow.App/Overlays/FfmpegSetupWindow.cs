@@ -5,6 +5,8 @@ using Avalonia.Media;
 using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Overlays;
 
 /// <summary>

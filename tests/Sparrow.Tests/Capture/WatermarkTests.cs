@@ -9,6 +9,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>水印：平铺落点、导出像素、单击铺满选区、双击改写文字。</summary>

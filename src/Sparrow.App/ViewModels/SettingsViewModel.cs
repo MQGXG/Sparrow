@@ -10,6 +10,15 @@ using Sparrow.App.Settings;
 using Sparrow.App.Shell;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Ai;
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Files;
+using Sparrow.App.Services.Hotkeys;
+using Sparrow.App.Services.LocalModels;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>

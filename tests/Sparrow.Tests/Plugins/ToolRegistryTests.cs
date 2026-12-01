@@ -4,6 +4,8 @@ using Sparrow.App.Services;
 using Sparrow.Plugin.Sdk;
 using Xunit;
 
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.Tests;
 
 /// <summary>

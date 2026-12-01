@@ -17,6 +17,10 @@ using Sparrow.Plugin.Sdk.Payloads;
 using Sparrow.Plugin.Ui;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Hotkeys;
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.Tests;
 
 /// <summary>

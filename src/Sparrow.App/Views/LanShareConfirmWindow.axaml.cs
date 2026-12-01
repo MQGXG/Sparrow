@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Views;
 
 /// <summary>
@@ -23,7 +25,7 @@ public partial class LanShareConfirmWindow : Window
         FileList.ItemsSource = files;
 
         // 标题栏跟随应用主题
-        Opened += (_, _) => Services.WindowChrome.TryApplyTitleBarTheme(
+        Opened += (_, _) => Services.Capture.WindowChrome.TryApplyTitleBarTheme(
             this,
             !Equals(ActualThemeVariant, Avalonia.Styling.ThemeVariant.Light));
     }

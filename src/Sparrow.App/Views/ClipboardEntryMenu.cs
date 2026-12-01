@@ -4,6 +4,8 @@ using Sparrow.App.Services;
 using Sparrow.App.ViewModels;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.App.Views;
 
 /// <summary>

@@ -4,6 +4,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Sparrow.App.Services;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Overlays;
 
 /// <summary>

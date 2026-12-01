@@ -6,6 +6,10 @@ using Shouldly;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
+using Sparrow.App.Controls;
+
 namespace Sparrow.Tests;
 
 /// <summary>工具条布局落到真实按钮：隐藏、入口、顺序、全隐藏和损坏回落。</summary>

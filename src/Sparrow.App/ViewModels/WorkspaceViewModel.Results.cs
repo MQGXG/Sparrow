@@ -10,6 +10,8 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Services.Imaging;
+
 namespace Sparrow.App.ViewModels;
 
 public partial class WorkspaceViewModel

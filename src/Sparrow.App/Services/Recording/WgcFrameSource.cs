@@ -6,6 +6,8 @@ using Windows.Graphics.DirectX.Direct3D11;
 using Windows.Graphics.Imaging;
 using WinRT;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Services.Recording;
 
 /// <summary>

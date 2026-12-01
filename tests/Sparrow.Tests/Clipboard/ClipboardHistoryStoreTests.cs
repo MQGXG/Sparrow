@@ -4,6 +4,8 @@ using Sparrow.App;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 public sealed class ClipboardHistoryStoreTests

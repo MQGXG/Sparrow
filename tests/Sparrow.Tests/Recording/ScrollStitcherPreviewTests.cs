@@ -3,6 +3,8 @@ using SkiaSharp;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>滚动截图缩略图：按比例缩小，保留左上角像素。</summary>

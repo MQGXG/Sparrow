@@ -3,6 +3,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>截图悬停候选：命中测试与 Tab 循环。</summary>

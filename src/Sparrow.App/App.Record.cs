@@ -6,6 +6,8 @@ using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
 using Sparrow.App.Views;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App;
 
 public partial class App

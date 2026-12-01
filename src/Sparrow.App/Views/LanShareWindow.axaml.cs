@@ -7,6 +7,8 @@ using Sparrow.App.Services;
 using Sparrow.App.Services.LanShare;
 using Sparrow.App.Services.LanShare.Models;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Views;
 
 /// <summary>

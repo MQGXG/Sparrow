@@ -3,6 +3,8 @@ using Avalonia;
 using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
 
+using Sparrow.App.Services.Hotkeys;
+
 namespace Sparrow.App;
 
 internal static class Program

@@ -13,6 +13,8 @@ using Sparrow.App.Views;
 using Sparrow.Plugin.Sdk.Payloads;
 using Xunit;
 
+using Sparrow.App.Views.Capture;
+
 namespace Sparrow.Tests;
 
 public sealed partial class CaptureWindowTests

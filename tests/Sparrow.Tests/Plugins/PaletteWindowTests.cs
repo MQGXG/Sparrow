@@ -10,6 +10,9 @@ using Sparrow.App.Views;
 using Sparrow.Plugin.Json.Format;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.Tests;
 
 /// <summary>

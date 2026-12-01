@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>序号文本：五种数字类型 + 手动标签优先。</summary>

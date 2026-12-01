@@ -4,6 +4,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>译文图渲染：按行盖掉原文、写译文，框外保持原样。</summary>

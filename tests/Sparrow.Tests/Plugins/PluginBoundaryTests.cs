@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 using Shouldly;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>

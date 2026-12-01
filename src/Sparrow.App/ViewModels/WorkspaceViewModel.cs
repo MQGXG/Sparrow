@@ -9,6 +9,12 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Imaging;
+using Sparrow.App.Services.Tools;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>
@@ -175,7 +181,6 @@ public partial class WorkspaceViewModel : ObservableObject
         // 分类过滤列表（和之前一致）；分组只负责视觉分节
         RefilterTools();
     }
-
 
     /// <summary>图片结果的规格摘要，用作历史记录与复制提示。</summary>
     public static string SummarizeImage(ImagePayload payload) =>

@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Hotkeys;
+
 namespace Sparrow.Tests;
 
 /// <summary>

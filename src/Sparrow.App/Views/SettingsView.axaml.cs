@@ -9,6 +9,10 @@ using Sparrow.App.Services;
 using Sparrow.App.Settings;
 using Sparrow.App.ViewModels;
 
+using Sparrow.App.Services.Clipboard;
+
+using Sparrow.App.Models;
+
 namespace Sparrow.App.Views;
 
 public partial class SettingsView : UserControl

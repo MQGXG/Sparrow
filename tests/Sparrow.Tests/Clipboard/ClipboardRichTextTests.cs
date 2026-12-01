@@ -5,6 +5,8 @@ using Sparrow.App.Services;
 using Sparrow.App.ViewModels;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 /// <summary>富文本：HTML / RTF 原样存取，复制时保留、纯文本复制丢弃。</summary>

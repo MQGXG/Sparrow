@@ -8,6 +8,9 @@ using Sparrow.App.Services;
 using Sparrow.App.ViewModels;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.App.Views;
 
 public partial class WorkspaceWindow : Window

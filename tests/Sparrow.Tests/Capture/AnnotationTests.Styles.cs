@@ -10,6 +10,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 public sealed partial class AnnotationTests

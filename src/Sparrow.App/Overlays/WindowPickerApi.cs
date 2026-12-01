@@ -1,6 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Overlays;
 
 /// <summary>

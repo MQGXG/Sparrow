@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:Sparrow.App.Views"
+        xmlns:controls="using:Sparrow.App.Controls"
         x:Class="Sparrow.App.Views.CaptureWindow"
         Title="SparrowCapture"
         WindowDecorations="None"
@@ -851,7 +852,7 @@
 
       <!-- 属性栏：只显示当前工具用得上的设置；宽度随内容，居中挂在主条下方 -->
       <Border x:Name="StyleRow" Classes="capture-bar" HorizontalAlignment="Center" IsVisible="False">
-        <views:SpacingWrapPanel x:Name="StyleGroups" Spacing="8" LineSpacing="6">
+        <controls:SpacingWrapPanel x:Name="StyleGroups" Spacing="8" LineSpacing="6">
 
           <!-- 形状类型：矩形 / 椭圆 / 括号。参考 snow-shot 属性栏第一组，
                把形状切换放到手边，画完一个形状不用再回主条折叠组 -->
@@ -1248,7 +1249,7 @@
               <MenuFlyout Placement="TopEdgeAlignedRight" />
             </Button.Flyout>
           </Button>
-        </views:SpacingWrapPanel>
+        </controls:SpacingWrapPanel>
       </Border>
 
       <!-- 译文工具条：只在有译文时出现，和参考一样独立一行，不挤主工具条 -->

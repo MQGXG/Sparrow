@@ -8,6 +8,8 @@ using Shouldly;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>吸附参考线：纯计算 + 截图窗口里的实际表现。</summary>

@@ -5,6 +5,9 @@ using Sparrow.App.ViewModels;
 using Sparrow.Plugin.Sdk;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Files;
+
 namespace Sparrow.Tests;
 
 /// <summary>链接与文件条目的展示派生字段：域名、首字母、文件名。</summary>
@@ -167,12 +170,12 @@ public sealed class ClipboardEntryDisplayTests
     [Fact]
     public void 图标提供者对空值与未知进程返回空()
     {
-        Sparrow.App.Services.SourceIconProvider.TryGet(null).ShouldBeNull();
-        Sparrow.App.Services.SourceIconProvider.TryGet("   ").ShouldBeNull();
-        Sparrow.App.Services.SourceIconProvider.TryGet("sparrow-never-exists-xyz").ShouldBeNull();
+        Sparrow.App.Services.Files.SourceIconProvider.TryGet(null).ShouldBeNull();
+        Sparrow.App.Services.Files.SourceIconProvider.TryGet("   ").ShouldBeNull();
+        Sparrow.App.Services.Files.SourceIconProvider.TryGet("sparrow-never-exists-xyz").ShouldBeNull();
 
         // 失败结果也进缓存：同一个未知进程第二次直接返回，不再枚举
-        Sparrow.App.Services.SourceIconProvider.TryGet("sparrow-never-exists-xyz").ShouldBeNull();
+        Sparrow.App.Services.Files.SourceIconProvider.TryGet("sparrow-never-exists-xyz").ShouldBeNull();
     }
 
     [Fact]
@@ -434,6 +437,4 @@ public sealed class ClipboardEntryDisplayTests
         }
     }
 }
-
-
 

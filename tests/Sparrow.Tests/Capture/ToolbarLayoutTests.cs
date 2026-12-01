@@ -2,6 +2,10 @@ using Shouldly;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
+using Sparrow.App.Views.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>工具条布局：默认回落、容错、隐藏、入口和分组顺序。</summary>

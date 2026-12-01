@@ -18,6 +18,9 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Services.Ai;
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App;
 
 public partial class App

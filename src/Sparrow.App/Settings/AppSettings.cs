@@ -1,3 +1,5 @@
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Settings;
 
 using Sparrow.App.Services.LanShare;

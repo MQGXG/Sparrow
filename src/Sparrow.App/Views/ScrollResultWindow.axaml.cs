@@ -6,6 +6,11 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Sparrow.App.Services;
 
+using Sparrow.App.Views.Rendering;
+
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Imaging;
+
 namespace Sparrow.App.Views;
 
 /// <summary>

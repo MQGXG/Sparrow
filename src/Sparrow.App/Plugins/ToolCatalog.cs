@@ -2,6 +2,8 @@ using Sparrow.App.Services;
 using Sparrow.App.Settings;
 using Sparrow.Plugin.Sdk;
 
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.App.Plugins;
 
 /// <summary>

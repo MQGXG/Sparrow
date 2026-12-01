@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Sparrow.App.Models;
+
 namespace Sparrow.App.ViewModels;
 
 /// <summary>

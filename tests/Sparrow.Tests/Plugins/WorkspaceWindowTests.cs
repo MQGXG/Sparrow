@@ -16,6 +16,10 @@ using Sparrow.App.Views;
 using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Hotkeys;
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.Tests;
 
 /// <summary>

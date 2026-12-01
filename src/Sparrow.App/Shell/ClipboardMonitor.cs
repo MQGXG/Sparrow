@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Sparrow.App.Services;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.App.Shell;
 
 /// <summary>

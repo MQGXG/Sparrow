@@ -9,6 +9,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>测距与括号：导出几何、方向、45° 吸附、快捷键与标签单位。</summary>

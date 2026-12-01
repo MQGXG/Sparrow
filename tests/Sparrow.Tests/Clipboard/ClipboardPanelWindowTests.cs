@@ -17,6 +17,8 @@ using Sparrow.App.ViewModels;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Services.Clipboard;
+
 namespace Sparrow.Tests;
 
 /// <summary>热键呼出的剪贴板面板：只做搜索 + 列表，回车 / 双击复制后收起。</summary>
@@ -46,7 +48,6 @@ public sealed partial class ClipboardPanelWindowTests
             return true;
         }
     }
-
 
     [AvaloniaFact]
     public void 剪贴板面板_长列表只实现在视口内的卡片()

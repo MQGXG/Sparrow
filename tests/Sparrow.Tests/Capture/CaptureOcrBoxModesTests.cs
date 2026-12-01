@@ -2,6 +2,8 @@ using Shouldly;
 using Sparrow.App.Services;
 using Xunit;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.Tests;
 
 /// <summary>截图 OCR 的识别框模式与冻结帧裁剪。</summary>

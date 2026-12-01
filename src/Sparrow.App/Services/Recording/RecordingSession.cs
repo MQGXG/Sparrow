@@ -2,6 +2,8 @@ using Avalonia;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
+using Sparrow.App.Services.Capture;
+
 namespace Sparrow.App.Services.Recording;
 
 internal enum RecordingState

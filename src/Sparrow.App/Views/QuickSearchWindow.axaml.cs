@@ -11,6 +11,10 @@ using Sparrow.App.Services;
 using Sparrow.App.Services.Recording;
 using Sparrow.App.ViewModels;
 
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Files;
+
 namespace Sparrow.App.Views;
 
 /// <summary>

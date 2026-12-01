@@ -9,6 +9,8 @@ using SkiaSharp;
 using Sparrow.App.Views;
 using Xunit;
 
+using Sparrow.App.Views.Rendering;
+
 namespace Sparrow.Tests;
 
 /// <summary>对话气泡：尾巴几何、导出接缝、换行、文字编辑与快捷键。</summary>

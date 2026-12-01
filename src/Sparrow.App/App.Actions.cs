@@ -18,6 +18,12 @@ using Sparrow.Plugin.Sdk;
 using Sparrow.Plugin.Sdk.Inputs;
 using Sparrow.Plugin.Sdk.Payloads;
 
+using Sparrow.App.Views.Capture;
+
+using Sparrow.App.Services.Capture;
+using Sparrow.App.Services.Clipboard;
+using Sparrow.App.Services.Tools;
+
 namespace Sparrow.App;
 
 public partial class App

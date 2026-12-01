@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Sparrow.App.ViewModels"
-             xmlns:svc="using:Sparrow.App.Services"
+             xmlns:svc="using:Sparrow.App.Services.Ai"
              x:Class="Sparrow.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
