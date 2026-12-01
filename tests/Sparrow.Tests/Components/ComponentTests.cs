@@ -1,16 +1,13 @@
-using System.IO.Compression;
-using System.Security.Cryptography;
-using Sparrow.App;
 using Sparrow.App.Services.Components;
 using Shouldly;
 using Xunit;
 
 namespace Sparrow.Tests;
 
-/// <summary>组件清单的校验，以及从压缩包安装时的安全与完整性检查。</summary>
+/// <summary>组件清单的解析与校验：字段、路径、哈希、ID、内置目录。</summary>
 public sealed class ComponentTests
 {
-    private const string ZipEntry = """
+    private const string ManifestEntry = """
         {
           "id": "ocr-table",
           "name": "表格结构识别模型",
@@ -24,7 +21,7 @@ public sealed class ComponentTests
     [Fact]
     public void 清单_解析_字段完整()
     {
-        var package = ComponentPackage.TryParse(ZipEntry, out var error);
+        var package = ComponentPackage.TryParse(ManifestEntry, out var error);
 
         error.ShouldBeNull();
         package.ShouldNotBeNull();
@@ -129,193 +126,6 @@ public sealed class ComponentTests
         package.InstallBytes.ShouldBe(315660 + 7666515 + 626);
     }
 
-    [Fact]
-    public void 存储_安装_校验通过()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var files = new[] { ("models/a.bin", Bytes(1024)), ("models/b.txt", Bytes(64)) };
-            var package = PackageFor("v1", files);
-            var zip = CreateZip(root, files);
-
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeTrue(error);
-            store.IsInstalled(package).ShouldBeTrue();
-            store.Verify(package, out var verifyError).ShouldBeTrue(verifyError);
-
-            // 版本写在那里，下次才能判断要不要重下
-            File.Exists(Path.Combine(store.DirectoryFor(package.Id), "component.json")).ShouldBeTrue();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_哈希不符_拒绝安装且不落地()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var files = new[] { ("models/a.bin", Bytes(1024)) };
-            var package = PackageFor("v1", files);
-            var zip = CreateZip(root, [("models/a.bin", Bytes(1024, seed: 7))]);
-
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeFalse();
-            error.ShouldNotBeNull();
-            store.IsInstalled(package).ShouldBeFalse();
-            Directory.Exists(store.DirectoryFor(package.Id)).ShouldBeFalse();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_大小不符_拒绝安装()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var files = new[] { ("models/a.bin", Bytes(512)) };
-            var package = PackageFor("v1", files);
-            var zip = CreateZip(root, [("models/a.bin", Bytes(1024))]);
-
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeFalse();
-            error.ShouldNotBeNull();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_压缩包缺文件_拒绝安装()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var package = PackageFor("v1", [("models/a.bin", Bytes(16)), ("models/b.bin", Bytes(16))]);
-            var zip = CreateZip(root, [("models/a.bin", Bytes(16))]);
-
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeFalse();
-            error.ShouldNotBeNull();
-            error!.ShouldContain("b.bin");
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_压缩包里的多余文件被忽略()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var package = PackageFor("v1", [("a.bin", Bytes(8))]);
-            var zip = CreateZip(root, [("a.bin", Bytes(8)), ("extra/other.bin", Bytes(8))]);
-
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeTrue(error);
-            File.Exists(Path.Combine(store.DirectoryFor(package.Id), "extra", "other.bin")).ShouldBeFalse();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_路径越界_拒绝安装()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            // 绕过清单校验直接构造：这一步守的是「清单被改坏」或压缩包条目名不一致
-            var package = PackageFor("v1", [("a.bin", Bytes(8))]) with
-            {
-                Files = [new ComponentFile { Path = "../escaped.bin", Size = 8, Sha256 = Sha(Bytes(8)) }]
-            };
-
-            var zip = CreateZip(root, [("../escaped.bin", Bytes(8))]);
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, package, out var error).ShouldBeFalse();
-            error.ShouldNotBeNull();
-            File.Exists(Path.Combine(root, "components", "escaped.bin")).ShouldBeFalse();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_版本变化视为未安装()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var files = new[] { ("a.bin", Bytes(8)) };
-            var zip = CreateZip(root, files);
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-
-            store.InstallFromZip(zip, PackageFor("v1", files), out _).ShouldBeTrue();
-
-            var next = PackageFor("v2", files);
-            store.IsInstalled(next, out var reason).ShouldBeFalse();
-            reason.ShouldNotBeNull();
-            reason!.ShouldContain("v1");
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
-    [Fact]
-    public void 存储_删除()
-    {
-        var root = NewRoot();
-
-        try
-        {
-            var files = new[] { ("a.bin", Bytes(8)) };
-            var zip = CreateZip(root, files);
-            var store = new ComponentStore(new NullLog(), Path.Combine(root, "components"));
-            var package = PackageFor("v1", files);
-
-            store.InstallFromZip(zip, package, out _).ShouldBeTrue();
-            store.Delete(package.Id).ShouldBeTrue();
-            store.IsInstalled(package).ShouldBeFalse();
-        }
-        finally
-        {
-            Cleanup(root);
-        }
-    }
-
     private static string WithFile(string path, string sha = "0000000000000000000000000000000000000000000000000000000000000000") =>
         $$"""
           {
@@ -324,81 +134,4 @@ public sealed class ComponentTests
             "files": [ { "path": "{{path}}", "size": 1, "sha256": "{{sha}}" } ]
           }
           """;
-
-    private static ComponentPackage PackageFor(string version, (string Path, byte[] Content)[] files) => new()
-    {
-        Id = "test-component",
-        Name = "测试组件",
-        Version = version,
-        Files = [.. files.Select(file => new ComponentFile
-        {
-            Path = file.Path,
-            Size = file.Content.Length,
-            Sha256 = Sha(file.Content)
-        })]
-    };
-
-    private static string CreateZip(string directory, (string Path, byte[] Content)[] files)
-    {
-        var path = Path.Combine(directory, "component-" + Guid.NewGuid().ToString("N") + ".zip");
-
-        using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
-
-        foreach (var (name, content) in files)
-        {
-            using var stream = archive.CreateEntry(name, CompressionLevel.NoCompression).Open();
-            stream.Write(content);
-        }
-
-        return path;
-    }
-
-    /// <summary>确定性内容：同一组参数必须产出同一串字节，否则「哈希对不上」的测试会互相干扰。</summary>
-    private static byte[] Bytes(int length, int seed = 1)
-    {
-        var buffer = new byte[length];
-
-        for (var i = 0; i < length; i++)
-            buffer[i] = (byte)(((i * 31) + (seed * 17)) & 0xFF);
-
-        return buffer;
-    }
-
-    private static string Sha(byte[] content) =>
-        Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
-
-    private static string NewRoot()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "sparrow-tests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        return root;
-    }
-
-    private static void Cleanup(string root)
-    {
-        try
-        {
-            if (Directory.Exists(root))
-                Directory.Delete(root, recursive: true);
-        }
-        catch (IOException)
-        {
-            // 临时目录删不掉不影响测试结论
-        }
-    }
-
-    private sealed class NullLog : IAppLog
-    {
-        public void Info(string message)
-        {
-        }
-
-        public void Warn(string message)
-        {
-        }
-
-        public void Error(string message, Exception? exception = null)
-        {
-        }
-    }
 }

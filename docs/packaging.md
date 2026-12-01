@@ -197,22 +197,36 @@ OCR worker 是 Paddle 推理链路，体积远大于宿主本身：
 
 ### 运行时组件（不随包分发的模型）
 
-除了压掉安装包，更彻底的做法是**把模型从包里拿出来按需下载**。为此有一套组件机制，
-清单在 `src/Sparrow.App/Resources/components.json`（随程序集嵌入），实现在
-`src/Sparrow.App/Services/Components/`。
+除了压掉安装包，更彻底的做法是**把模型从包里拿出来按需获取**。清单在
+`src/Sparrow.App/Resources/components.json`（随程序集嵌入），由
+`src/Sparrow.App/Services/Components/` 里的 `ComponentPackage` / `ComponentCatalog`
+解析和校验。
 
-规则：
+清单记录什么：
 
-- 清单逐文件写死 `size` 和 `sha256`；下载后**逐文件核对**，对不上就不落地。
-  来源可以是任意镜像，坏包交不到推理引擎手里。
-- 安装到 `%LOCALAPPDATA%\Sparrow\components\{id}`（用户可在「设置 → 通用 → 组件目录」改，
-  改后重启生效；已有组件需要重新下载或手动移动），版本记在目录内的 `component.json`。
-  先解压到旁边的 `{id}.staging-*`，全部校验通过才换上去，失败时旧副本原封不动。
+- 每个组件有 `id` / `version` / `license`，逐文件写死 `size` 和 `sha256`；
+- 启动时只做格式校验，单条写错只跳过该条，不影响其它组件，也不会拖垮启动。
+
+**宿主不内置下载器。** 真实的模型下载由各自的消费方实现：
+
+| 消费方 | 负责的模型 |
+|---|---|
+| `plugins/sparrow.plugin.ocr/FormulaModelInstaller` | 公式识别（Pix2Text MFR），逐文件核对大小与 SHA-256 |
+| `LocalModelManager` | 本地翻译 GGUF 模型 |
+| `FfmpegLocator` | FFmpeg 运行时 |
+
+这样插件可以按自己的版本节奏更新、通过 ALC 隔离运行，不必等宿主发版。
+如果以后要统一入口，再引入下载器；目前不保留没人调用的 `ComponentStore`。
+
+目录约定仍然有效：
+
+- 组件放在 `%LOCALAPPDATA%\Sparrow\components\{id}`（用户可在「设置 → 通用 → 组件目录」改，
+  改后重启生效）；
 - 消费方通过环境变量 `SPARROW_COMPONENTS_DIR` 找到组件目录
-  （宿主启动时按设置写入；OCR worker 由插件转发同一个值）。
-- 下载源按清单顺序尝试，镜像在前、官方在后，全部失败才报错。
+  （宿主启动时按设置写入；OCR worker 由插件转发同一个值）；
+- OCR worker 优先读 `components/ocr-table/models/table`，没有就回落到随包的 `models/table`。
 
-打一个新组件（生成 zip + 可直接粘进清单的条目）：
+打一个组件包（生成 zip + 可直接粘进清单的条目）：
 
 ```powershell
 .\build\make-component.ps1 -Id ocr-table -Name "表格结构识别模型（SLANet）" `
@@ -223,11 +237,11 @@ OCR worker 是 Paddle 推理链路，体积远大于宿主本身：
 ```
 
 产物在 `artifacts/components/`：`Sparrow-<id>-<version>.zip` 和 `<id>.component.json`。
-把 zip 传到镜像目录，用脚本打印的 JSON 替换清单里同 id 的条目即可。
+目前没有自动下载器，zip 用于手动放置到组件目录，或将来接入托管后由消费方下载。
 
-`ocr-table` 目前 `sources` 为空 —— 还没有托管地址，所以不会下载，
-OCR 仍然用随包分发的 7.7 MB 表格模型。等模型有了稳定托管地址，
-填上 `sources`、把 `models/table` 从 `publish.ps1` 的产物里排除，安装包就少这 7.7 MB。
+`ocr-table` 目前 `sources` 为空 —— 还没有托管地址，OCR 仍然用随包分发的
+7.7 MB 表格模型。等模型有了稳定托管地址，把 `models/table` 从 `publish.ps1`
+的产物里排除，安装包就少这 7.7 MB。
 
 ## 五、更新（自建更新器）
 
