@@ -366,6 +366,32 @@ public partial class App : Application
         var (queueModifiers, queueKey) = ResolveHotkey(settings.QueuePasteHotkey, "Ctrl+Alt+V");
         var (panelModifiers, panelKey) = ResolveHotkey(settings.ClipboardPanelHotkey, "Ctrl+Alt+B");
 
+        // 录制热键可配置；解析失败时退回默认 Ctrl+Alt+Shift+R。
+        // 【修改点】上移到托盘菜单构建之前——托盘文案跟随配置的热键，不再写死。
+        var (recordHotkeyModifiers, recordHotkeyKey) = ResolveHotkey(settings.RecordHotkey, "Ctrl+Alt+Shift+R");
+
+        // 演示白板两个热键允许留空 = 不绑定（与其他软件冲突时可解绑，只留托盘入口）；
+        // 空或格式错误时不注册
+        uint presenterToggleModifiers = 0;
+        uint presenterToggleKey = 0;
+        var hasPresenterToggleHotkey = !string.IsNullOrWhiteSpace(settings.PresenterHotkey)
+            && HotkeyText.TryParse(settings.PresenterHotkey, out presenterToggleModifiers, out presenterToggleKey);
+
+        uint presenterResumeModifiers = 0;
+        uint presenterResumeKey = 0;
+        var hasPresenterResumeHotkey = !string.IsNullOrWhiteSpace(settings.PresenterResumeHotkey)
+            && HotkeyText.TryParse(settings.PresenterResumeHotkey, out presenterResumeModifiers, out presenterResumeKey);
+
+        // 托盘文案里的热键文本：没绑定时为空，文案省略热键段
+        var presenterHotkeyText = hasPresenterToggleHotkey
+            ? HotkeyText.Format(presenterToggleModifiers, presenterToggleKey)
+            : string.Empty;
+
+        // 白板窗口的穿透提示要用「切回绘制」热键文本（解绑时提示只引导工具栏）
+        _presenterResumeHotkeyText = hasPresenterResumeHotkey
+            ? HotkeyText.Format(presenterResumeModifiers, presenterResumeKey)
+            : string.Empty;
+
         // 文件搜索热键允许留空（只保留双击 Ctrl）；空或格式错误时不注册
         uint fileSearchModifiers = 0;
         uint fileSearchKey = 0;
@@ -403,6 +429,8 @@ public partial class App : Application
             HotkeyText.Format(searchModifiers, searchKey),
             HotkeyText.Format(captureModifiers, captureKey),
             HotkeyText.Format(panelModifiers, panelKey),
+            HotkeyText.Format(recordHotkeyModifiers, recordHotkeyKey),
+            presenterHotkeyText,
             log);
 
         _rebuildTrayMenu = BuildTrayMenu;
@@ -420,25 +448,12 @@ public partial class App : Application
             showFileSearch: () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _quickSearch?.Toggle()),
             unpinAll: () => _windowOverlay?.RemoveAllPins(),
             toggleClipboard: () => Avalonia.Threading.Dispatcher.UIThread.Post(ToggleClipboardPanel),
+            togglePresenter: () => Avalonia.Threading.Dispatcher.UIThread.Post(TogglePresenter),
             hotkeysDisabled: () => _appSettings.HotkeysDisabled,
             disableHotkeysInGame: () => _appSettings.DisableHotkeysInGame,
             toggleHotkeysDisabled: ToggleHotkeysDisabled,
             toggleDisableHotkeysInGame: ToggleDisableHotkeysInGame);
         _tray.Initialize();
-
-        // 录制热键可配置；解析失败时退回默认 Ctrl+Alt+Shift+R。
-        var recordHotkeyModifiers =
-            HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModShift;
-        var recordHotkeyKey = 0x52u;
-
-        if (HotkeyText.TryParse(
-                settings.RecordHotkey,
-                out var parsedRecordModifiers,
-                out var parsedRecordKey))
-        {
-            recordHotkeyModifiers = parsedRecordModifiers;
-            recordHotkeyKey = parsedRecordKey;
-        }
 
         var hotkeyBindings = new List<HotkeyBinding>
         {
@@ -483,22 +498,31 @@ public partial class App : Application
                 recordHotkeyModifiers | HotkeyService.ModNoRepeat,
                 recordHotkeyKey,
                 () => Avalonia.Threading.Dispatcher.UIThread.Post(ToggleScreenRecording),
-                "屏幕录制"),
-
-            new(
-                0x5A60,
-                HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModNoRepeat,
-                0x50, // P
-                TogglePresenterFromHotkey,
-                "演示白板"),
-
-            new(
-                0x5A61,
-                HotkeyService.ModControl | HotkeyService.ModAlt | HotkeyService.ModNoRepeat,
-                0x44, // D
-                ResumePresenterDrawingFromHotkey,
-                "演示：切回绘制")
+                "屏幕录制")
         };
+
+        // 演示白板热键：留空 = 不注册（冲突时可解绑，只留托盘入口）。
+        // 【修改点】键位从 settings 读取；默认 Ctrl+Alt+W（W=Whiteboard，
+        // 不占用窗口置顶工具的常用键 Ctrl+Alt+P）。
+        if (hasPresenterToggleHotkey)
+        {
+            hotkeyBindings.Add(new HotkeyBinding(
+                0x5A60,
+                presenterToggleModifiers | HotkeyService.ModNoRepeat,
+                presenterToggleKey,
+                TogglePresenterFromHotkey,
+                "演示白板"));
+        }
+
+        if (hasPresenterResumeHotkey)
+        {
+            hotkeyBindings.Add(new HotkeyBinding(
+                0x5A61,
+                presenterResumeModifiers | HotkeyService.ModNoRepeat,
+                presenterResumeKey,
+                ResumePresenterDrawingFromHotkey,
+                "演示：切回绘制"));
+        }
 
         if (hasFileSearchHotkey)
         {

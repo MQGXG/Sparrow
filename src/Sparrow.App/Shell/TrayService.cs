@@ -16,6 +16,7 @@ public sealed class TrayService
     private readonly Action _showWorkspace;
     private readonly Action _capture;
     private readonly Action _record;
+    private readonly Action? _togglePresenter;
     private readonly Action? _lanShare;
     private readonly Action? _showFileSearch;
     private readonly Action? _unpinAll;
@@ -39,6 +40,7 @@ public sealed class TrayService
         Action? showFileSearch = null,
         Action? unpinAll = null,
         Action? toggleClipboard = null,
+        Action? togglePresenter = null,
         Func<bool>? hotkeysDisabled = null,
         Func<bool>? disableHotkeysInGame = null,
         Action? toggleHotkeysDisabled = null,
@@ -52,6 +54,7 @@ public sealed class TrayService
         _showFileSearch = showFileSearch;
         _unpinAll = unpinAll;
         _toggleClipboard = toggleClipboard;
+        _togglePresenter = togglePresenter;
         _menuEntries = menuEntries;
         _executeToolHotkey = executeToolHotkey;
         _hotkeysDisabled = hotkeysDisabled;
@@ -127,6 +130,10 @@ public sealed class TrayService
 
                 case TrayMenuActionKind.Record:
                     menu.Add(CreateItem(entry.Label, _record));
+                    break;
+
+                case TrayMenuActionKind.Presenter when _togglePresenter is { } togglePresenter:
+                    menu.Add(CreateItem(entry.Label, togglePresenter));
                     break;
 
                 case TrayMenuActionKind.LanShare:

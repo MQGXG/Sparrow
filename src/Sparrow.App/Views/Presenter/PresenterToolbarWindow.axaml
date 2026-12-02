@@ -1,18 +1,12 @@
-<Window xmlns="https://github.com/avaloniaui"
+<presenter:FloatingToolWindow xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Sparrow.App.Views.Presenter.PresenterToolbarWindow"
+        xmlns:presenter="clr-namespace:Sparrow.App.Overlays"
         Title="演示工具栏"
-        Width="640"
-        Height="56"
-        WindowDecorations="None"
-        CanResize="False"
-        ShowInTaskbar="False"
-        Topmost="True"
-        Background="Transparent"
-        TransparencyLevelHint="Transparent"
-        WindowStartupLocation="Manual">
+        SizeToContent="WidthAndHeight">
 
-  <Border Padding="6"
+  <Border x:Name="Panel"
+          Padding="6"
           CornerRadius="10"
           Background="{DynamicResource OverlayBrush}"
           BorderBrush="{DynamicResource LineStrongBrush}"
@@ -24,29 +18,104 @@
               Classes="tool"
               Click="OnPenToolClick"
               ToolTip.Tip="画笔（1）">
-        <TextBlock Text="笔" FontSize="12" />
+        <Path Data="{DynamicResource ToolPen}" StrokeThickness="1.125" />
       </Button>
 
       <Button x:Name="RectToolButton"
               Classes="tool"
               Click="OnRectToolClick"
               ToolTip.Tip="矩形（2）">
-        <TextBlock Text="框" FontSize="12" />
+        <Path Data="{DynamicResource ToolRect}" />
+      </Button>
+
+      <!-- 【修改点】椭圆 / 直线：模型统一（IAnnotation）后从截图标注免费获得 -->
+      <Button x:Name="EllipseToolButton"
+              Classes="tool"
+              Click="OnEllipseToolClick"
+              ToolTip.Tip="椭圆（6）">
+        <Path Data="{DynamicResource ToolEllipse}" />
+      </Button>
+
+      <Button x:Name="LineToolButton"
+              Classes="tool"
+              Click="OnLineToolClick"
+              ToolTip.Tip="直线（7）">
+        <Path Data="{DynamicResource ToolLine}" StrokeThickness="1.05" />
       </Button>
 
       <Button x:Name="ArrowToolButton"
               Classes="tool"
               Click="OnArrowToolClick"
               ToolTip.Tip="箭头（3）">
-        <TextBlock Text="箭" FontSize="12" />
+        <Path Data="{DynamicResource ToolArrow}" StrokeThickness="1.053" />
       </Button>
 
       <Button x:Name="EraserToolButton"
               Classes="tool"
               Click="OnEraserToolClick"
               ToolTip.Tip="橡皮：划过删除（4）">
-        <TextBlock Text="擦" FontSize="12" />
+        <Path Data="{DynamicResource ToolEraser}" StrokeThickness="1.125" />
       </Button>
+
+      <!-- 【修改点】荧光笔（学 WinShun 的 Marker）：半透明高亮 -->
+      <Button x:Name="MarkerToolButton"
+              Classes="tool"
+              Click="OnMarkerToolClick"
+              ToolTip.Tip="荧光笔：半透明高亮（5）">
+        <Path Data="{DynamicResource ToolHighlighter}" StrokeThickness="1.161" />
+      </Button>
+
+      <Border Classes="tool-separator" />
+
+      <!-- 【修改点】颜色（学 WinShun 演示工具条复用截图样式面板的语义，演示轻量版：
+           固定 6 色不配色板，避免引截图的 CustomColorPanel） -->
+      <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+        <Button x:Name="SwatchAmber" Classes="swatch" Click="OnInkSwatchClick" Tag="Amber"
+                ToolTip.Tip="琥珀（默认）">
+          <Border Background="#FFE5A44C" CornerRadius="7" />
+        </Button>
+        <Button x:Name="SwatchRed" Classes="swatch" Click="OnInkSwatchClick" Tag="Red"
+                ToolTip.Tip="红">
+          <Border Background="#FFF04A4A" CornerRadius="7" />
+        </Button>
+        <Button x:Name="SwatchGreen" Classes="swatch" Click="OnInkSwatchClick" Tag="Green"
+                ToolTip.Tip="绿">
+          <Border Background="#FF7BD88F" CornerRadius="7" />
+        </Button>
+        <Button x:Name="SwatchBlue" Classes="swatch" Click="OnInkSwatchClick" Tag="Blue"
+                ToolTip.Tip="蓝">
+          <Border Background="#FF61AFEF" CornerRadius="7" />
+        </Button>
+        <Button x:Name="SwatchWhite" Classes="swatch" Click="OnInkSwatchClick" Tag="White"
+                ToolTip.Tip="白（黑板用）">
+          <Border Background="#FFFFFFFF" CornerRadius="7" />
+        </Button>
+        <Button x:Name="SwatchBlack" Classes="swatch" Click="OnInkSwatchClick" Tag="Black"
+                ToolTip.Tip="黑（白板用）">
+          <Border Background="#FF1E2124" CornerRadius="7" />
+        </Button>
+      </StackPanel>
+
+      <Border Classes="tool-separator" />
+
+      <!-- 粗细三档 -->
+      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <Button x:Name="WidthThin" Classes="tool" Click="OnInkWidthClick" Tag="3"
+                ToolTip.Tip="细（3px）">
+          <Border Height="2" Width="14" Background="{DynamicResource TextSecondaryBrush}"
+                  CornerRadius="1" />
+        </Button>
+        <Button x:Name="WidthMedium" Classes="tool" Click="OnInkWidthClick" Tag="6"
+                ToolTip.Tip="中（6px，默认）">
+          <Border Height="4" Width="14" Background="{DynamicResource TextSecondaryBrush}"
+                  CornerRadius="2" />
+        </Button>
+        <Button x:Name="WidthThick" Classes="tool" Click="OnInkWidthClick" Tag="14"
+                ToolTip.Tip="粗（14px）">
+          <Border Height="7" Width="14" Background="{DynamicResource TextSecondaryBrush}"
+                  CornerRadius="3.5" />
+        </Button>
+      </StackPanel>
 
       <Border Classes="tool-separator" />
 
@@ -97,4 +166,4 @@
       </Button>
     </StackPanel>
   </Border>
-</Window>
+</presenter:FloatingToolWindow>

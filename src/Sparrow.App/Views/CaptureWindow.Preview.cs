@@ -70,67 +70,25 @@ public partial class CaptureWindow
             return;
         }
 
+        // 【修改点】纯几何族（矩形/椭圆/菱形/箭头/直线/画笔）改走共享自绘：
+        // AnnotationPainter 一处渲染，演示白板同款。每条一个 AnnotationItemControl，
+        // Children 顺序 = z 序不变；旋转由控件内矩阵承担（不走尾部的容器包装）。
+        if (AnnotationPainter.IsPaintable(item))
+        {
+            NoteLayer.Children.Add(new AnnotationItemControl
+            {
+                Width = _selection.Width,
+                Height = _selection.Height,
+                Item = item,
+                RotationDegrees = AnnotationGeometry.RotationOf(item),
+                RotationCenter = NoteRotationCenter(item)
+            });
+            return;
+        }
+
+        // 纯几何族已在方法开头走共享自绘（IsPaintable），此处只剩文本/像素采样族
         switch (item)
         {
-            case ShapeAnnotation { Diamond: true } shape:
-                var diamond = new Polygon
-                {
-                    Points = AnnotationStyle.DiamondPoints(shape.Rect).ToList(),
-                    Stroke = new SolidColorBrush(Color.FromUInt32(shape.Color), shape.Opacity),
-                    StrokeThickness = shape.Width,
-                    Fill = PreviewShapeFill(shape)
-                };
-                ApplyDash(diamond, shape.Dash);
-                NoteLayer.Children.Add(diamond);
-                break;
-
-            case ShapeAnnotation { Ellipse: true } shape:
-                var ellipse = new Ellipse
-                {
-                    Width = shape.Rect.Width,
-                    Height = shape.Rect.Height,
-                    Stroke = new SolidColorBrush(Color.FromUInt32(shape.Color), shape.Opacity),
-                    StrokeThickness = shape.Width,
-                    Fill = PreviewShapeFill(shape)
-                };
-                ApplyDash(ellipse, shape.Dash);
-                Canvas.SetLeft(ellipse, shape.Rect.X);
-                Canvas.SetTop(ellipse, shape.Rect.Y);
-                NoteLayer.Children.Add(ellipse);
-                break;
-
-            case ShapeAnnotation shape:
-                var rectangle = new Rectangle
-                {
-                    Width = shape.Rect.Width,
-                    Height = shape.Rect.Height,
-                    RadiusX = shape.Radius,
-                    RadiusY = shape.Radius,
-                    Stroke = new SolidColorBrush(Color.FromUInt32(shape.Color), shape.Opacity),
-                    StrokeThickness = shape.Width,
-                    Fill = PreviewShapeFill(shape)
-                };
-                ApplyDash(rectangle, shape.Dash);
-                Canvas.SetLeft(rectangle, shape.Rect.X);
-                Canvas.SetTop(rectangle, shape.Rect.Y);
-                NoteLayer.Children.Add(rectangle);
-                break;
-
-            case ArrowAnnotation arrow:
-                var arrowBrush = new SolidColorBrush(Color.FromUInt32(arrow.Color), arrow.Opacity);
-                AddPreviewLine(arrowBrush, arrow.From, arrow.To, arrow.Width, arrow.Dash);
-                var (left, right) = ArrowGeometry.Head(
-                    arrow.From, arrow.To, Math.Max(8, arrow.Width * 3.5));
-                AddPreviewLine(arrowBrush, arrow.To, left, arrow.Width);
-                AddPreviewLine(arrowBrush, arrow.To, right, arrow.Width);
-                break;
-
-            case LineAnnotation line:
-                AddPreviewLine(
-                    new SolidColorBrush(Color.FromUInt32(line.Color), line.Opacity),
-                    line.From, line.To, line.Width, line.Dash);
-                break;
-
             case DistanceAnnotation distance:
                 AddDistancePreview(distance);
                 break;
@@ -205,19 +163,6 @@ public partial class CaptureWindow
                 AddWatermarkPreview(watermark);
                 break;
 
-            case PenAnnotation { Points.Count: >= 2 } pen:
-                var polyline = new Polyline
-                {
-                    Stroke = new SolidColorBrush(Color.FromUInt32(pen.Color), pen.Opacity),
-                    StrokeThickness = pen.Width,
-                    StrokeLineCap = PenLineCap.Round,
-                    StrokeJoin = PenLineJoin.Round,
-                    Points = new List<Point>(pen.Points)
-                };
-                ApplyDash(polyline, pen.Dash);
-                NoteLayer.Children.Add(polyline);
-                break;
-
             case MosaicAnnotation mosaic:
                 var cover = new Rectangle
                 {
@@ -232,52 +177,8 @@ public partial class CaptureWindow
                 NoteLayer.Children.Add(cover);
                 break;
 
-            case TextAnnotation text:
-                var label = new TextBlock
-                {
-                    Text = text.Text,
-                    FontSize = text.FontSize,
-                    FontWeight = text.Bold ? FontWeight.Bold : FontWeight.Normal,
-                    FontStyle = text.Italic ? FontStyle.Italic : FontStyle.Normal,
-                    Foreground = new SolidColorBrush(Color.FromUInt32(text.Color))
-                };
-
-                if (!string.IsNullOrWhiteSpace(text.FontFamily))
-                    label.FontFamily = new FontFamily(text.FontFamily);
-
-                // 对齐：按估计宽度定框再用 TextAlignment，锚点和导出端一致
-                if (text.Align != TextAlign.Left)
-                {
-                    label.Width = EstimateTextWidth(text.Text, text.FontSize);
-                    label.TextAlignment = text.Align switch
-                    {
-                        TextAlign.Center => TextAlignment.Center,
-                        TextAlign.Right => TextAlignment.Right,
-                        _ => TextAlignment.Left
-                    };
-                }
-
-                Canvas.SetLeft(label, text.Origin.X);
-                Canvas.SetTop(label, text.Origin.Y - text.FontSize);
-
-                if (text.BackgroundColor != 0)
-                {
-                    var background = new Border
-                    {
-                        Background = new SolidColorBrush(Color.FromUInt32(text.BackgroundColor)),
-                        CornerRadius = new CornerRadius(3),
-                        Padding = new Thickness(AnnotationText.PaddingX, AnnotationText.PaddingY),
-                        Child = label
-                    };
-
-                    Canvas.SetLeft(background, text.Origin.X - AnnotationText.PaddingX);
-                    Canvas.SetTop(background, text.Origin.Y - text.FontSize - AnnotationText.PaddingY);
-                    NoteLayer.Children.Add(background);
-                    break;
-                }
-
-                NoteLayer.Children.Add(label);
-                break;
+            // TextAnnotation 已走共享自绘（IsPaintable → AnnotationPainter.PaintText，
+            // 排版缓存 FormattedTextCache；对齐/背景框统一到导出端数学）
 
             case NumberAnnotation number:
                 var badgeLabel = NumberText.Format(number.Number, number.Format, number.Label);

@@ -109,6 +109,22 @@ Sparrow/
 | 局域网互传 | `Services/LanShare` | 常驻监听、TLS 服务端、接收确认与落盘 |
 | 剪贴板历史 | `Services/Clipboard/ClipboardHistoryStore.*` | 需要宿主数据读写与富 UI |
 
+**浮动工具条窗口**（截图工具条的录制宿主 / 全屏录制控制条 / 演示工具栏）统一继承
+`Overlays/FloatingToolWindow`：无边框置顶不抢焦点、可选捕获排除（不进别的程序录的视频）、
+可选输入区域裁剪（窗口比内容大时空白不挡下层点击，`SetWindowRgn`）。
+录制条的按钮 UI 在 `Overlays/RecordingBarControl`（UserControl），区域录制内嵌行与
+独立窗口共用一份；各宿主只保留自己的会话交互与收尾。分层的参照是 snow-shot 的
+`ScreenshotFloatingToolPaletteWindow`（窗口基类）+ `ScreenshotToolPalette`（控件集）。
+
+**标注共享渲染层**（`Views/Rendering/`）：模型（`IAnnotation` record 族）、几何
+（`AnnotationGeometry`）、位图合成（`AnnotationRenderer`，导出用）、**实时自绘**
+（`AnnotationPainter`：IAnnotation → DrawingContext）与命中（`AnnotationHitTest`）
+五件齐了。截图预览层（NoteLayer，纯几何族走 `AnnotationItemControl` 每条一个自绘
+控件，z 序 = Children 顺序）与演示白板（`InkSurface`）消费同一份渲染与命中——
+画法一处定义。文本/序号/马赛克/放大镜族仍走控件版（需要排版度量或底图像素），
+分批迁移。分层的参照是 WinShun 的 `AnnotationCanvas` / snow-shot 绘图引擎的
+「模型 → 渲染中立显示项 → 宿主派生缓存」协议（Sparrow 量级取协议不取性能工程）。
+
 ---
 
 ## 三、依赖规则（编译器强制）

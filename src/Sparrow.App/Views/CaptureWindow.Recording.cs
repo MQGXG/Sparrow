@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Sparrow.App.Overlays;
 using Sparrow.App.Services.Recording;
@@ -121,14 +120,13 @@ public partial class CaptureWindow
         // 开始/停止共用 RecordButton：红点变方块；录制控制条作为第二行出现。
         RecordDot.IsVisible = false;
         RecordStop.IsVisible = true;
-        RecordingRow.IsVisible = true;
+        RecordingRowBar.IsVisible = true;
 
         // 多了一行后重新按「上/下」排一次行序，保证录制条始终在离选区最远的外侧。
         _barOrderApplied = false;
         ApplyBarOrder(false);
 
-        RecordMicrophoneGlyph.Opacity = session.HasMicrophone ? 1 : 0.3;
-        RecordSpeakerGlyph.Opacity = session.HasSystemAudio ? 1 : 0.3;
+        RecordingRowBar.SetAudio(session.HasMicrophone, session.HasSystemAudio);
 
         // 与 Snow-shot 一致：录制中 OCR / 翻译不可用。
         RecognizeButton.IsVisible = false;
@@ -159,7 +157,8 @@ public partial class CaptureWindow
         _recordTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _recordTimer.Tick += (_, _) =>
         {
-            RecordElapsed.Text = _recording?.Elapsed.ToString(@"hh\:mm\:ss") ?? "00:00:00";
+            RecordingRowBar.SetElapsed(
+                _recording?.Elapsed.ToString(@"hh\:mm\:ss") ?? "00:00:00");
             UpdateRecordingInputRegion();
         };
         _recordTimer.Start();
@@ -186,7 +185,7 @@ public partial class CaptureWindow
         _stopping = true;
 
         RecordButton.IsEnabled = false;
-        PauseRecordButton.IsEnabled = false;
+        RecordingRowBar.SetStopping();
 
         // 恢复二级菜单，窗口如果因为失败没有关闭也能继续操作。
         RecordButton.Flyout = _recordFlyout;
@@ -215,22 +214,34 @@ public partial class CaptureWindow
     }
 
     /// <summary>
+    /// 共享录制条（RecordingBarControl）的接线：区域录制的收尾路径带
+    /// 大量截图窗口专属状态，与全屏/窗口录制的独立窗口不同，
+    /// 所以会话交互留在本类，通过事件接收控件通知。
+    /// 构造时调用一次。
+    /// </summary>
+    internal void InitializeRecordingBar()
+    {
+        RecordingRowBar.StopRequested += (_, _) => _ = StopRecordingAsync();
+        RecordingRowBar.PauseToggleRequested += (_, _) => TogglePause();
+        RecordingRowBar.CopyRequested += (_, _) => CopyRecordingAndStop();
+        RecordingRowBar.OpenFolderRequested += (_, _) => OpenOutputFolder();
+        RecordingRowBar.CancelRequested += (_, _) => CancelRecording();
+    }
+
+    /// <summary>
     /// 复制录屏：停止 → 保存 → 把文件放进剪贴板（对齐 Snow-shot 的 Copy recording）。
     /// </summary>
-    private void OnCopyRecordingClick(object? sender, RoutedEventArgs e)
+    private void CopyRecordingAndStop()
     {
         if (_recording is null)
             return;
 
         _copyOnStop = true;
-        CopyRecordingButton.IsEnabled = false;
+        RecordingRowBar.SetStopping();
         _ = StopRecordingAsync();
     }
 
-    private void OnRecordingStopClick(object? sender, RoutedEventArgs e) =>
-        _ = StopRecordingAsync();
-
-    private void OnCancelRecordingClick(object? sender, RoutedEventArgs e)
+    private void CancelRecording()
     {        if (_recording is null)
             return;
 
@@ -252,7 +263,7 @@ public partial class CaptureWindow
         RecordingFinished?.Invoke(null, null, false);
     }
 
-    private void OnPauseRecordingClick(object? sender, RoutedEventArgs e)
+    private void TogglePause()
     {
         if (_recording is null)
             return;
@@ -262,13 +273,11 @@ public partial class CaptureWindow
         else if (_recording.State == RecordingState.Paused)
             _recording.Resume();
 
-        // 暂停/继续用两个图标切换，和独立录制条保持一致。
-        var paused = _recording.State == RecordingState.Paused;
-        PauseRecordGlyph.IsVisible = !paused;
-        ResumeRecordGlyph.IsVisible = paused;
+        // 暂停/继续用两个图标切换（共享控件负责）。
+        RecordingRowBar.SetPaused(_recording.State == RecordingState.Paused);
     }
 
-    private void OnOpenRecordFolderClick(object? sender, RoutedEventArgs e)
+    private void OpenOutputFolder()
     {
         var directory = Path.GetDirectoryName(_recording?.OutputPath);
 

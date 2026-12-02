@@ -18,8 +18,9 @@
     <!-- 墨迹层：自己绘制所有笔迹，不逐个创建控件 -->
     <presenter:InkSurface x:Name="InkLayer" IsHitTestVisible="False" />
 
-    <!-- 激光笔：跟随鼠标的小红点，不接收鼠标事件 -->
+    <!-- 激光笔：跟随鼠标的小红点 + 渐隐尾迹，不接收鼠标事件 -->
     <Canvas x:Name="LaserLayer" IsHitTestVisible="False">
+      <presenter:LaserTrail x:Name="LaserTrail" />
       <Ellipse x:Name="LaserDot"
                Width="16"
                Height="16"
@@ -42,7 +43,9 @@
             Background="{DynamicResource OverlayBrush}"
             BorderBrush="{DynamicResource LineStrongBrush}"
             BorderThickness="1">
-      <TextBlock Text="穿透中：按 Ctrl+Alt+D 或点工具栏的「绘制」回来"
+      <!-- 【修改点】文案跟随配置的热键：代码里按 ResumeHotkeyText 生成，不再写死 Ctrl+Alt+D -->
+      <TextBlock x:Name="ThroughHintText"
+                 Text="穿透中：点工具栏的「绘制」回来"
                  FontSize="12"
                  Foreground="{DynamicResource TextSecondaryBrush}" />
     </Border>

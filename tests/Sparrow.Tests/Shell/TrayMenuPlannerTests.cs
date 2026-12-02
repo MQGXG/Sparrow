@@ -42,6 +42,8 @@ public sealed class TrayMenuPlannerTests
             "Ctrl+Alt+S",
             "Ctrl+Alt+C",
             "Ctrl+Alt+B",
+            "Ctrl+Alt+Shift+R",
+            "Ctrl+Alt+W",
             new NullLog());
 
     [Fact]
@@ -56,6 +58,7 @@ public sealed class TrayMenuPlannerTests
             TrayMenuActionKind.Clipboard,
             TrayMenuActionKind.Capture,
             TrayMenuActionKind.Record,
+            TrayMenuActionKind.Presenter,
             TrayMenuActionKind.LanShare,
             TrayMenuActionKind.Workspace,
             TrayMenuActionKind.Tool,
@@ -69,9 +72,40 @@ public sealed class TrayMenuPlannerTests
         entries[2].Label.ShouldContain("Ctrl+Alt+B");
         entries[3].Label.ShouldContain("Ctrl+Alt+C");
         entries[4].Label.ShouldContain("Ctrl+Alt+Shift+R");
-        entries[5].Label.ShouldBe("局域网互传…");
-        entries[7].Label.ShouldBe("窗口置顶…    Ctrl+Alt+P");
-        entries[8].Label.ShouldBe("取消全部置顶…");
+        entries[5].Label.ShouldContain("演示白板");
+        entries[5].Label.ShouldContain("Ctrl+Alt+W");
+        entries[6].Label.ShouldBe("局域网互传…");
+        entries[8].Label.ShouldBe("窗口置顶…    Ctrl+Alt+P");
+        entries[9].Label.ShouldBe("取消全部置顶…");
+    }
+
+    [Fact]
+    public void 演示白板动作_可加入自定义菜单()
+    {
+        var entries = Build([new TrayMenuItemConfig { Action = "presenter", Label = "画板" }]);
+
+        var entry = entries.ShouldHaveSingleItem();
+        entry.Kind.ShouldBe(TrayMenuActionKind.Presenter);
+        entry.Label.ShouldBe("画板");
+    }
+
+    [Fact]
+    public void 屏幕录制文案_跟随配置的热键而不是写死()
+    {
+        var entries = TrayMenuPlanner.Build(
+            null,
+            ToolHotkeys,
+            ToolNames,
+            DefaultToolIds,
+            "Ctrl+Alt+S",
+            "Ctrl+Alt+C",
+            "Ctrl+Alt+B",
+            "Ctrl+Alt+F9",
+            "Ctrl+Alt+W",
+            new NullLog());
+
+        entries.First(entry => entry.Kind == TrayMenuActionKind.Record)
+            .Label.ShouldContain("Ctrl+Alt+F9");
     }
 
     [Fact]
@@ -111,6 +145,8 @@ public sealed class TrayMenuPlannerTests
             "Ctrl+Alt+S",
             "Ctrl+Alt+C",
             "Ctrl+Alt+B",
+            "Ctrl+Alt+Shift+R",
+            "Ctrl+Alt+W",
             new NullLog());
 
         var toolLabels = entries
@@ -159,6 +195,8 @@ public sealed class TrayMenuPlannerTests
             "Ctrl+Alt+S",
             "Ctrl+Alt+C",
             "Ctrl+Alt+B",
+            "Ctrl+Alt+Shift+R",
+            "Ctrl+Alt+W",
             new NullLog());
 
         var entry = entries.ShouldHaveSingleItem();

@@ -1,13 +1,7 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
-using Avalonia.Media;
-using Avalonia.Threading;
-using Sparrow.App.Services;
-
-using Sparrow.App.Services.Capture;
 
 namespace Sparrow.App.Overlays;
 
@@ -17,23 +11,23 @@ namespace Sparrow.App.Overlays;
 /// 工具条和标注画布必须分属两个窗口：标注要被录进视频，工具条不能。
 /// WDA_EXCLUDEFROMCAPTURE 只能按整个顶层窗口排除，所以这里把 ActionBar
 /// 和它的浮层从 CaptureWindow 搬到这个窗口，再对窗口做捕获排除。
-/// 窗口区域只保留工具条/浮层本身，其余位置不参与命中测试。
+/// 窗口形态 / 捕获排除 / 输入区域裁剪（窗口区域只保留工具条/浮层本身，
+/// 其余位置不参与命中测试）都在基类 <see cref="FloatingToolWindow"/>。
 /// </summary>
-internal sealed class RecordingToolbarWindow : Window
+internal sealed class RecordingToolbarWindow : FloatingToolWindow
 {
-    private const int RgnOr = 2;
-
     private readonly Canvas _canvas = new();
     private readonly List<Control> _controls;
     private readonly double _scale;
-    private readonly DispatcherTimer _timer;
-    private List<PixelRect> _region = [];
-    private IntPtr _regionHandle;
     private bool _dragging;
     private Control? _dragSource;
     private Point _dragStart;
     private double _dragStartLeft;
     private double _dragStartTop;
+
+    protected override bool ExcludeFromCaptureOnOpen => true;
+    protected override bool UseHitRegion => true;
+    protected override double RegionScale => _scale > 0 ? _scale : 1;
 
     public RecordingToolbarWindow(
         IReadOnlyList<Control> controls,
@@ -43,16 +37,7 @@ internal sealed class RecordingToolbarWindow : Window
         double height)
     {
         _controls = controls.ToList();
-        _scale = scaling > 0 ? scaling : 1;
-
-        WindowDecorations = WindowDecorations.None;
-        WindowStartupLocation = WindowStartupLocation.Manual;
-        ShowInTaskbar = false;
-        ShowActivated = false;
-        Topmost = true;
-        CanResize = false;
-        Background = Brushes.Transparent;
-        TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
+        _scale = scaling;
 
         Position = position;
         Width = width;
@@ -78,26 +63,7 @@ internal sealed class RecordingToolbarWindow : Window
         foreach (var control in _controls)
             _canvas.Children.Add(control);
 
-        Opened += (_, _) =>
-        {
-            // 工具条只给用户看，不进录屏；标注仍在 CaptureWindow 里正常被捕获。
-            WindowCaptureExclusion.Exclude(this);
-            UpdateRegion();
-        };
-
-        LayoutUpdated += (_, _) => UpdateRegion();
-
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-        _timer.Tick += (_, _) => UpdateRegion();
-
-        Opened += (_, _) => _timer.Start();
-
-        Closed += (_, _) =>
-        {
-            _timer.Stop();
-            _region = [];
-            _regionHandle = IntPtr.Zero;
-        };
+        HitRegionControls = _controls;
     }
 
     /// <summary>工具条的坐标基准；浮层定位要跟着它走。</summary>
@@ -158,7 +124,7 @@ internal sealed class RecordingToolbarWindow : Window
 
         Canvas.SetLeft(toolbar, left);
         Canvas.SetTop(toolbar, top);
-        UpdateRegion();
+        UpdateHitRegion();
         e.Handled = true;
     }
 
@@ -177,87 +143,7 @@ internal sealed class RecordingToolbarWindow : Window
         }
 
         e.Pointer.Capture(null);
-        UpdateRegion();
+        UpdateHitRegion();
         e.Handled = true;
     }
-
-    private void UpdateRegion()
-    {
-        var hwnd = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
-        if (hwnd == IntPtr.Zero)
-            return;
-
-        var rects = new List<PixelRect>();
-
-        foreach (var control in _controls)
-        {
-            if (!control.IsVisible)
-                continue;
-
-            if (control.Bounds.Width <= 0 || control.Bounds.Height <= 0)
-                continue;
-
-            if (control.TranslatePoint(new Point(0, 0), _canvas) is not { } origin)
-                continue;
-
-            var rect = ToWindowPixels(new Rect(origin, control.Bounds.Size));
-
-            if (rect.Width > 0 && rect.Height > 0)
-                rects.Add(rect);
-        }
-
-        if (hwnd == _regionHandle
-            && rects.Count == _region.Count
-            && rects.SequenceEqual(_region))
-            return;
-
-        var region = CreateRectRgn(0, 0, 0, 0);
-
-        foreach (var rect in rects)
-        {
-            var piece = CreateRectRgn(rect.X, rect.Y, rect.Right, rect.Bottom);
-            CombineRgn(region, region, piece, RgnOr);
-            DeleteObject(piece);
-        }
-
-        if (SetWindowRgn(hwnd, region, true) == 0)
-        {
-            DeleteObject(region);
-            _region = [];
-            _regionHandle = IntPtr.Zero;
-            return;
-        }
-
-        _region = rects;
-        _regionHandle = hwnd;
-    }
-
-    private PixelRect ToWindowPixels(Rect rect)
-    {
-        if (double.IsNaN(Width) || double.IsNaN(Height) || Width <= 0 || Height <= 0)
-            return default;
-
-        var maxRight = (int)Math.Ceiling(Width * _scale);
-        var maxBottom = (int)Math.Ceiling(Height * _scale);
-
-        var left = Math.Clamp((int)Math.Floor(rect.X * _scale), 0, maxRight);
-        var top = Math.Clamp((int)Math.Floor(rect.Y * _scale), 0, maxBottom);
-        var right = Math.Clamp((int)Math.Ceiling(rect.Right * _scale), left, maxRight);
-        var bottom = Math.Clamp((int)Math.Ceiling(rect.Bottom * _scale), top, maxBottom);
-
-        return new PixelRect(left, top, right - left, bottom - top);
-    }
-
-    [DllImport("gdi32.dll")]
-    private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
-
-    [DllImport("gdi32.dll")]
-    private static extern int CombineRgn(IntPtr dest, IntPtr source1, IntPtr source2, int mode);
-
-    [DllImport("gdi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteObject(IntPtr handle);
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
 }

@@ -12,19 +12,57 @@ public partial class App
 {
     private readonly List<PresenterWindow> _presenters = [];
 
+    /// <summary>「切回绘制」热键的显示文本；空 = 用户解绑，穿透提示只引导工具栏。</summary>
+    private string _presenterResumeHotkeyText = string.Empty;
+
+    /// <summary>跨屏共享撤销栈；屏拓扑重建时换新实例（旧窗口销毁，条目作废）。</summary>
+    private PresenterHistory? _presenterHistory;
+
     private void TogglePresenter()
     {
+        // 关：隐藏而非销毁（重开秒响应，学 WinShun 的窗口复用）。
+        // 演示墨迹是一次性的：复位到干净状态，重开从透明画笔起步。
+        var visible = _presenters.Where(window => window.IsVisible).ToArray();
+
+        if (visible.Length > 0)
+        {
+            foreach (var window in visible)
+            {
+                window.ResetForReopen();
+                window.Hide();
+            }
+            return;
+        }
+
+        var screens = _presenters.Count > 0
+            ? _presenters[0].Screens.All
+            : new PresenterWindow(_presenterResumeHotkeyText).Screens.All;
+
+        // 开：屏数没变时复用隐藏的旧窗口，秒级响应
         if (_presenters.Count > 0)
         {
+            if (_presenters.Count == screens.Count)
+            {
+                for (var index = 0; index < screens.Count; index++)
+                {
+                    _presenters[index].ShowOn(screens[index]);
+                    _presenters[index].Show();
+                }
+                return;
+            }
+
+            // 显示器增删：销毁重建（复用旧窗口没法补齐新屏）
             foreach (var window in _presenters.ToArray())
                 window.Close();
 
             _presenters.Clear();
-            return;
+            _presenterHistory = null;
         }
 
-        var probe = new PresenterWindow();
-        var screens = probe.Screens.All;
+        _presenterHistory ??= new PresenterHistory();
+
+        var probe = new PresenterWindow(_presenterResumeHotkeyText, _presenterHistory);
+        screens = probe.Screens.All;
 
         // 极端情况下拿不到屏幕列表：至少把主屏开起来
         if (screens.Count == 0 && probe.Screens.Primary is { } primary)
@@ -33,7 +71,9 @@ public partial class App
         foreach (var screen in screens)
         {
             // 第一个窗口就是探测用的那个，避免开一堆空窗口
-            var window = _presenters.Count == 0 ? probe : new PresenterWindow();
+            var window = _presenters.Count == 0
+                ? probe
+                : new PresenterWindow(_presenterResumeHotkeyText, _presenterHistory);
 
             window.Closed += OnPresenterClosed;
             _presenters.Add(window);

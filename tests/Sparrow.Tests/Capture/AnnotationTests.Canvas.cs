@@ -357,6 +357,44 @@ public sealed partial class AnnotationTests
     }
 
     [AvaloniaFact]
+    public void 文字标注_走共享自绘而不是TextBlock控件()
+    {
+        var window = CreateWindowWithSelection();
+        window.TextToolButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        window.MouseDown(new Point(170, 170), MouseButton.Left);
+        window.MouseUp(new Point(170, 170), MouseButton.Left);
+
+        window.TextNoteBox.Text = "Hi";
+        window.CommitTextNote();
+
+        // 【修改点】文字族迁移：TextAnnotation 走 AnnotationItemControl（Painter 自绘）
+        var item = window.NoteLayer.Children[0]
+            .ShouldBeOfType<Sparrow.App.Views.Rendering.AnnotationItemControl>()
+            .Item.ShouldBeOfType<TextAnnotation>();
+        item.Text.ShouldBe("Hi");
+        item.FontSize.ShouldBe(16, "默认字号");
+
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void 排版缓存_同一实例命中同一条目_修改后是新条目()
+    {
+        var text = new TextAnnotation(new Point(10, 40), "Hi", 0xFFE5A44C, 24);
+
+        var first = Sparrow.App.Views.Rendering.FormattedTextCache.Get(text);
+        var second = Sparrow.App.Views.Rendering.FormattedTextCache.Get(text);
+        ReferenceEquals(first, second).ShouldBeTrue("同实例应命中缓存");
+
+        // 不可变 record：with 出的新实例 = 新内容 = 新条目
+        var changed = text with { Text = "Hey" };
+        var third = Sparrow.App.Views.Rendering.FormattedTextCache.Get(changed);
+        ReferenceEquals(first, third).ShouldBeFalse();
+        third.Width.ShouldBeGreaterThan(first.Width, "Hey 比 Hi 宽，说明缓存的是新排版");
+    }
+
+    [AvaloniaFact]
     public void 截图窗口_序号工具点击递增且可撤销()
     {
         var window = CreateWindowWithSelection();
@@ -400,9 +438,12 @@ public sealed partial class AnnotationTests
         window.MouseMove(new Point(250, 220));
         window.MouseUp(new Point(250, 220), MouseButton.Left);
 
-        var rectangle = window.NoteLayer.Children[0].ShouldBeOfType<Avalonia.Controls.Shapes.Rectangle>();
-        var brush = rectangle.Stroke.ShouldBeOfType<Avalonia.Media.SolidColorBrush>();
-        brush.Color.ShouldBe(Avalonia.Media.Color.Parse("#FF5F5F"));
+        // 【修改点】形状族改走共享自绘（AnnotationItemControl）：
+        // 断言的行为不变（红色影响新画的图元），取色路径经标注模型。
+        var shape = window.NoteLayer.Children[0]
+            .ShouldBeOfType<Sparrow.App.Views.Rendering.AnnotationItemControl>()
+            .Item.ShouldBeOfType<ShapeAnnotation>();
+        shape.Color.ShouldBe(Avalonia.Media.Color.Parse("#FF5F5F").ToUInt32());
     }
 
     [AvaloniaFact]

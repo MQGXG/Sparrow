@@ -69,6 +69,8 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _fileSearchHotkey = settings.FileSearchHotkey;
         _captureHotkey = settings.CaptureHotkey;
         _recordHotkey = settings.RecordHotkey;
+        _presenterHotkey = settings.PresenterHotkey;
+        _presenterResumeHotkey = settings.PresenterResumeHotkey;
         _clipboardPanelHotkey = settings.ClipboardPanelHotkey;
         _captureRecognizeKey = settings.CaptureRecognizeKey;
         _captureTranslateKey = settings.CaptureTranslateKey;
@@ -569,6 +571,14 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
 
     [ObservableProperty]
     private string _recordHotkey = "Ctrl+Alt+Shift+R";
+
+    /// <summary>演示白板开/关热键；空字符串表示不绑定（只留托盘入口）。</summary>
+    [ObservableProperty]
+    private string _presenterHotkey = "Ctrl+Alt+W";
+
+    /// <summary>演示白板穿透模式下切回绘制的热键；空字符串表示不绑定。</summary>
+    [ObservableProperty]
+    private string _presenterResumeHotkey = "Ctrl+Alt+D";
 
     /// <summary>截图窗口内的动作键；空字符串表示禁用该快捷键。</summary>
     [ObservableProperty]
@@ -1274,6 +1284,32 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
             fileSearchText = HotkeyText.Format(fileSearchModifiers, fileSearchKey);
         }
 
+        // 演示白板两个热键允许留空（与其他软件冲突时可解绑，只留托盘入口）
+        var presenterText = string.Empty;
+        var presenterResumeText = string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(PresenterHotkey))
+        {
+            if (!HotkeyText.TryParse(PresenterHotkey, out var presenterModifiers, out var presenterKey))
+            {
+                StatusMessage = "演示白板热键格式不正确，示例：Ctrl+Alt+W";
+                return;
+            }
+
+            presenterText = HotkeyText.Format(presenterModifiers, presenterKey);
+        }
+
+        if (!string.IsNullOrWhiteSpace(PresenterResumeHotkey))
+        {
+            if (!HotkeyText.TryParse(PresenterResumeHotkey, out var resumeModifiers, out var resumeKey))
+            {
+                StatusMessage = "演示切回绘制热键格式不正确，示例：Ctrl+Alt+D";
+                return;
+            }
+
+            presenterResumeText = HotkeyText.Format(resumeModifiers, resumeKey);
+        }
+
         // 同一组合被注册两次时 RegisterHotKey 会静默失败，这里先拦下来
         if (string.Equals(searchText, captureText, StringComparison.OrdinalIgnoreCase))
         {
@@ -1299,6 +1335,19 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         if (fileSearchText.Length > 0 && !used.Add(fileSearchText))
         {
             StatusMessage = $"热键重复：{fileSearchText}";
+            return;
+        }
+
+        // 【修改点】演示白板热键参与全局去重，防止 RegisterHotKey 静默失败
+        if (presenterText.Length > 0 && !used.Add(presenterText))
+        {
+            StatusMessage = $"热键重复：{presenterText}";
+            return;
+        }
+
+        if (presenterResumeText.Length > 0 && !used.Add(presenterResumeText))
+        {
+            StatusMessage = $"热键重复：{presenterResumeText}";
             return;
         }
 
@@ -1355,6 +1404,8 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
             CaptureHotkey = captureText,
             RecordHotkey = recordText,
             ClipboardPanelHotkey = panelText,
+            PresenterHotkey = presenterText,
+            PresenterResumeHotkey = presenterResumeText,
             CaptureRecognizeKey = recognizeKey,
             CaptureTranslateKey = translateKey,
             CaptureCopyKey = copyKey,

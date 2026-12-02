@@ -401,11 +401,15 @@ XAML 只引用 key（`{StaticResource IconEye}`），**不再内联 path 数据*
 左键单击：唤出命令面板
 右键菜单：
   ├ 搜索工具…            Ctrl+Alt+S
+  ├ 文件搜索…            双击 Ctrl
+  ├ 剪贴板面板…          Ctrl+Alt+B
   ├ 截图识别…            Ctrl+Alt+C
-  ├ ────────────
-  ├ 最近结果（5 条）
-  ├ 设置
-  ├ 开机自启   ☑
+  ├ 屏幕录制…            Ctrl+Alt+Shift+R
+  ├ 演示白板…            Ctrl+Alt+W
+  ├ 局域网互传…
+  ├ 工作区…
+  ├ 窗口置顶…            Ctrl+Alt+P
+  ├ 取消全部置顶…
   ├ ────────────
   └ 退出
 ```
@@ -435,7 +439,7 @@ Windows 11 默认把新图标收进「∧」溢出区，这是系统行为，程
 
 ### 8.1 工具热键（`toolHotkeys`）
 
-除搜索 / 截图 / 剪贴板面板 / 顺序粘贴这些内置热键外，任意工具可以挂全局热键，按下直接执行、不打开面板：
+除搜索 / 截图 / 剪贴板面板 / 顺序粘贴 / 录制 / 演示白板这些内置热键外，任意工具可以挂全局热键，按下直接执行、不打开面板：
 
 ```json
 "toolHotkeys": { "sparrow.window.pin": "Ctrl+Alt+P" }
@@ -447,7 +451,7 @@ Windows 11 默认把新图标收进「∧」溢出区，这是系统行为，程
 | 格式错误 | 只跳过该条并记日志，不影响启动 |
 | 设置页编辑 | 设置 → 热键 → 工具热键：点输入框后**直接按组合键**录制（隧道层拦截，Backspace/Delete 清空）；单一字母/数字必须带修饰键；格式错误 / 与其他热键重复会拒绝保存并提示 |
 | 托盘入口 | 配置了热键的工具直接作为**一级菜单项**（如「窗口置顶… Ctrl+Alt+P」）；名称只读插件清单，启动时零插件加载 |
-| 托盘菜单自定义 | `settings.json` 的 `trayMenu` 定义顺序/分隔线/动作/工具项：`action` = palette / capture / workspace / exit，`tool` = 工具 ID；空数组 = 内置默认；非法条目跳过并记日志 |
+| 托盘菜单自定义 | `settings.json` 的 `trayMenu` 定义顺序/分隔线/动作/工具项：`action` = palette / filesearch / clipboard / capture / record / presenter / lanshare / workspace / unpinall / exit，`tool` = 工具 ID；空数组 = 内置默认；非法条目跳过并记日志 |
 | 结果展示 | 执行完成后用命令面板展示结果，并写入执行历史；取消（如窗口拾取按 Esc）不弹错误 |
 
 排版遵循「取景框 HUD」母题（§4.0）：

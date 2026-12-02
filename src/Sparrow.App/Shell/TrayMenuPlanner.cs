@@ -11,6 +11,7 @@ public enum TrayMenuActionKind
     Clipboard,
     Capture,
     Record,
+    Presenter,
     LanShare,
     Workspace,
     UnpinAll,
@@ -38,6 +39,8 @@ public static class TrayMenuPlanner
         string searchHotkeyText,
         string captureHotkeyText,
         string clipboardHotkeyText,
+        string recordHotkeyText,
+        string presenterHotkeyText,
         IAppLog log)
     {
         if (config is not null && config.Count > 0)
@@ -49,6 +52,8 @@ public static class TrayMenuPlanner
                 searchHotkeyText,
                 captureHotkeyText,
                 clipboardHotkeyText,
+                recordHotkeyText,
+                presenterHotkeyText,
                 log);
         }
 
@@ -64,6 +69,8 @@ public static class TrayMenuPlanner
             searchHotkeyText,
             captureHotkeyText,
             clipboardHotkeyText,
+            recordHotkeyText,
+            presenterHotkeyText,
             log);
     }
 
@@ -82,6 +89,7 @@ public static class TrayMenuPlanner
             new() { Action = "clipboard" },
             new() { Action = "capture" },
             new() { Action = "record" },
+            new() { Action = "presenter" },
             new() { Action = "lanshare" },
             new() { Action = "workspace" }
         };
@@ -114,6 +122,8 @@ public static class TrayMenuPlanner
         string searchHotkeyText,
         string captureHotkeyText,
         string clipboardHotkeyText,
+        string recordHotkeyText,
+        string presenterHotkeyText,
         IAppLog log)
     {
         var entries = new List<TrayMenuEntry>(config.Count);
@@ -179,7 +189,15 @@ public static class TrayMenuPlanner
                         TrayMenuActionKind.Record,
                         item.Label?.Trim() is { Length: > 0 } recordLabel
                             ? recordLabel
-                            : "屏幕录制…    Ctrl+Alt+Shift+R"));
+                            : $"屏幕录制…    {recordHotkeyText}"));
+                    break;
+
+                case "presenter":
+                    entries.Add(new TrayMenuEntry(
+                        TrayMenuActionKind.Presenter,
+                        item.Label?.Trim() is { Length: > 0 } presenterLabel
+                            ? presenterLabel
+                            : $"演示白板…    {presenterHotkeyText}"));
                     break;
 
                 case "lanshare":

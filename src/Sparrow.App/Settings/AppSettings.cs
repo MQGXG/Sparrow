@@ -65,6 +65,12 @@ public sealed record AppSettings
     /// <summary>屏幕录制开始/停止热键，格式 "Ctrl+Alt+Shift+R"。</summary>
     public string RecordHotkey { get; init; } = "Ctrl+Alt+Shift+R";
 
+    /// <summary>演示白板开/关热键，格式 "Ctrl+Alt+W"；空字符串表示不绑定。</summary>
+    public string PresenterHotkey { get; init; } = "Ctrl+Alt+W";
+
+    /// <summary>演示白板穿透模式下切回绘制的热键，格式 "Ctrl+Alt+D"；空字符串表示不绑定。</summary>
+    public string PresenterResumeHotkey { get; init; } = "Ctrl+Alt+D";
+
     /// <summary>录屏编码器：auto / h264_qsv / h264_nvenc / h264_amf / h264_mf / libx264。</summary>
     public string RecordEncoder { get; init; } = "auto";
 

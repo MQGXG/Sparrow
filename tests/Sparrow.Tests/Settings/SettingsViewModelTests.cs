@@ -182,6 +182,59 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public void 演示白板热键_保存时格式化并落盘()
+    {
+        var (viewModel, store, _) = Create();
+        viewModel.PresenterHotkey = "ctrl+win+p";
+        viewModel.PresenterResumeHotkey = "ctrl+alt+d";
+
+        viewModel.SaveHotkeys();
+
+        var saved = store.Load();
+        saved.PresenterHotkey.ShouldBe("Ctrl+Win+P");
+        saved.PresenterResumeHotkey.ShouldBe("Ctrl+Alt+D");
+        viewModel.StatusMessage.ShouldNotBeNull().ShouldContain("重启");
+    }
+
+    [Fact]
+    public void 演示白板热键_留空表示解绑()
+    {
+        var (viewModel, store, _) = Create();
+        viewModel.PresenterHotkey = "   ";
+        viewModel.PresenterResumeHotkey = "";
+
+        viewModel.SaveHotkeys();
+
+        var saved = store.Load();
+        saved.PresenterHotkey.ShouldBeEmpty();
+        saved.PresenterResumeHotkey.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void 演示白板热键_格式错误_拒绝保存()
+    {
+        var (viewModel, store, _) = Create();
+        viewModel.PresenterHotkey = "NotAKey";
+
+        viewModel.SaveHotkeys();
+
+        viewModel.StatusMessage.ShouldNotBeNull().ShouldContain("演示白板");
+        store.Load().PresenterHotkey.ShouldBe("Ctrl+Alt+W");
+    }
+
+    [Fact]
+    public void 演示白板热键_与录制热键重复_拒绝保存()
+    {
+        var (viewModel, store, _) = Create();
+        viewModel.PresenterHotkey = viewModel.RecordHotkey;
+
+        viewModel.SaveHotkeys();
+
+        viewModel.StatusMessage.ShouldNotBeNull().ShouldContain("重复");
+        store.Load().PresenterHotkey.ShouldBe("Ctrl+Alt+W");
+    }
+
+    [Fact]
     public void 剪贴板保留策略_保存并广播()
     {
         var (viewModel, store, _) = Create();

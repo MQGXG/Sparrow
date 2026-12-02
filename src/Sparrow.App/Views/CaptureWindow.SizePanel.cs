@@ -588,8 +588,8 @@ public partial class CaptureWindow
 
         // 上方：主条最靠近选区，附属行依次向外；下方：主条在最外侧
         var order = above
-            ? new Control[] { RecordingRow, TransRow, StyleRow, MainBar }
-            : new Control[] { MainBar, StyleRow, TransRow, RecordingRow };
+            ? new Control[] { RecordingRowBar, TransRow, StyleRow, MainBar }
+            : new Control[] { MainBar, StyleRow, TransRow, RecordingRowBar };
 
         for (var i = 0; i < order.Length; i++)
         {

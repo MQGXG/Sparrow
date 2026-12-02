@@ -469,6 +469,7 @@ public partial class CaptureWindow : Window
         BuildToolRegistry();
         BuildToolGroups();
         RenderToolbar();
+        InitializeRecordingBar();
 
         OcrLayer.PointerMoved += OnOcrLayerPointerMoved;
         OcrLayer.PointerExited += OnOcrLayerPointerExited;

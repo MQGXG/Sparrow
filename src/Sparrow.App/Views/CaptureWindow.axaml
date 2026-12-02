@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:Sparrow.App.Views"
         xmlns:controls="using:Sparrow.App.Controls"
+        xmlns:overlays="using:Sparrow.App.Overlays"
         x:Class="Sparrow.App.Views.CaptureWindow"
         Title="SparrowCapture"
         WindowDecorations="None"
@@ -24,22 +25,16 @@
     <GridLength x:Key="SliderPreContentMargin">4</GridLength>
     <GridLength x:Key="SliderPostContentMargin">4</GridLength>
 
-    <!-- 标注工具图标（24×24 线稿） -->
-    <StreamGeometry x:Key="ToolRect">M4 6.5h16v11H4z</StreamGeometry>
-    <StreamGeometry x:Key="ToolEllipse">M12 5.5c4.4 0 8 2.9 8 6.5s-3.6 6.5-8 6.5-8-2.9-8-6.5 3.6-6.5 8-6.5z</StreamGeometry>
+    <!-- 标注工具图标：画笔/矩形/箭头/橡皮/荧光笔/椭圆/直线已提升到 App 级 Icons.axaml（演示工具栏共用）；
+         其余仍为截图私有 -->
     <StreamGeometry x:Key="ToolDiamond">M12 3.5 20.5 12 12 20.5 3.5 12z</StreamGeometry>
-    <StreamGeometry x:Key="ToolArrow">M5 19 19 5 M11.5 5H19v7.5</StreamGeometry>
-    <StreamGeometry x:Key="ToolLine">M5 19 19 5</StreamGeometry>
     <StreamGeometry x:Key="ToolDistance">M4 12h16 M4 8v8 M20 8v8</StreamGeometry>
     <StreamGeometry x:Key="ToolAngle">M4 20 10 5 M4 20h16 M11 20a7 7 0 0 0-1.8-4.7</StreamGeometry>
     <StreamGeometry x:Key="ToolBracket">M8 4H5v16h3</StreamGeometry>
     <StreamGeometry x:Key="ToolBubble">M6 4h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z</StreamGeometry>
-    <StreamGeometry x:Key="ToolEraser">M6 17.5 12.5 11 18.5 17 12 23.5z M6 17.5h12.5 M12.5 11 15 8.5a1.6 1.6 0 0 1 2.3 0l1.2 1.2a1.6 1.6 0 0 1 0 2.3L18.5 17</StreamGeometry>
     <StreamGeometry x:Key="ToolSpotlight">M12 8a4 4 0 1 0 .01 0 M12 1v2 M12 21v2 M1 12h2 M21 12h2 M4.2 4.2l1.4 1.4 M18.4 18.4l1.4 1.4 M19.8 4.2l-1.4 1.4 M5.6 18.4l-1.4 1.4</StreamGeometry>
     <StreamGeometry x:Key="ToolMagnifier">M11 4a7 7 0 1 0 .01 0 M16 16l4.5 4.5</StreamGeometry>
     <StreamGeometry x:Key="IconEye">M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.2a2.8 2.8 0 1 0 .01 0</StreamGeometry>
-    <StreamGeometry x:Key="ToolPen">M4 20l4.5-1L19 8.5 15.5 5 5 15.5z M13 7.5l3.5 3.5</StreamGeometry>
-    <StreamGeometry x:Key="ToolHighlighter">M4 20h6 M14.5 4.5l5 5-8.5 8.5-4-4z</StreamGeometry>
     <StreamGeometry x:Key="IconTextWave">M3.5 12.5c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0</StreamGeometry>
     <StreamGeometry x:Key="IconTextUnderline">M7 4.5v6a5 5 0 0 0 10 0v-6 M5.5 19.5h13</StreamGeometry>
     <StreamGeometry x:Key="IconTextStrike">M4.5 12h15 M8.3 8.2c0-1.6 1.6-2.7 3.7-2.7s3.7 1.1 3.7 2.7 M8.3 15.8c0 1.6 1.6 2.7 3.7 2.7s3.7-1.1 3.7-2.7</StreamGeometry>
@@ -687,101 +682,12 @@
         </StackPanel>
       </Border>
 
-      <!-- 录制控制条：录制中作为第二行贴在截图工具条下方（参考 Snow-shot 的紧凑录制条） -->
-      <Border x:Name="RecordingRow"
-              Classes="capture-bar"
-              Padding="6,4"
-              HorizontalAlignment="Center"
-              IsVisible="False">
-        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-          <Button x:Name="RecordingStopButton"
-                  Classes="tool"
-                  Click="OnRecordingStopClick"
-                  ToolTip.Tip="停止并保存">
-            <Border Width="12" Height="12"
-                    CornerRadius="3"
-                    Background="#FF4D4F" />
-          </Button>
-          <Button x:Name="PauseRecordButton"
-                  Classes="tool"
-                  Margin="2,0,0,0"
-                  Click="OnPauseRecordingClick"
-                  ToolTip.Tip="暂停 / 继续">
-            <!-- 用实心圆角条/三角，避免细线在 Uniform 缩放下显得歪 -->
-            <Grid Width="14" Height="14">
-              <StackPanel x:Name="PauseRecordGlyph"
-                          Orientation="Horizontal"
-                          Spacing="4"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center">
-                <Border Width="3.5" Height="12" CornerRadius="1.75"
-                        Background="{DynamicResource TextSecondaryBrush}" />
-                <Border Width="3.5" Height="12" CornerRadius="1.75"
-                        Background="{DynamicResource TextSecondaryBrush}" />
-              </StackPanel>
-              <Path x:Name="ResumeRecordGlyph"
-                    Data="M2.6 1 12.6 7 2.6 13Z"
-                    Fill="{DynamicResource TextSecondaryBrush}"
-                    Width="14" Height="14"
-                    Stretch="Uniform"
-                    IsVisible="False" />
-            </Grid>
-          </Button>
-          <!-- 计时：时钟图标 + 等宽读数，和独立录制条保持一致 -->
-          <StackPanel Orientation="Horizontal"
-                      Spacing="6"
-                      Margin="8,0,8,0"
-                      VerticalAlignment="Center">
-            <Path Data="{StaticResource IconClock}"
-                  Classes="icon"
-                  Width="16" Height="16" />
-            <TextBlock x:Name="RecordElapsed"
-                       Text="00:00:00"
-                       FontFamily="{DynamicResource MonoFont}"
-                       FontSize="13"
-                       Foreground="{DynamicResource TextPrimaryBrush}"
-                       VerticalAlignment="Center" />
-          </StackPanel>
-          <Border Classes="tool-separator" Margin="0,0,4,0" />
-          <Path x:Name="RecordMicrophoneGlyph"
-                Data="{StaticResource IconMic}"
-                Classes="icon"
-                Width="18" Height="18"
-                Margin="4,0,0,0"
-                Opacity="0.45"
-                VerticalAlignment="Center"
-                ToolTip.Tip="麦克风" />
-          <Path x:Name="RecordSpeakerGlyph"
-                Data="{StaticResource IconSpeaker}"
-                Classes="icon"
-                Width="18" Height="18"
-                Margin="6,0,0,0"
-                Opacity="0.45"
-                VerticalAlignment="Center"
-                ToolTip.Tip="系统声音" />
-          <Border Classes="tool-separator" Margin="6,0,0,0" />
-          <!-- 停止并复制录屏文件到剪贴板（对齐 Snow-shot 的 Copy recording） -->
-          <Button x:Name="CopyRecordingButton"
-                  Classes="tool"
-                  Click="OnCopyRecordingClick"
-                  ToolTip.Tip="停止并复制录屏">
-            <Path Data="{StaticResource IconCopy}" StrokeThickness="1.161" />
-          </Button>
-          <!-- 次要动作：打开保存目录 / 取消录制（直接铺开，不用「更多」） -->
-          <Button x:Name="OpenRecordFolderButton"
-                  Classes="tool"
-                  Click="OnOpenRecordFolderClick"
-                  ToolTip.Tip="打开保存目录">
-            <Path Data="{StaticResource IconFolder}" />
-          </Button>
-          <Button x:Name="CancelRecordButton"
-                  Classes="tool"
-                  Click="OnCancelRecordingClick"
-                  ToolTip.Tip="取消并删除本次录制">
-            <Path Data="{StaticResource IconClose}" Stroke="#FF8A8A" />
-          </Button>
-        </StackPanel>
-      </Border>
+      <!-- 录制控制条：录制中作为第二行贴在截图工具条下方（参考 Snow-shot 的紧凑录制条）。
+           UI 是共享的 RecordingBarControl（全屏/窗口录制的独立窗口同款），
+           会话交互在 CaptureWindow.Recording.cs 里接线。 -->
+      <overlays:RecordingBarControl x:Name="RecordingRowBar"
+                                    HorizontalAlignment="Center"
+                                    IsVisible="False" />
 
       <!-- OCR / 翻译结果条：识别后出现；格式/标点/语言/引擎都收在这一排（参考 snow-shot） -->
       <Border x:Name="OcrTextBar" Classes="capture-bar" HorizontalAlignment="Center" IsVisible="False">

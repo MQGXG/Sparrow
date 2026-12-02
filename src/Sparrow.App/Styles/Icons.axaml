@@ -40,6 +40,14 @@
   <StreamGeometry x:Key="IconPen">M4.5 19.5l1-4L16 5a1.8 1.8 0 0 1 2.6 0l.9.9a1.8 1.8 0 0 1 0 2.6L9 19l-4.5.5z M13.6 6.4 17.6 10.4</StreamGeometry>
   <StreamGeometry x:Key="IconPlus">M12 5.5v13 M5.5 12h13</StreamGeometry>
   <StreamGeometry x:Key="IconCheck">M5 12.5 10 17.5 19 7</StreamGeometry>
+  <!-- 标注工具图标（24×24 线稿）：截图工具条与演示白板工具栏共用（App 级才能跨窗口） -->
+  <StreamGeometry x:Key="ToolPen">M4 20l4.5-1L19 8.5 15.5 5 5 15.5z M13 7.5l3.5 3.5</StreamGeometry>
+  <StreamGeometry x:Key="ToolRect">M4 6.5h16v11H4z</StreamGeometry>
+  <StreamGeometry x:Key="ToolArrow">M5 19 19 5 M11.5 5H19v7.5</StreamGeometry>
+  <StreamGeometry x:Key="ToolEraser">M6 17.5 12.5 11 18.5 17 12 23.5z M6 17.5h12.5 M12.5 11 15 8.5a1.6 1.6 0 0 1 2.3 0l1.2 1.2a1.6 1.6 0 0 1 0 2.3L18.5 17</StreamGeometry>
+  <StreamGeometry x:Key="ToolHighlighter">M4 20h6 M14.5 4.5l5 5-8.5 8.5-4-4z</StreamGeometry>
+  <StreamGeometry x:Key="ToolEllipse">M12 5.5c4.4 0 8 2.9 8 6.5s-3.6 6.5-8 6.5-8-2.9-8-6.5 3.6-6.5 8-6.5z</StreamGeometry>
+  <StreamGeometry x:Key="ToolLine">M5 19 19 5</StreamGeometry>
   <!-- 图钉：钉帽 + 钉身，用于把快速面板置顶 -->
   <StreamGeometry x:Key="IconPin">M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5c0 1.66-1.34 3-3 3v2h6v7.5l1 1 1-1V14h6v-2c-1.66 0-3-1.34-3-3z</StreamGeometry>
   <!-- 描边图钉：标题栏指示 / 拾取光标共用，避免 Segoe MDL2 字体图标在不同系统上发虚或变方块 -->

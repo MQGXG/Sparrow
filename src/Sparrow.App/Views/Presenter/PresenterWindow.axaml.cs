@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Sparrow.App.Views.Rendering;
 using Avalonia.Platform;
 using Avalonia.Styling;
 
@@ -15,11 +16,21 @@ namespace Sparrow.App.Views.Presenter;
 /// 工具栏是独立窗口（<see cref="PresenterToolbarWindow"/>）：本窗口一旦进入
 /// 穿透模式就收不到鼠标，工具栏必须留在外面，否则用户回不到绘制状态。
 /// </summary>
+/// <param name="resumeHotkeyText">
+/// 「切回绘制」的全局热键文本（如 "Ctrl+Alt+D"）；空 = 用户解绑了热键，
+/// 穿透提示只引导点工具栏。
+/// </param>
 public partial class PresenterWindow : Window
 {
-    private static readonly Color InkColor = Color.Parse("#E5A44C");
-    private const double InkWidth = 3;
+    private static readonly Color DefaultInkColor = Color.Parse("#E5A44C");
+
+    /// <summary>首笔 6px：远看可见（学 WinShun 的 kFirstPenWidth 注释原话 "Seen from across a room"）。</summary>
+    private const double DefaultInkWidth = 6;
     private const double EraseTolerance = 8;
+
+    /// <summary>荧光笔参数：与截图的高亮工具同语义（宽 18 / 透明 0.4）——模型统一后行为也统一。</summary>
+    private const double MarkerWidth = 18;
+    private const double MarkerOpacity = 0.4;
 
     private const int GwlExStyle = -20;
     private const int WsExTransparent = 0x20;
@@ -32,11 +43,8 @@ public partial class PresenterWindow : Window
         Black
     }
 
-    private readonly Stack<(HistoryKind Kind, PresenterStroke Stroke)> _undo = new();
-    private readonly Stack<(HistoryKind Kind, PresenterStroke Stroke)> _redo = new();
-
     private PresenterTool _tool = PresenterTool.Pen;
-    private PresenterStroke? _pending;
+    private IAnnotation? _pending;
     private Point _start;
     private bool _drawing;
     private bool _clickThrough;
@@ -44,9 +52,32 @@ public partial class PresenterWindow : Window
     private BoardKind _board;
     private PresenterToolbarWindow? _toolbar;
 
+    /// <summary>当前捕获指针的指针（Esc 取消笔画时要主动释放捕获）。</summary>
+    private IPointer? _activePointer;
+
+    /// <summary>撤销栈：跨屏共享（App 注入），单窗时私有。</summary>
+    private readonly PresenterHistory _history;
+
+    /// <summary>当前墨迹颜色/粗细（工具栏样式区选择，默认琥珀 6px）。</summary>
+    private Color _inkColor = DefaultInkColor;
+    private double _inkWidth = DefaultInkWidth;
+
+    /// <summary>XAML 运行时加载器只认无参构造（AVLN3001）；实际逻辑走带参构造。</summary>
     public PresenterWindow()
+        : this(null, null)
+    {
+    }
+
+    internal PresenterWindow(string? resumeHotkeyText, PresenterHistory? history = null)
     {
         InitializeComponent();
+
+        // 穿透后本窗口收不到鼠标，提示里写清楚「按什么键回来」；热键解绑时只引导工具栏
+        if (!string.IsNullOrWhiteSpace(resumeHotkeyText))
+            ThroughHintText.Text = $"穿透中：按 {resumeHotkeyText} 或点工具栏的「绘制」回来";
+
+        // 跨屏共享撤销栈：App 注入同一实例；单窗/测试不注入时自建私有
+        _history = history ?? new PresenterHistory();
 
         RequestedThemeVariant = ThemeVariant.Dark;
 
@@ -56,12 +87,6 @@ public partial class PresenterWindow : Window
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
         PointerExited += (_, _) => LaserDot.IsVisible = false;
-    }
-
-    private enum HistoryKind
-    {
-        Add,
-        Erase
     }
 
     /// <summary>铺满指定屏幕（含任务栏）；不传就用主屏。坐标按该屏的物理像素换算。</summary>
@@ -94,8 +119,16 @@ public partial class PresenterWindow : Window
         _toolbar.LaserToggled += (_, _) => ToggleLaser();
         _toolbar.ToolSelected += (_, tool) => SetTool(tool);
         _toolbar.CloseRequested += (_, _) => Close();
+        _toolbar.InkColorSelected += (_, color) => SetInkStyle(color, _inkWidth);
+        _toolbar.InkWidthSelected += (_, width) => SetInkStyle(_inkColor, width);
         _toolbar.Show();
         _toolbar.SetTool(_tool);
+        _toolbar.SetInkColor(_inkColor);
+        _toolbar.SetInkWidth(_inkWidth);
+        PositionToolbar();
+
+        // SizeToContent 首次量测完成后再校一次居中
+        _toolbar.LayoutUpdated += OnToolbarLayoutMeasured;
         PositionToolbar();
     }
 
@@ -148,11 +181,26 @@ public partial class PresenterWindow : Window
             return;
 
         var scale = _toolbar.RenderScaling > 0 ? _toolbar.RenderScaling : 1;
-        var width = (int)(_toolbar.Width * scale);
+
+        // SizeToContent 后 Width 属性是 NaN：用布局后的实际宽度
+        var widthDip = _toolbar.Bounds.Width > 0
+            ? _toolbar.Bounds.Width
+            : _toolbar.DesiredSize.Width;
+        var width = (int)(widthDip * scale);
         var left = Position.X + (int)((Bounds.Width * RenderScaling - width) / 2);
         var top = Position.Y + (int)(16 * scale);
 
         _toolbar.Position = new PixelPoint(left, top);
+    }
+
+    /// <summary>SizeToContent 的首次量测完成后再校一次居中（Show 时 Bounds 还没出来）。</summary>
+    private void OnToolbarLayoutMeasured(object? sender, EventArgs e)
+    {
+        if (_toolbar is not { Bounds.Width: > 0 })
+            return;
+
+        _toolbar.LayoutUpdated -= OnToolbarLayoutMeasured;
+        PositionToolbar();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -185,15 +233,26 @@ public partial class PresenterWindow : Window
             return;
         }
 
+        // 【修改点】模型统一：演示笔画 = 截图标注的 IAnnotation（一处定义、
+        // AnnotationPainter 一处渲染）。椭圆/直线由此免费获得。
         _pending = _tool switch
         {
-            PresenterTool.Rectangle => new RectStroke(new Rect(point, point), InkColor, InkWidth),
-            PresenterTool.Arrow => new ArrowStroke(point, point, InkColor, InkWidth),
-            _ => new PenStroke([point], InkColor, InkWidth)
+            PresenterTool.Rectangle => new ShapeAnnotation(
+                new Rect(point, point), _inkColor.ToUInt32(), _inkWidth, Ellipse: false),
+            PresenterTool.Ellipse => new ShapeAnnotation(
+                new Rect(point, point), _inkColor.ToUInt32(), _inkWidth, Ellipse: true),
+            PresenterTool.Arrow => new ArrowAnnotation(
+                point, point, _inkColor.ToUInt32(), _inkWidth),
+            PresenterTool.Line => new LineAnnotation(
+                point, point, _inkColor.ToUInt32(), _inkWidth),
+            PresenterTool.Marker => new PenAnnotation(
+                [point], _inkColor.ToUInt32(), MarkerWidth, MarkerOpacity),
+            _ => new PenAnnotation([point], _inkColor.ToUInt32(), _inkWidth)
         };
 
         InkLayer.SetPending(_pending);
         _drawing = true;
+        _activePointer = e.Pointer;
 
         e.Pointer.Capture(this);
         e.Handled = true;
@@ -207,6 +266,8 @@ public partial class PresenterWindow : Window
             Canvas.SetLeft(LaserDot, position.X - LaserDot.Width / 2);
             Canvas.SetTop(LaserDot, position.Y - LaserDot.Height / 2);
             LaserDot.IsVisible = true;
+            // 【修改点】渐隐尾迹（学 WinShun）：移动时喂点，不动时只留圆点
+            LaserTrail.AddPoint(position);
             e.Handled = true;
             return;
         }
@@ -225,9 +286,10 @@ public partial class PresenterWindow : Window
 
         _pending = _pending switch
         {
-            RectStroke rect => rect with { Bounds = Normalize(_start, point) },
-            ArrowStroke arrow => arrow with { End = point },
-            PenStroke pen => pen with { Points = [.. pen.Points, point] },
+            ShapeAnnotation shape => shape with { Rect = Normalize(_start, point) },
+            ArrowAnnotation arrow => arrow with { To = point },
+            LineAnnotation line => line with { To = point },
+            PenAnnotation pen => pen with { Points = [.. pen.Points, point] },
             _ => _pending
         };
 
@@ -243,13 +305,13 @@ public partial class PresenterWindow : Window
         if (_tool != PresenterTool.Eraser && _pending is { } stroke && IsMeaningful(stroke))
         {
             InkLayer.Add(stroke);
-            _undo.Push((HistoryKind.Add, stroke));
-            _redo.Clear();
+            _history.PushAdd(this, stroke);
         }
 
         InkLayer.SetPending(null);
         _pending = null;
         _drawing = false;
+        _activePointer = null;
 
         e.Pointer.Capture(null);
         e.Handled = true;
@@ -260,14 +322,16 @@ public partial class PresenterWindow : Window
         InkLayer.SetPending(null);
         _pending = null;
         _drawing = false;
+        _activePointer = null;
     }
 
-    /// <summary>单击产生的单点、零尺寸矩形没有意义，不记录。</summary>
-    private static bool IsMeaningful(PresenterStroke stroke) => stroke switch
+    /// <summary>单击产生的单点、零尺寸形状没有意义，不记录。</summary>
+    private static bool IsMeaningful(IAnnotation annotation) => annotation switch
     {
-        PenStroke pen => pen.Points.Count > 1,
-        RectStroke rect => rect.Bounds.Width > 2 && rect.Bounds.Height > 2,
-        ArrowStroke arrow => Distance(arrow.Start, arrow.End) > 2,
+        PenAnnotation pen => pen.Points.Count > 1,
+        ShapeAnnotation shape => shape.Rect.Width > 2 && shape.Rect.Height > 2,
+        ArrowAnnotation arrow => Distance(arrow.From, arrow.To) > 2,
+        LineAnnotation line => Distance(line.From, line.To) > 2,
         _ => true
     };
 
@@ -280,7 +344,7 @@ public partial class PresenterWindow : Window
     private static double Distance(Point a, Point b) =>
         Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
-    /// <summary>橡皮：删除指针下最上面的一条，并记进撤销栈。</summary>
+    /// <summary>橡皮：删除指针下最上面的一条，并记进撤销栈。命中规则与截图选中共享。</summary>
     private void EraseAt(Point point)
     {
         var strokes = InkLayer.Strokes;
@@ -289,51 +353,30 @@ public partial class PresenterWindow : Window
         {
             var stroke = strokes[index];
 
-            if (!stroke.HitTest(point, EraseTolerance))
+            if (!AnnotationHitTest.Hit(stroke, point))
                 continue;
 
             InkLayer.Remove(stroke);
-            _undo.Push((HistoryKind.Erase, stroke));
-            _redo.Clear();
+            _history.PushErase(this, stroke);
             return;
         }
     }
 
-    internal void Undo()
-    {
-        if (_undo.Count == 0)
-            return;
+    internal void Undo() => _history.Undo();
 
-        var (kind, stroke) = _undo.Pop();
+    internal void Redo() => _history.Redo();
 
-        if (kind == HistoryKind.Add)
-            InkLayer.Remove(stroke);
-        else
-            InkLayer.Add(stroke);
+    /// <summary>共享撤销栈的应用入口：从对应窗口的墨迹层删除一笔。</summary>
+    internal void RemoveStroke(IAnnotation annotation) => InkLayer.Remove(annotation);
 
-        _redo.Push((kind, stroke));
-    }
-
-    internal void Redo()
-    {
-        if (_redo.Count == 0)
-            return;
-
-        var (kind, stroke) = _redo.Pop();
-
-        if (kind == HistoryKind.Add)
-            InkLayer.Add(stroke);
-        else
-            InkLayer.Remove(stroke);
-
-        _undo.Push((kind, stroke));
-    }
+    /// <summary>共享撤销栈的应用入口：往对应窗口的墨迹层恢复一笔。</summary>
+    internal void AddStroke(IAnnotation annotation) => InkLayer.Add(annotation);
 
     internal void ClearInk()
     {
         InkLayer.Clear();
-        _undo.Clear();
-        _redo.Clear();
+        // 本屏条目不可恢复；其他屏的撤销能力不受影响（对齐原独立栈语义）
+        _history.RemoveOwner(this);
         _pending = null;
         _drawing = false;
     }
@@ -371,7 +414,76 @@ public partial class PresenterWindow : Window
     {
         _laser = !_laser;
         LaserDot.IsVisible = false;
+        LaserTrail.SetActive(_laser);
         _toolbar?.SetLaser(_laser);
+    }
+
+    /// <summary>
+    /// Esc 的阶梯回退（学 WinShun 的 backStep）：一次只退一层，永不直接退出、
+    /// 永不丢已画墨迹——误按 Esc 的代价从「全部丢弃」变成「退一步」。
+    /// 完整退出只能走热键 / 工具栏 ✕（WinShun 同款语义）。
+    ///
+    /// 阶梯：正在画 → 丢弃当前笔画；激光笔开 → 关激光；有底色 → 关板；
+    /// 透明绘制态 → 进穿透（穿透态收不到键盘，Esc 到此为止）。
+    /// </summary>
+    private void BackStep()
+    {
+        if (_drawing)
+        {
+            // 正在画的笔画收掉（不进墨迹、不进撤销栈）。
+            // 必须同时释放指针捕获：否则松手事件路由不到，后续点击会被吞一次。
+            InkLayer.SetPending(null);
+            _pending = null;
+            _drawing = false;
+            _activePointer?.Capture(null);
+            _activePointer = null;
+            return;
+        }
+
+        if (_laser)
+        {
+            ToggleLaser();
+            return;
+        }
+
+        if (_board != BoardKind.None)
+        {
+            SetBoard(BoardKind.None);
+            return;
+        }
+
+        if (!_clickThrough)
+            SetClickThrough(true);
+    }
+
+    /// <summary>当前墨迹颜色（测试断言用）。</summary>
+    internal Color InkColor => _inkColor;
+
+    /// <summary>当前墨迹粗细（测试断言用）。</summary>
+    internal double InkWidth => _inkWidth;
+
+    /// <summary>工具栏样式区选中后的落点：更新后续笔画的颜色/粗细。</summary>
+    internal void SetInkStyle(Color color, double width)
+    {
+        _inkColor = color;
+        _inkWidth = width;
+        _toolbar?.SetInkColor(color);
+        _toolbar?.SetInkWidth(width);
+    }
+
+    /// <summary>
+    /// 从隐藏复用前复位到「干净开始」：墨迹清空、板透明、非穿透、激光关、回画笔。
+    /// 演示墨迹是一次性的（对齐 WinShun：重开后无墨迹、不导出）。
+    /// </summary>
+    internal void ResetForReopen()
+    {
+        ClearInk();
+        SetBoard(BoardKind.None);
+        SetClickThrough(false);
+        _laser = false;
+        _toolbar?.SetLaser(false);
+        _tool = PresenterTool.Pen;
+        _toolbar?.SetTool(PresenterTool.Pen);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -380,7 +492,7 @@ public partial class PresenterWindow : Window
         {
             case Key.Escape:
                 e.Handled = true;
-                Close();
+                BackStep();
                 break;
 
             case Key.Delete:
@@ -426,6 +538,21 @@ public partial class PresenterWindow : Window
             case Key.D4:
                 e.Handled = true;
                 SetTool(PresenterTool.Eraser);
+                break;
+
+            case Key.D5:
+                e.Handled = true;
+                SetTool(PresenterTool.Marker);
+                break;
+
+            case Key.D6:
+                e.Handled = true;
+                SetTool(PresenterTool.Ellipse);
+                break;
+
+            case Key.D7:
+                e.Handled = true;
+                SetTool(PresenterTool.Line);
                 break;
 
             case Key.Z when e.KeyModifiers.HasFlag(KeyModifiers.Control):

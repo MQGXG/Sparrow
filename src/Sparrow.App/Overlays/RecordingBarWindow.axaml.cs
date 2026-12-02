@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -13,13 +12,13 @@ using Sparrow.App.Services.Capture;
 namespace Sparrow.App.Overlays;
 
 /// <summary>
-/// 屏幕录制控制条（参考 Snow-shot 的录屏工具条布局）：
-/// 拖拽把手、红点停止、暂停/继续、计时、麦克风/系统声（本版占位）、
-/// 打开目录、取消、保存。
+/// 屏幕录制控制条（参考 Snow-shot 的录屏工具条布局）。
 ///
-/// 录制会话本身在宿主后台线程跑，这里只做状态展示与控制。
+/// UI 在共享的 <see cref="RecordingBarControl"/>（区域录制的内嵌行同款）；
+/// 窗口骨架（无边框/置顶/不抢焦点/捕获排除）在基类 <see cref="FloatingToolWindow"/>；
+/// 本窗口只负责会话交互：停止/暂停/取消/落盘回调、计时、Esc、定位。
 /// </summary>
-public partial class RecordingBarWindow : Window
+public partial class RecordingBarWindow : FloatingToolWindow
 {
     private readonly RecordingSession? _session;
     private readonly PixelRect? _region;
@@ -29,6 +28,9 @@ public partial class RecordingBarWindow : Window
 
     /// <summary>结束时回调：成功给文件路径（取消/失败为 null），第二个参数是是否已复制到剪贴板。</summary>
     public event Action<string?, bool>? Finished;
+
+    /// <summary>控制条只给用户看，不进录屏（基类在打开时统一排除）。</summary>
+    protected override bool ExcludeFromCaptureOnOpen => true;
 
     /// <summary>XAML 设计器需要无参构造。</summary>
     public RecordingBarWindow() : this(null, null)
@@ -45,20 +47,29 @@ public partial class RecordingBarWindow : Window
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _timer.Tick += (_, _) => UpdateElapsed();
 
+        // 控件事件 → 会话交互（强类型接线，漏接编译不过）
+        Bar.StopRequested += (_, _) => _ = StopAndFinishAsync();
+        Bar.SaveRequested += (_, _) => _ = StopAndFinishAsync();
+        Bar.PauseToggleRequested += (_, _) => TogglePause();
+        Bar.CopyRequested += (_, _) => CopyAndFinish();
+        Bar.OpenFolderRequested += (_, _) => OpenOutputFolder();
+        Bar.CancelRequested += (_, _) => CancelRecording();
+        Bar.DragHandlePressed += (_, e) =>
+        {
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                BeginMoveDrag(e);
+        };
+
         if (_session is not null)
         {
             _session.StateChanged += OnStateChanged;
 
-            MicrophoneGlyph.Opacity = _session.HasMicrophone ? 1 : 0.3;
-            SystemAudioGlyph.Opacity = _session.HasSystemAudio ? 1 : 0.3;
+            Bar.SetAudio(_session.HasMicrophone, _session.HasSystemAudio);
         }
 
         Opened += (_, _) =>
         {
-            // 控制条属于录制工具本身：屏幕上可见，但保存的视频里不出现。
-            // 调试外观时设 SPARROW_RECORD_BAR_CAPTURE=1 可以取消排除，便于屏幕截图。
-            if (Environment.GetEnvironmentVariable("SPARROW_RECORD_BAR_CAPTURE") != "1")
-                WindowCaptureExclusion.Exclude(this);
+            // 捕获排除在基类（SPARROW_TOOL_CAPTURE=1 可取消，便于截图调试）
             PlaceNearRegion();
             UpdateElapsed();
             _timer.Start();
@@ -70,7 +81,7 @@ public partial class RecordingBarWindow : Window
                 return;
 
             e.Handled = true;
-            OnCancelClick(this, new RoutedEventArgs());
+            CancelRecording();
         };
 
         Closed += (_, _) =>
@@ -123,7 +134,7 @@ public partial class RecordingBarWindow : Window
         // 全屏录制：贴主屏底部居中
         Position = new PixelPoint(
             bounds.X + Math.Max(0, (bounds.Width - width) / 2),
-            bounds.Y + Math.Max(0, bounds.Height - height - (int)(72 * scale)));
+            bounds.Y + Math.Max(0, (bounds.Height - height - (int)(72 * scale))));
     }
 
     private void UpdateElapsed()
@@ -131,7 +142,7 @@ public partial class RecordingBarWindow : Window
         if (_session is null)
             return;
 
-        ElapsedText.Text = _session.Elapsed.ToString(@"hh\:mm\:ss");
+        Bar.SetElapsed(_session.Elapsed.ToString(@"hh\:mm\:ss"));
     }
 
     private void OnStateChanged(RecordingState state, string? error)
@@ -141,21 +152,15 @@ public partial class RecordingBarWindow : Window
             switch (state)
             {
                 case RecordingState.Recording:
-                    PauseGlyph.IsVisible = true;
-                    ResumeGlyph.IsVisible = false;
-                    PauseButton.IsEnabled = true;
-                    RecordButton.IsEnabled = true;
+                    Bar.SetPaused(false);
                     break;
 
                 case RecordingState.Paused:
-                    PauseGlyph.IsVisible = false;
-                    ResumeGlyph.IsVisible = true;
-                    PauseButton.IsEnabled = true;
+                    Bar.SetPaused(true);
                     break;
 
                 case RecordingState.Stopping:
-                    PauseButton.IsEnabled = false;
-                    RecordButton.IsEnabled = false;
+                    Bar.SetStopping();
                     break;
 
                 case RecordingState.Completed:
@@ -183,11 +188,8 @@ public partial class RecordingBarWindow : Window
         Close();
     }
 
-    private async void OnStopClick(object? sender, RoutedEventArgs e) =>
-        await StopAndFinishAsync();
-
     /// <summary>停止 → 保存 → 把录屏文件放进剪贴板（对齐 Snow-shot 的 Copy recording）。</summary>
-    private void OnCopyClick(object? sender, RoutedEventArgs e)
+    private void CopyAndFinish()
     {
         if (_session is null || _closed)
             return;
@@ -210,17 +212,13 @@ public partial class RecordingBarWindow : Window
         if (_session is null || _closed)
             return;
 
-        RecordButton.IsEnabled = false;
-        PauseButton.IsEnabled = false;
+        Bar.SetStopping();
 
         var path = await _session.StopAsync();
         FinishWith(path);
     }
 
-    private void OnSaveClick(object? sender, RoutedEventArgs e) =>
-        OnStopClick(sender, e);
-
-    private void OnPauseClick(object? sender, RoutedEventArgs e)
+    private void TogglePause()
     {
         if (_session is null)
             return;
@@ -231,13 +229,13 @@ public partial class RecordingBarWindow : Window
             _session.Resume();
     }
 
-    private void OnCancelClick(object? sender, RoutedEventArgs e)
+    private void CancelRecording()
     {
         _session?.Abandon();
         FinishWith(null);
     }
 
-    private void OnOpenFolderClick(object? sender, RoutedEventArgs e)
+    private void OpenOutputFolder()
     {
         var directory = Path.GetDirectoryName(_session?.OutputPath);
 
@@ -245,11 +243,5 @@ public partial class RecordingBarWindow : Window
             return;
 
         ShellOpen.Folder(directory);
-    }
-
-    private void OnDragHandle(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            BeginMoveDrag(e);
     }
 }
