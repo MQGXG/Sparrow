@@ -1,0 +1,106 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    ============================================================
+    工具条按钮的共享外观：截图工具条 + 演示白板工具栏共用。
+    这些样式原来只挂在 CaptureWindow 的 Window.Styles 上，
+    演示工具栏是独立窗口，拿不到 → Path 没有 Stroke（图标看不见）、
+    按钮没有 32×32 尺寸。提到 App 级后两个宿主同源。
+    截图专属零件（选区输入框、属性栏、主操作按钮等）仍在
+    CaptureToolbar.axaml，由截图窗口局部引用。
+    ============================================================
+  -->
+
+  <!--
+    tooltip 延迟拉长：默认 400ms 太短，点按钮 / 展开弹层时 tooltip 会弹出来挡住点击。
+    展开工具组时还会额外把触发按钮的 tooltip 临时摘掉（见 ShowToolGroupPopover）。
+  -->
+  <Style Selector="Button">
+    <Setter Property="ToolTip.ShowDelay" Value="1400" />
+  </Style>
+  <Style Selector="ToggleButton">
+    <Setter Property="ToolTip.ShowDelay" Value="1400" />
+  </Style>
+
+  <!-- 标注工具按钮：选中时琥珀描边 + 淡琥珀底；32×32 图标按钮（参考 snow-shot 的 kButtonSize） -->
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Button.tool.selected">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <!-- 选中态实心：Fluent 的 pointerover 会把背景刷回浅灰，这里压住 -->
+  <Style Selector="Button.tool.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+  </Style>
+
+  <!-- 键盘焦点：白色描边，和琥珀选中态区分 -->
+  <Style Selector="Button.tool:focus-visible">
+    <Setter Property="BorderBrush" Value="#FFFFFFFF" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+
+  <!-- 不可用的动作（比如没有可重做的）不抢注意力：只淡出，不再画底色 -->
+  <Style Selector="Button.tool:disabled">
+    <Setter Property="Opacity" Value="0.3" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+
+  <!--
+    图标 20：参考实现是 24/32（75%），Sparrow 原来 18/32（56%），视觉上偏空。
+    线宽基准 1.2 = 1.5 × 16/20：几何自然宽度 16 栅格缩到 20px 时正好 1.5px。
+    其余图标在各自 Path 上写了 StrokeThickness = 1.5 × 自然宽度 / 20，
+    渲染出来的线宽仍然统一是 1.5px。改了几何要重新量自然宽度并同步这个值。
+  -->
+  <Style Selector="Button.tool Path">
+    <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="StrokeThickness" Value="1.2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+  </Style>
+  <Style Selector="Button.tool.selected Path">
+    <Setter Property="Stroke" Value="{DynamicResource AccentOnBrush}" />
+  </Style>
+
+  <!-- 颜色色块：小圆点，选中加琥珀描边 -->
+  <Style Selector="Button.swatch">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#66000000" />
+  </Style>
+  <Style Selector="Button.swatch.selected">
+    <Setter Property="BorderBrush" Value="#FFFFFFFF" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.swatch:focus-visible">
+    <Setter Property="BorderBrush" Value="#FFFFFFFF" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- 工具条组间分隔线 -->
+  <Style Selector="Border.tool-separator">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

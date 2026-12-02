@@ -116,6 +116,14 @@ Sparrow/
 独立窗口共用一份；各宿主只保留自己的会话交互与收尾。分层的参照是 snow-shot 的
 `ScreenshotFloatingToolPaletteWindow`（窗口基类）+ `ScreenshotToolPalette`（控件集）。
 
+工具按钮的外观（32×32、图标描边、选中态、色块、分隔线）在 App 级
+`Styles/ToolPalette.axaml`，截图工具条与演示工具栏（独立窗口）共用一份；
+主题颜色 token 在 `Styles/Tokens.axaml`（唯一颜色来源，测试宿主合并同一份）。
+两个坑记在这里：① 独立窗口拿不到 `CaptureWindow` 的局部样式，共享外观必须挂
+App 级，否则图标 `Path` 没有 `Stroke`——有几何但画不出来；② `SizeToContent`
+窗口的 `Width`/`Height` 是 `NaN`，输入区域换算必须用客户区实际尺寸，否则
+`SetWindowRgn` 会得到空区域，整个窗口鼠标穿透（看得见、点不到）。
+
 **标注共享渲染层**（`Views/Rendering/`）：模型（`IAnnotation` record 族）、几何
 （`AnnotationGeometry`）、位图合成（`AnnotationRenderer`，导出用）、**实时自绘**
 （`AnnotationPainter`：IAnnotation → DrawingContext）与命中（`AnnotationHitTest`）

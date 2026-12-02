@@ -12,25 +12,20 @@ namespace Sparrow.App.Views.Presenter;
 /// 收不到鼠标；如果工具栏也画在里面，穿透后就再也点不到「退出」。
 /// 独立窗口保持可点，是穿透模式唯一可靠的出口。
 ///
-/// 窗口骨架（不抢焦点 / 输入区域裁剪）在基类 <see cref="FloatingToolWindow"/>：
-/// 窗口按内容自适应大小（SizeToContent），命中区域跟随可见面板，
-/// 空白不挡下层程序的点击（对应 snow-shot 的 inputRects + setMask）。
+/// 窗口骨架（不抢焦点）在基类 <see cref="FloatingToolWindow"/>。窗口用
+/// <c>SizeToContent</c> 紧贴面板，没有需要裁掉的空白，因此不开输入区域裁剪
+/// （开了反而会因为 SizeToContent 的 Width/Height 是 NaN 算出空区域，
+/// 把整条工具栏变成鼠标穿透）。
 /// </summary>
 public partial class PresenterToolbarWindow : FloatingToolWindow
 {
     private const double InactiveOpacity = 0.55;
-
-    /// <summary>窗口比内容大时空白必须裁掉命中，否则挡住下层程序的点击。</summary>
-    protected override bool UseHitRegion => true;
 
     public PresenterToolbarWindow()
     {
         InitializeComponent();
         RequestedThemeVariant = ThemeVariant.Dark;
         SetTool(PresenterTool.Pen);
-
-        // 只有可见面板参与命中：面板在窗口里水平居中，两侧空白不挡点击
-        HitRegionControls = [Panel];
     }
 
     public event EventHandler? ClearRequested;

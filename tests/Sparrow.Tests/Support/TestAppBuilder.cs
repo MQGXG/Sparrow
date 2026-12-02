@@ -34,6 +34,23 @@ public sealed class TestApplication : Application
     public override void Initialize()
     {
         Styles.Add(new FluentTheme());
+
+        // 与生产 App.axaml 同序：主题 token → 工具条按钮外观。
+        // ToolPalette 必须加载：演示工具栏是独立窗口，图标 Stroke / 按钮尺寸
+        // 都来自这份共享样式，不加载的话「图标看不见」这类回归测不出来。
+        Styles.Add(new StyleInclude(new Uri("avares://Sparrow.Tests/"))
+        {
+            Source = new Uri("avares://Sparrow.App/Styles/Theme.axaml")
+        });
+        Styles.Add(new StyleInclude(new Uri("avares://Sparrow.Tests/"))
+        {
+            Source = new Uri("avares://Sparrow.App/Styles/ToolPalette.axaml")
+        });
+
+        Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://Sparrow.Tests/"))
+        {
+            Source = new Uri("avares://Sparrow.App/Styles/Tokens.axaml")
+        });
         Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://Sparrow.Tests/"))
         {
             Source = new Uri("avares://Sparrow.App/Styles/Icons.axaml")

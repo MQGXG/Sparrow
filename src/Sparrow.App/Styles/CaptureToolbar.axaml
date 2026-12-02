@@ -1,75 +1,9 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-      tooltip 延迟拉长：默认 400ms 太短，点按钮 / 展开弹层时 tooltip 会弹出来挡住点击。
-      展开工具组时还会额外把触发按钮的 tooltip 临时摘掉（见 ShowToolGroupPopover）。
-    -->
-    <Style Selector="Button">
-      <Setter Property="ToolTip.ShowDelay" Value="1400" />
-    </Style>
-    <Style Selector="ToggleButton">
-      <Setter Property="ToolTip.ShowDelay" Value="1400" />
-    </Style>
-
-    <!-- 标注工具按钮：选中时琥珀描边 + 淡琥珀底 -->
-    <Style Selector="Button.tool">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.tool.selected">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-    </Style>
-    <!-- 选中态实心：Fluent 的 pointerover 会把背景刷回浅灰，这里压住 -->
-    <Style Selector="Button.tool.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-    </Style>
-
-    <!-- 键盘焦点：白色描边，和琥珀选中态区分 -->
-    <Style Selector="Button.tool:focus-visible">
-      <Setter Property="BorderBrush" Value="#FFFFFFFF" />
-      <Setter Property="BorderThickness" Value="1.5" />
-    </Style>
-    <Style Selector="Button.swatch:focus-visible">
-      <Setter Property="BorderBrush" Value="#FFFFFFFF" />
-      <Setter Property="BorderThickness" Value="2" />
-    </Style>
+    <!-- 键盘焦点（属性栏按钮）：白色描边 -->
     <Style Selector="Button.prop:focus-visible">
       <Setter Property="BorderBrush" Value="#FFFFFFFF" />
-    </Style>
-
-    <!-- 颜色色块：小圆点，选中加琥珀描边 -->
-    <Style Selector="Button.swatch">
-      <Setter Property="Width" Value="18" />
-      <Setter Property="Height" Value="18" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="0" />
-      <Setter Property="CornerRadius" Value="9" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="#66000000" />
-    </Style>
-    <Style Selector="Button.swatch.selected">
-      <Setter Property="BorderBrush" Value="#FFFFFFFF" />
-      <Setter Property="BorderThickness" Value="2" />
-    </Style>
-
-    <!-- 工具栏按钮：32×32 图标按钮，参考 snow-shot 的 kButtonSize -->
-    <Style Selector="Button.tool">
-      <Setter Property="Width" Value="32" />
-      <Setter Property="Height" Value="32" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="0" />
-      <Setter Property="CornerRadius" Value="6" />
-    </Style>
-
-    <!-- 不可用的动作（比如没有可重做的）不抢注意力：只淡出，不再画底色 -->
-    <Style Selector="Button.tool:disabled">
-      <Setter Property="Opacity" Value="0.3" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
     <!-- 选区工具条的输入框：无边框，悬停/获焦时才亮底，看起来像可编辑的读数 -->
@@ -189,25 +123,6 @@
       <Setter Property="Width" Value="26" />
       <Setter Property="Height" Value="26" />
     </Style>
-    <!--
-      图标 20：参考实现是 24/32（75%），Sparrow 原来 18/32（56%），视觉上偏空。
-      线宽基准 1.2 = 1.5 × 16/20：几何自然宽度 16 栅格缩到 20px 时正好 1.5px。
-      其余图标在各自 Path 上写了 StrokeThickness = 1.5 × 自然宽度 / 20，
-      渲染出来的线宽仍然统一是 1.5px。改了几何要重新量自然宽度并同步这个值。
-    -->
-    <Style Selector="Button.tool Path">
-      <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
-      <Setter Property="StrokeThickness" Value="1.2" />
-      <Setter Property="StrokeLineCap" Value="Round" />
-      <Setter Property="StrokeJoin" Value="Round" />
-      <Setter Property="Stretch" Value="Uniform" />
-      <Setter Property="Width" Value="20" />
-      <Setter Property="Height" Value="20" />
-    </Style>
-    <Style Selector="Button.tool.selected Path">
-      <Setter Property="Stroke" Value="{DynamicResource AccentOnBrush}" />
-    </Style>
-
     <!-- 线宽按钮：三个大小不一的实心圆点，比数字更直观 -->
     <Style Selector="Button.tool Ellipse">
       <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
@@ -254,14 +169,6 @@
       <Setter Property="Padding" Value="4" />
       <Setter Property="BoxShadow" Value="0 8 20 0 #99000000" />
     </Style>
-    <Style Selector="Border.tool-separator">
-      <Setter Property="Width" Value="1" />
-      <Setter Property="Height" Value="16" />
-      <Setter Property="Margin" Value="4,0" />
-      <Setter Property="Background" Value="{DynamicResource LineStrongBrush}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
     <!-- 浮层卡片：主工具条和属性栏各一张，参考 LumaShot 的两段式布局 -->
     <Style Selector="Border.capture-bar">
       <Setter Property="Background" Value="{DynamicResource OverlayBrush}" />

@@ -36,6 +36,9 @@ public abstract class FloatingToolWindow : Window
     /// </summary>
     protected virtual bool UseHitRegion => false;
 
+    /// <summary>测试用：当前宿主是否启用了输入区域裁剪。</summary>
+    internal bool HitRegionEnabled => UseHitRegion;
+
     /// <summary>参与命中区域计算的控件：子类在内容初始化后填充。</summary>
     protected IReadOnlyList<Control> HitRegionControls { get; set; } = [];
 
@@ -151,12 +154,28 @@ public abstract class FloatingToolWindow : Window
     /// <summary>DIP → 窗口物理像素，越界钳制到窗口内。</summary>
     private PixelRect ToWindowPixels(Rect rect)
     {
-        if (double.IsNaN(Width) || double.IsNaN(Height) || Width <= 0 || Height <= 0)
+        // SizeToContent 的窗口 Width/Height 属性是 NaN（实际尺寸在布局结果里），
+        // 必须用客户区尺寸，否则命中区域会被算成空矩形 → SetWindowRgn 让整个
+        // 窗口鼠标穿透（画面仍在，但点不到任何控件）。
+        var size = ClientSize;
+
+        if (size.Width <= 0 || size.Height <= 0)
+            size = new Size(Bounds.Width, Bounds.Height);
+
+        return MapToPixels(rect, size, RegionScale);
+    }
+
+    /// <summary>
+    /// DIP → 物理像素的纯换算。尺寸由调用方给（客户区），
+    /// 避免踩到 SizeToContent 窗口 Width/Height 为 NaN 的坑。
+    /// </summary>
+    internal static PixelRect MapToPixels(Rect rect, Size size, double scale)
+    {
+        if (size.Width <= 0 || size.Height <= 0)
             return default;
 
-        var scale = RegionScale;
-        var maxRight = (int)Math.Ceiling(Width * scale);
-        var maxBottom = (int)Math.Ceiling(Height * scale);
+        var maxRight = (int)Math.Ceiling(size.Width * scale);
+        var maxBottom = (int)Math.Ceiling(size.Height * scale);
 
         var left = Math.Clamp((int)Math.Floor(rect.X * scale), 0, maxRight);
         var top = Math.Clamp((int)Math.Floor(rect.Y * scale), 0, maxBottom);

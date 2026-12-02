@@ -349,7 +349,38 @@ public sealed class PresenterWindowTests
         toolbar.FindControl<Button>("CloseButton")!.Content.ShouldBeOfType<Avalonia.Controls.Shapes.Path>()
             .Data.ShouldNotBeNull();
 
+        // 【回归】只有 Data 不够：Stroke 来自共享样式 ToolPalette，
+        // 样式没挂上时 Path 有几何但画不出来（真机「图标看不见」）。
+        var pen = toolbar.FindControl<Button>("PenToolButton")!;
+        pen.Width.ShouldBe(32, "工具按钮尺寸来自共享样式");
+        var penPath = pen.Content.ShouldBeOfType<Avalonia.Controls.Shapes.Path>();
+        penPath.Stroke.ShouldNotBeNull("图标描边来自共享样式");
+        penPath.Width.ShouldBe(20, "图标尺寸来自共享样式");
+
         toolbar.Close();
+    }
+
+    [AvaloniaFact]
+    public void 演示工具栏_不做输入区域裁剪()
+    {
+        // SizeToContent 窗口的 Width/Height 是 NaN：一旦开启命中区域裁剪，
+        // 换算出的区域为空，整个工具栏变成鼠标穿透（真机点不动按钮）。
+        var toolbar = new PresenterToolbarWindow();
+
+        toolbar.HitRegionEnabled.ShouldBeFalse();
+
+        toolbar.Close();
+    }
+
+    [Fact]
+    public void 命中区域换算_用客户区实际尺寸()
+    {
+        // 尺寸来源必须是客户区实际尺寸（SizeToContent 后 Width 属性是 NaN）。
+        var region = Sparrow.App.Overlays.FloatingToolWindow.MapToPixels(
+            new Rect(0, 0, 120, 36), new Size(120, 36), 1);
+
+        region.Width.ShouldBe(120);
+        region.Height.ShouldBe(36);
     }
 
     [AvaloniaFact]
