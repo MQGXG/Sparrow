@@ -635,7 +635,7 @@ dotnet-gcdump collect -p <pid>
 |---|---|
 | `IdleTrimPolicy.cs` | 纯判断：什么时候值得裁（可单测） |
 | `MemoryProbe.cs` | 唯一碰 Win32 的地方：读工作集 / 系统内存占用，`GC.Collect` + `SetProcessWorkingSetSize` |
-| `IdleMemoryTrimmer.cs` | 5 秒一次的状态机：计时、冷却、日志 |
+| `IdleMemoryTrimmer.cs` | 可变间隔的状态机：有窗口时 5 秒一次；安静后睡到「满 20 秒」或「冷却结束」，其余时候 30 秒 |
 
 条件（缺一不裁）：
 
@@ -663,3 +663,18 @@ dotnet-gcdump collect -p <pid>
 
 完整测量方法、日志证据与未验证项见
 [docs/validation/2026-11-30-idle-memory-trim](validation/2026-11-30-idle-memory-trim/README.md)。
+
+### 后台定时器与录制节拍（2026-12-03）
+
+这一轮只动「后台怎么等」，不改变任何功能结果：
+
+- **空闲裁剪不再固定 5 秒。** 有窗口可见时 5 秒一次；安静后睡到「满 20 秒」或
+  「冷却结束」那一刻；连续无事可做时退到 30 秒。空闲稳态从 12 次/分钟降到 2 次/分钟
+  （按代码推算，未做实测对照）。
+- **OCR worker 保活看内存。** 系统内存 < 70% 仍保留 60 秒；70–84% 缩到 15 秒；
+  ≥ 85% 缩到 5 秒。内存充足时连续识别的手感不变。
+- **录制不再抬高全系统定时器精度。** 原来 `timeBeginPeriod(1)` + `Thread.Sleep(1)`
+  约 1000 次唤醒/秒；现在用 `CREATE_WAITABLE_TIMER_HIGH_RESOLUTION` 按帧到期时间等待，
+  单片不超过 50ms，帧间隔每片重算。老系统上仍回退到原来的做法。
+
+验证记录：[docs/validation/2026-12-03-background-cost](validation/2026-12-03-background-cost/README.md)。

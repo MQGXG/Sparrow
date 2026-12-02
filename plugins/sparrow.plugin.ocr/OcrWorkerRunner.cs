@@ -90,6 +90,18 @@ public sealed class ProcessOcrWorkerRunner : IOcrWorkerRunner
         if (!process.Start())
             throw new InvalidOperationException("无法启动 OCR worker");
 
+        // 识别是用户主动等待的任务，但不必和前台抢资源：
+        // 机器闲着时优先级不起作用；忙的时候让桌面/录制先拿到 CPU，
+        // 代价只是 OCR 本身慢一点，不会改变识别结果。
+        try
+        {
+            process.PriorityClass = ProcessPriorityClass.BelowNormal;
+        }
+        catch (Exception)
+        {
+            // 权限不足或进程刚退出：设置失败不影响识别。
+        }
+
         // stderr 必须持续读走，否则管道写满会让 worker 卡死。
         // 不挂调用方的取消令牌：会话可能被热池保留到下一次识别，
         // 提前取消会让 stderr 管道失去读者。

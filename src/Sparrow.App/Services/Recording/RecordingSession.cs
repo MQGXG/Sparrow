@@ -1,6 +1,5 @@
 using Avalonia;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
 using Sparrow.App.Services.Capture;
 using Sparrow.App.Services.IO;
@@ -398,12 +397,14 @@ internal sealed class RecordingSession : IDisposable
         return new PixelRect(left - region.X, top - region.Y, right - left, bottom - top);
     }
 
-    /// <summary>把系统定时器精度提到 1ms，否则 Sleep(1) 实际约 15ms，60fps 以上会掉帧。</summary>
-    [DllImport("winmm.dll")]
-    private static extern uint timeBeginPeriod(uint period);
+    /// <summary>
+    /// 单次等待上限：停止/暂停请求最多这么久就会被循环看到。
+    /// 每片都按「距离下一帧还有多久」重新计算，所以不会累积漂移。
+    /// </summary>
+    private static readonly TimeSpan MaxWaitSlice = TimeSpan.FromMilliseconds(50);
 
-    [DllImport("winmm.dll")]
-    private static extern uint timeEndPeriod(uint period);
+    /// <summary>还没收到第一帧时的轮询间隔。</summary>
+    private static readonly TimeSpan FirstFramePoll = TimeSpan.FromMilliseconds(5);
 
     /// <summary>按像素数限制可稳定编码的帧率；超了只会丢帧并压缩视频时长。</summary>
     private static int MaxFramesPerSecond(int width, int height)
@@ -422,7 +423,9 @@ internal sealed class RecordingSession : IDisposable
 
     private void Run()
     {
-        timeBeginPeriod(1);
+        // 高精度等待只作用于录制线程，不再把全系统定时器精度提到 1ms。
+        using var pacer = new FramePacer();
+
         _clock.Start();
         SetState(RecordingState.Recording, null);
 
@@ -507,7 +510,15 @@ internal sealed class RecordingSession : IDisposable
                 }
                 else
                 {
-                    Thread.Sleep(1);
+                    // 等到下一帧到期；没有首帧时短睡轮询，别空转。
+                    var remaining = lastPixels is null
+                        ? FirstFramePoll
+                        : nextDue - _clock.Elapsed;
+
+                    if (remaining > MaxWaitSlice)
+                        remaining = MaxWaitSlice;
+
+                    pacer.Wait(remaining);
                 }
             }
 
@@ -535,8 +546,6 @@ internal sealed class RecordingSession : IDisposable
         }
         finally
         {
-            timeEndPeriod(1);
-
             try
             {
                 _wav?.Complete();

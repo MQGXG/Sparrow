@@ -99,6 +99,52 @@ public sealed class IdleMemoryTrimmerTests
         bench.Trims.ShouldBe(0);
     }
 
+    [Fact]
+    public void 有窗口可见时保持五秒轮询()
+    {
+        var bench = new Bench { Visible = true };
+
+        bench.Trimmer.NextCheckDelay().ShouldBe(IdleMemoryTrimmer.TickInterval);
+    }
+
+    [Fact]
+    public void 还没安静满二十秒时最多五秒()
+    {
+        var bench = new Bench();
+
+        bench.Trimmer.Step(); // 开始计时
+        bench.Now = bench.Now.AddSeconds(3);
+        bench.Trimmer.NextCheckDelay().ShouldBe(IdleMemoryTrimmer.TickInterval);
+
+        bench.Now = bench.Now.AddSeconds(16); // 距安静开始 19 秒
+        bench.Trimmer.NextCheckDelay().ShouldBe(TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public void 裁过之后睡到冷却结束但不超过三十秒()
+    {
+        var bench = new Bench();
+
+        bench.Trimmer.Step();
+        bench.Now = bench.Now.AddSeconds(21);
+        bench.Trimmer.Step().ShouldBeTrue();
+
+        bench.Trimmer.NextCheckDelay().ShouldBe(IdleMemoryTrimmer.MaxTickInterval);
+    }
+
+    [Fact]
+    public void 冷却结束后退到三十秒()
+    {
+        var bench = new Bench();
+
+        bench.Trimmer.Step();
+        bench.Now = bench.Now.AddSeconds(21);
+        bench.Trimmer.Step().ShouldBeTrue();
+
+        bench.Now = bench.Now.AddSeconds(61);
+        bench.Trimmer.NextCheckDelay().ShouldBe(IdleMemoryTrimmer.MaxTickInterval);
+    }
+
     /// <summary>可控的时钟与探测值，避免测试依赖真实时间和真实内存。</summary>
     private sealed class Bench
     {

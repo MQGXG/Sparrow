@@ -2,7 +2,8 @@ namespace Sparrow.Plugin.Ocr;
 
 /// <summary>
 /// OCR worker 热池：一次识别结束后把进程停一会儿，下一次同语言/同模式的识别直接复用，
-/// 省掉 1–3 秒的模型初始化。空闲超过 <see cref="DefaultIdleTimeout"/> 自动退出。
+/// 省掉 1–3 秒的模型初始化。空闲超过 <see cref="DefaultIdleTimeout"/> 自动退出；
+/// 系统内存紧张时会提前退出（见 <c>EffectiveIdleTimeout</c>），不为了省一次初始化继续占着几百 MB。
 ///
 /// 只保留一个热会话：不同语言/模式会替换旧的，内存上界等于一个 worker。
 /// 用户可在 OCR 参数里把「复用 worker」关掉，退回每次用完立即退出。
@@ -111,8 +112,26 @@ internal sealed class WarmWorkerPool : IAsyncDisposable
         _idleTimer = new Timer(
             static state => _ = ((WarmWorkerPool)state!).KillIdleAsync(),
             this,
-            timeout,
+            EffectiveIdleTimeout(timeout),
             Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>
+    /// 系统内存紧张时提前结束保活：worker 带着模型有几百 MB，
+    /// 这时候多留一分钟不值得。内存充足时仍按原超时复用，连续识别的手感不变。
+    /// </summary>
+    private static TimeSpan EffectiveIdleTimeout(TimeSpan configured)
+    {
+        var load = SystemMemory.LoadPercent();
+
+        var cap = load switch
+        {
+            >= 85 => TimeSpan.FromSeconds(5),
+            >= 70 => TimeSpan.FromSeconds(15),
+            _ => configured
+        };
+
+        return cap < configured ? cap : configured;
     }
 
     private void StopIdleTimer()

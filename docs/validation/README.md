@@ -65,6 +65,8 @@ docs/validation/<YYYY-MM-DD>-<任务名>/
   静态审查 + 修复记录，含每条问题的量化代价、复测脚本、仍待真机复测的项。
 - [2026-11-30-idle-memory-trim](2026-11-30-idle-memory-trim/README.md)：
   托盘空闲工作集 134 MB → 16 MB 的实测表、日志证据与未验证项。
+- [2026-12-03-background-cost](2026-12-03-background-cost/README.md)：
+  空闲裁剪间隔、OCR 保活、录制节拍的改动与 3 秒录制自检结果，明确标注没有前后对比基线。
 - [2026-12-01-formula-recognition](2026-12-01-formula-recognition/README.md)：
   新功能的识别率、耗时、渲染支持矩阵，以及明确列出的未验证项。
 - [2026-12-01-presenter-whiteboard](2026-12-01-presenter-whiteboard/README.md)：
