@@ -96,6 +96,9 @@ public partial class WorkspaceViewModel
                 // 结果被截断之类的宿主提示，先挂到界面，再按载荷类型渲染
                 ResultNotice = result.Notice;
 
+                // 只有公式结果需要「复制格式」；其余类型在下面分支里不会再改回来
+                IsFormulaResult = false;
+
                 switch (result.Payload)
                 {
                     case SvgPayload svgPayload:
@@ -120,7 +123,9 @@ public partial class WorkspaceViewModel
                         return;
 
                     case FormulaPayload formulaPayload:
-                        // 公式结果先按纯文本展示（LaTeX 可复制）；渲染窗口在截图侧单独接。
+                        // 公式结果按纯文本展示（LaTeX），结果区额外给「复制格式」；
+                        // 渲染窗口在截图侧单独接。
+                        IsFormulaResult = true;
                         ShowTextResult(entry, context, formulaPayload.Latex, elapsed);
                         return;
 

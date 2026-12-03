@@ -267,6 +267,71 @@ public sealed class WorkspaceViewModelTests
         viewModel.IsWallVisible.ShouldBeTrue();
     }
 
+    /// <summary>公式结果：结果区给出复制格式，默认 LaTeX 原样复制。</summary>
+    [Fact]
+    public async Task 公式结果按选中格式复制()
+    {
+        using var root = new TempPluginRoot();
+        using var catalog = new ToolCatalog(root.Path, new NullLog(), new AppSettings());
+        var clipboard = new FakeClipboard();
+        var viewModel = Create(catalog, new FakeHistory(), clipboard: clipboard);
+
+        viewModel.OpenTool(CreatePayloadTool(root.Path, new FormulaPayload(@"\frac{a}{b}", 0.9f)));
+        await viewModel.ExecuteAsync();
+
+        viewModel.IsFormulaResult.ShouldBeTrue();
+
+        // 默认 LaTeX：原样写出
+        viewModel.CopyResult();
+        clipboard.Text.ShouldBe(@"\frac{a}{b}");
+
+        // Word：转成 MathML
+        viewModel.FormulaCopyFormatIndex = (int)FormulaCopyFormat.Word;
+        viewModel.CopyResult();
+        clipboard.Text.ShouldNotBeNull();
+        clipboard.Text!.ShouldStartWith("<math");
+        viewModel.ResultNotice.ShouldBeNull();
+    }
+
+    /// <summary>
+    /// 回归：Word 模式遇到不支持的写法时回退 LaTeX，并留下可见提示，
+    /// 不能静默给用户一串 LaTeX 让他以为功能坏了。
+    /// </summary>
+    [Fact]
+    public async Task 公式结果Word模式不支持时回退并提示()
+    {
+        const string latex = @"\begin{pmatrix}a&b\\c&d\end{pmatrix}";
+
+        using var root = new TempPluginRoot();
+        using var catalog = new ToolCatalog(root.Path, new NullLog(), new AppSettings());
+        var clipboard = new FakeClipboard();
+        var viewModel = Create(catalog, new FakeHistory(), clipboard: clipboard);
+
+        viewModel.OpenTool(CreatePayloadTool(root.Path, new FormulaPayload(latex, 0.9f)));
+        await viewModel.ExecuteAsync();
+
+        viewModel.FormulaCopyFormatIndex = (int)FormulaCopyFormat.Word;
+        viewModel.CopyResult();
+
+        clipboard.Text.ShouldBe(latex);
+        viewModel.ResultNotice.ShouldNotBeNull();
+        viewModel.ResultNotice!.ShouldContain("已改为复制 LaTeX");
+    }
+
+    /// <summary>普通文本结果不显示复制格式，避免多一个用不上的下拉框。</summary>
+    [Fact]
+    public async Task 非公式结果不显示复制格式()
+    {
+        using var root = new TempPluginRoot();
+        using var catalog = new ToolCatalog(root.Path, new NullLog(), new AppSettings());
+        var viewModel = Create(catalog, new FakeHistory());
+
+        viewModel.OpenTool(CreatePayloadTool(root.Path, new TextPayload("纯文本")));
+        await viewModel.ExecuteAsync();
+
+        viewModel.IsFormulaResult.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task 启动时_最近使用从磁盘历史恢复()
     {

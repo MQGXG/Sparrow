@@ -76,23 +76,25 @@
     <!-- 底栏：置信度 + 格式 + 动作 -->
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,14,0,0">
 
-      <TextBlock x:Name="ConfidenceText"
-                 VerticalAlignment="Center"
-                 FontSize="12"
-                 Foreground="{DynamicResource TextSecondaryBrush}" />
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock x:Name="ConfidenceText"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
+        <!-- 回退提示：Word 模式不支持当前公式结构时说明为什么复制到的是 LaTeX -->
+        <TextBlock x:Name="CopyNoticeText"
+                   IsVisible="False"
+                   FontSize="12"
+                   Foreground="{DynamicResource AccentBrush}"
+                   TextWrapping="Wrap" />
+      </StackPanel>
 
       <ComboBox x:Name="FormatBox"
                 Grid.Column="1"
-                Width="118"
-                SelectedIndex="0"
+                Width="132"
                 Margin="0,0,8,0"
                 VerticalAlignment="Center"
                 SelectionChanged="OnFormatChanged"
-                ToolTip.Tip="复制格式">
-        <ComboBoxItem Content="LaTeX" />
-        <ComboBoxItem Content="Markdown" />
-        <ComboBoxItem Content="Word (MathML)" />
-      </ComboBox>
+                ToolTip.Tip="复制格式（Word 用 MathML，不支持的写法会回退 LaTeX）" />
 
       <Button Grid.Column="2"
               x:Name="CopyButton"

@@ -1375,14 +1375,16 @@
                       Classes="panel"
                       Padding="16">
               <Grid RowDefinitions="Auto,Auto,*">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,10">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,10">
                   <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Classes="section" Text="结果" />
                     <TextBlock Text="{Binding ResultNotice}"
                                IsVisible="{Binding HasResultNotice}"
                                FontSize="11"
                                Foreground="{DynamicResource AccentBrush}"
-                               VerticalAlignment="Center" />
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="360" />
                   </StackPanel>
 
                   <!-- 多图时才有：只看当前这张 / 看全部 -->
@@ -1418,7 +1420,17 @@
                             Click="OnSvgSourceClick" />
                   </StackPanel>
 
-                  <TextBlock Grid.Column="3"
+                  <!-- 公式结果：复制格式与截图公式窗口同源 -->
+                  <ComboBox Grid.Column="3"
+                            Width="132"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding IsFormulaResult}"
+                            ItemsSource="{Binding FormulaCopyFormats}"
+                            SelectedIndex="{Binding FormulaCopyFormatIndex, Mode=TwoWay}"
+                            ToolTip.Tip="复制格式：Word 用 MathML，不支持的写法会回退 LaTeX" />
+
+                  <TextBlock Grid.Column="4"
                              Text="{Binding ResultSummary}"
                              IsVisible="{Binding HasResult}"
                              FontSize="11"

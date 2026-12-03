@@ -16,6 +16,20 @@ namespace Sparrow.App.ViewModels;
 
 public partial class WorkspaceViewModel
 {
+    /// <summary>
+    /// 当前结果是不是公式（LaTeX）。为 true 时结果区显示「复制格式」下拉框，
+    /// 复制时按选中的格式转 LaTeX / Markdown / Word(MathML)。
+    /// </summary>
+    [ObservableProperty]
+    private bool _isFormulaResult;
+
+    /// <summary>公式复制格式下标，与 <see cref="FormulaCopyFormatter.Labels"/> 同序。</summary>
+    [ObservableProperty]
+    private int _formulaCopyFormatIndex;
+
+    /// <summary>公式复制格式的选项文案（与截图公式窗口同源）。</summary>
+    public IReadOnlyList<string> FormulaCopyFormats => FormulaCopyFormatter.Labels;
+
     /// <summary>点某一段时把左侧轮播切到它对应的图 —— 眼睛和框都跟着走。</summary>
     public void SelectSectionImage(TextSectionViewModel section)
     {
@@ -67,7 +81,28 @@ public partial class WorkspaceViewModel
         }
 
         if (!string.IsNullOrEmpty(ResultText))
-            _clipboard.SetText(ResultText);
+        {
+            // 公式结果按结果区选中的格式复制；其余文本照旧原样写剪贴板
+            if (!IsFormulaResult)
+            {
+                _clipboard.SetText(ResultText);
+                return;
+            }
+
+            var format = (FormulaCopyFormat)Math.Clamp(
+                FormulaCopyFormatIndex, 0, FormulaCopyFormatter.Labels.Count - 1);
+            var copy = FormulaCopyFormatter.Format(ResultText, format);
+
+            if (!_clipboard.SetText(copy.Text))
+            {
+                _log.Warn("公式结果写入剪贴板失败");
+                return;
+            }
+
+            // Word 模式回退时说明原因，否则用户只会觉得「复制 Word 时灵时不灵」
+            ResultNotice = copy.FellBack ? FormulaCopyFormatter.WordFallbackNotice : null;
+            _log.Info($"已复制公式结果（{FormulaCopyFormatter.ButtonLabel(format)}）");
+        }
     }
 
     public void ClearHistory()
@@ -89,6 +124,7 @@ public partial class WorkspaceViewModel
         ImageResultPng = null;
         ClearStructuredResults();
         ResultNotice = null;
+        IsFormulaResult = false;
         ErrorText = message;
         HasError = true;
         HasResult = false;
@@ -102,6 +138,7 @@ public partial class WorkspaceViewModel
         ImageResultPng = null;
         ClearStructuredResults();
         ResultNotice = null;
+        IsFormulaResult = false;
         ResultText = null;
         ErrorText = null;
         HasResult = false;

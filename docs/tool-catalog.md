@@ -156,7 +156,7 @@ Tool : InputShape × Params → OutputShape
 |---|---|---|:--:|:--:|---|---|
 | `sparrow.ocr.region` | 区域识别 | Nothing | Text | **P0** | ⬜ | 圈选 → 识别 → 可接力 |
 | `sparrow.ocr.image` | 图片文字识别 | Images | Text | **P0** | ✅ PP-OCRv5；单张 / 多张同一工具 | 剪贴板、拖入、选图都走图片集；多张按文件名分节 |
-| `sparrow.ocr.formula` | 公式识别 | Images | Text | P1 | ✅ Pix2Text MFR 1.5（本地 ONNX，按需下载约 120 MB） | 一张图 → LaTeX + 置信度；低于 0.9 提示核对；公式窗口与截图入口待接 |
+| `sparrow.ocr.formula` | 公式识别 | Images | Text | P1 | ✅ Pix2Text MFR 1.5（本地 ONNX，按需下载约 120 MB） | 一张图 → LaTeX + 置信度；低于 0.9 提示核对；可复制为 LaTeX / Markdown / Word(MathML)，截图窗口与工具台结果区用同一套格式规则 |
 | `sparrow.ocr.formulaModel` | 公式识别模型 | Nothing | Text | P1 | ✅ 按需下载约 120 MB | 在工具台运行一次；缺模型时截图会提示先装 |
 | `sparrow.ocr.table` | 表格识别 | Image | Table | P2 | 🚧 由 `sparrow.ocr.image` 的「表格」整理模式先垫上（Tab 分隔文本） | 独立工具 + TablePayload 渲染器等 M2 |
 

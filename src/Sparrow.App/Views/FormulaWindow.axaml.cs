@@ -22,6 +22,10 @@ public partial class FormulaWindow : Window
     {
         InitializeComponent();
         KeyDown += OnWindowKeyDown;
+
+        // 选项文案与转换规则同源：两处各自维护会漂移
+        FormatBox.ItemsSource = FormulaCopyFormatter.Labels;
+        FormatBox.SelectedIndex = 0;
     }
 
     /// <summary>宿主注入的复制入口；窗口不直接碰剪贴板。</summary>
@@ -71,31 +75,13 @@ public partial class FormulaWindow : Window
                 Avalonia.Media.Color.Parse("#E5A44C"));
     }
 
-    /// <summary>当前复制格式；Word 用 MathML，失败时回退 LaTeX。</summary>
-    private string CurrentFormat => FormatBox.SelectedIndex switch
-    {
-        1 => "markdown",
-        2 => "word",
-        _ => "latex"
-    };
-
-    /// <summary>把编辑框里的 LaTeX 按当前格式转换再交给宿主复制。</summary>
-    private string ConvertForOutput(string latex) => CurrentFormat switch
-    {
-        "markdown" => $"$$\n{latex}\n$$",
-        "word" => FormulaMathML.Convert(latex) ?? latex,
-        _ => latex
-    };
+    /// <summary>当前复制格式；下拉框顺序见 <see cref="FormulaCopyFormatter.Labels"/>。</summary>
+    private FormulaCopyFormat CurrentFormat => (FormulaCopyFormat)Math.Max(0, FormatBox.SelectedIndex);
 
     private void OnFormatChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (CopyButton is not null)
-            CopyButton.Content = CurrentFormat switch
-            {
-                "markdown" => "复制 Markdown",
-                "word" => "复制 Word",
-                _ => "复制 LaTeX"
-            };
+            CopyButton.Content = FormulaCopyFormatter.ButtonLabel(CurrentFormat);
     }
 
     private void OnCopyClick(object? sender, RoutedEventArgs e)
@@ -105,7 +91,11 @@ public partial class FormulaWindow : Window
         if (string.IsNullOrWhiteSpace(source))
             return;
 
-        CopyText?.Invoke(ConvertForOutput(source));
+        var result = FormulaCopyFormatter.Format(source, CurrentFormat);
+        CopyText?.Invoke(result.Text);
+
+        // 回退到 LaTeX 时不阻止复制，但要说明「为什么粘到 Word 是文本」
+        ShowCopyNotice(result.FellBack ? FormulaCopyFormatter.WordFallbackNotice : null);
 
         if (_notified)
             return;
@@ -116,6 +106,22 @@ public partial class FormulaWindow : Window
         _ = DispatcherTimer.RunOnce(
             () => CopyButton.Content = original,
             TimeSpan.FromSeconds(1.2));
+    }
+
+    /// <summary>底栏提示：4 秒后自动消失；空值表示只清掉不重开计时。</summary>
+    private void ShowCopyNotice(string? message)
+    {
+        CopyNoticeText.Text = message ?? string.Empty;
+        CopyNoticeText.IsVisible = !string.IsNullOrEmpty(message);
+
+        if (message is null)
+            return;
+
+        _ = DispatcherTimer.RunOnce(() =>
+        {
+            CopyNoticeText.IsVisible = false;
+            CopyNoticeText.Text = string.Empty;
+        }, TimeSpan.FromSeconds(4));
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();

@@ -564,13 +564,23 @@ public sealed class SettingsViewModelTests
     public async Task 没有公式模型工具时给出可操作的提示()
     {
         var (viewModel, _, _) = Create();
+        var folder = NewTempFolder();
 
-        // 先让下载入口可用，才会走到「按能力找工具」这一步
-        viewModel.AllowPluginNetwork = true;
+        try
+        {
+            // 先让下载入口可用，才会走到「按能力找工具」这一步；
+            // 指定空目录，避免读到本机已安装的真实模型
+            viewModel.AllowPluginNetwork = true;
+            viewModel.RefreshFormulaModel(folder);
 
-        await viewModel.DownloadFormulaModelCommand.ExecuteAsync(null);
+            await viewModel.DownloadFormulaModelCommand.ExecuteAsync(null);
 
-        viewModel.FormulaModelStatusText.ShouldContain("0.4");
+            viewModel.FormulaModelStatusText.ShouldContain("0.4");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [AvaloniaFact]
