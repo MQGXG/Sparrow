@@ -64,6 +64,26 @@ index-service/           ← 可选，设置页里手动安装为 Windows 服务
 FFmpeg 不随安装包分发：录制/视频工具首次使用时会下载到
 `%LOCALAPPDATA%\Sparrow\ffmpeg`，卸载不会删除。
 
+### 绿色包（免安装）
+
+`build/publish.ps1` 默认会在发布完成后额外压一个 zip
+（`artifacts/Sparrow-<版本>-win-x64.zip`，`-NoZip` 可关闭）；
+`build/pack.ps1` 走的是 `-NoZip`，只出安装包。两者内容完全相同，
+就是 `artifacts/publish/win-x64/` 原样打包（`includeBaseDirectory=false`，解压即用）。
+
+| 行为 | 绿色版 |
+|---|---|
+| 启动 | 解压后双击 `Sparrow.App.exe`，自包含，不需要装 .NET |
+| 单实例 | 与安装版共用 `Sparrow.SingleInstance` 互斥量，两者只能开一个 |
+| 用户数据 | 与安装版**共用** `%LOCALAPPDATA%\Sparrow`（设置 / 剪贴板 / 模型 / 录制） |
+| 自动更新 | ❌ 提示「当前不是安装版」。`UpdateService.IsInstalledCopy()` 要求注册表的 `InstallPath` 等于程序目录 |
+| 控制面板 | 不出现，也没有卸载项（`UninstallDisplayIcon` 只对安装版有意义） |
+| 卸载 | 删目录；想彻底干净再删 `%LOCALAPPDATA%\Sparrow` |
+| 索引服务 | 设置页仍可安装，但服务指向绿色包所在目录，目录一挪就失效 |
+
+绿色包里的 `Sparrow.App.exe` 自带图标（`ApplicationIcon`），所以不需要额外的
+`sparrow.ico`——那个文件只在安装版里给「应用和功能」用。
+
 ### 图标
 
 | 位置 | 来源 |
