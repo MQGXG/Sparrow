@@ -84,6 +84,15 @@ public sealed class PlatformCapabilityProbeTests
     }
 
     [Fact]
+    public void 网络启用后_满足网络能力()
+    {
+        // 宿主注入 HostHttpAccess 且用户打开了开关时，Requires=Network 的工具才可用
+        var probe = new HostPlatformCapabilityProbe(http: new FakeHttp(available: true));
+
+        probe.DescribeMissing(PlatformCapability.Network).ShouldBeNull();
+    }
+
+    [Fact]
     public void 多个能力缺失时_原因包含每一项()
     {
         var probe = new HostPlatformCapabilityProbe(

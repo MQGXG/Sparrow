@@ -17,6 +17,7 @@ public sealed class PluginLoader : IDisposable
     private readonly IWindowOverlay? _windows;
     private readonly ILocalModels? _localModels;
     private readonly ILocalTranslation? _localTranslation;
+    private readonly IHttpClientAccess? _http;
     private readonly Func<string, IToolSettings>? _settingsFactory;
     private readonly List<LoadedPlugin> _loaded = [];
     private bool _disposed;
@@ -28,7 +29,8 @@ public sealed class PluginLoader : IDisposable
         IWindowOverlay? windows = null,
         ILocalModels? localModels = null,
         ILocalTranslation? localTranslation = null,
-        Func<string, IToolSettings>? settingsFactory = null)
+        Func<string, IToolSettings>? settingsFactory = null,
+        IHttpClientAccess? http = null)
     {
         _log = log;
         _ai = ai;
@@ -37,6 +39,7 @@ public sealed class PluginLoader : IDisposable
         _localModels = localModels;
         _localTranslation = localTranslation;
         _settingsFactory = settingsFactory;
+        _http = http;
     }
 
     /// <summary>当前已加载的插件。注册表重建与卸载都基于它。</summary>
@@ -114,7 +117,8 @@ public sealed class PluginLoader : IDisposable
                     _windows,
                     _localModels,
                     _localTranslation,
-                    _settingsFactory?.Invoke(manifest.Id)),
+                    _settingsFactory?.Invoke(manifest.Id),
+                    _http),
                 Context = context
             };
 

@@ -10,7 +10,8 @@ namespace Sparrow.App.Plugins;
 /// 宿主注入给插件的真实能力。
 ///
 /// 每个插件一个实例，<see cref="PluginDirectory"/> 指向它自己的目录。
-/// 网络默认关闭（本地优先），需要联网的插件必须先看 <c>Http.IsAvailable</c>。
+/// 网络默认关闭（本地优先），需要联网的插件必须先看 <c>Http.IsAvailable</c>；
+/// 用户在设置里打开「允许插件联网」后，这里拿到的是 <see cref="HostHttpAccess"/>。
 /// </summary>
 public sealed class ToolHost : IToolHost, IDisposable
 {
@@ -26,12 +27,14 @@ public sealed class ToolHost : IToolHost, IDisposable
         IWindowOverlay? windows = null,
         ILocalModels? localModels = null,
         ILocalTranslation? localTranslation = null,
-        IToolSettings? settings = null)
+        IToolSettings? settings = null,
+        IHttpClientAccess? http = null)
     {
         PluginDirectory = pluginDirectory;
         Logger = new PluginLogger(pluginId, log);
         Settings = settings ?? new InMemoryToolSettings();
-        Http = DisabledHttpAccess.Instance;
+        // 修改：网络能力由宿主注入（原来写死 DisabledHttpAccess，插件永远下载不了模型）
+        Http = http ?? DisabledHttpAccess.Instance;
         Ai = ai ?? NullAiClient.Instance;
         LocalModels = localModels ?? NullLocalModels.Instance;
         LocalTranslation = localTranslation ?? NullLocalTranslation.Instance;

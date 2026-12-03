@@ -110,6 +110,9 @@ plugins/
 | `author` / `description` | ⬜ | 展示用 |
 
 > **实现状态**：宿主用 `HostPlatformCapabilityProbe` 在注册表构建时评估 `Requires`；不满足的工具在面板 / 工作区灰显并禁止执行，但仍加载元数据。
+> `Network` 由宿主注入的 `HostHttpAccess` 决定：用户在 **设置 › 模型 › 允许插件联网** 打开后
+> `IToolHost.Http.IsAvailable` 才为 true，工具可用性每次访问时现算，不需要重载插件。
+> 未打开时插件应返回 Unsupported（如 OCR 的公式模型下载），而不是静默失败。
 
 ### 4.2 一个插件几个工具
 
@@ -177,7 +180,7 @@ public interface IToolHost
     ILogger Logger { get; }
     void OnDispose(Action callback);          // 卸载时回收副作用（后注册先执行）
     IToolSettings Settings { get; }           // 按 pluginId 隔离的键值存储
-    IHttpClientAccess Http { get; }           // 受策略控制，可被禁用
+    IHttpClientAccess Http { get; }           // 宿主代理：设置里打开「允许插件联网」才可用；只放行 HTTPS
     IAiClient Ai { get; }                     // 模型能力；未配置时 IsAvailable=false
     ILocalModels LocalModels { get; }          // 本地模型：宿主管下载/缓存，插件只拿路径
     ILocalTranslation LocalTranslation { get; } // 本地翻译引擎：多个插件共用，插件只描述翻什么

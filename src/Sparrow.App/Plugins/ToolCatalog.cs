@@ -25,6 +25,7 @@ public sealed class ToolCatalog : IDisposable
     private readonly IWindowOverlay? _windows;
     private readonly ILocalModels? _localModels;
     private readonly ILocalTranslation? _localTranslation;
+    private readonly IHttpClientAccess? _http;
     private readonly SettingsStore? _settingsStore;
     private readonly IPlatformCapabilityProbe _capabilityProbe;
 
@@ -43,7 +44,8 @@ public sealed class ToolCatalog : IDisposable
         ILocalModels? localModels = null,
         ILocalTranslation? localTranslation = null,
         SettingsStore? settingsStore = null,
-        IPlatformCapabilityProbe? capabilityProbe = null)
+        IPlatformCapabilityProbe? capabilityProbe = null,
+        IHttpClientAccess? http = null)
     {
         _pluginsRoot = pluginsRoot;
         _log = log;
@@ -54,7 +56,9 @@ public sealed class ToolCatalog : IDisposable
         _localModels = localModels;
         _localTranslation = localTranslation;
         _settingsStore = settingsStore;
-        _capabilityProbe = capabilityProbe ?? new HostPlatformCapabilityProbe(ai);
+        _http = http;
+        // 修改：把网络能力一起交给探测器，否则 Requires=Network 的工具永远被标记不可用
+        _capabilityProbe = capabilityProbe ?? new HostPlatformCapabilityProbe(ai, http);
     }
 
     /// <summary>是否已经完成扫描 + 加载。用于验证懒加载是结构性成立的。</summary>
@@ -142,7 +146,8 @@ public sealed class ToolCatalog : IDisposable
                 _windows,
                 _localModels,
                 _localTranslation,
-                settingsFactory);
+                settingsFactory,
+                _http);
 
             foreach (var candidate in _candidates)
             {

@@ -57,6 +57,7 @@ public partial class App : Application
     private LocalModelManager? _localModels;
     private LocalTranslationService? _localTranslation;
     private AiClient? _ai;
+    private HostHttpAccess? _httpAccess;
 
     /// <summary>本次运行是否已同意「发送到模型服务」。</summary>
     private bool _aiConsentGranted;
@@ -205,6 +206,11 @@ public partial class App : Application
 
         _localModels = new LocalModelManager(log) { MirrorUrl = settings.LocalModelMirror };
         _localTranslation = new LocalTranslationService(_localModels, log);
+
+        // 插件联网：默认关闭，设置项打开后才真正可用。
+        // 变更即时生效：IsAvailable 每次读最新设置，工具可用性也由探测器现算。
+        _httpAccess = new HostHttpAccess(() => _settingsViewModel?.AllowPluginNetwork ?? false);
+
         _catalog = new ToolCatalog(
             pluginsRoot,
             log,
@@ -214,7 +220,8 @@ public partial class App : Application
             _windowOverlay,
             _localModels,
             _localTranslation,
-            settingsStore);
+            settingsStore,
+            http: _httpAccess);
 
         // 插件清单可以声明 trayDefault：把「没有页面、只有一次动作」的工具默认固定进托盘。
         // 宿主不硬编码任何工具 ID，默认内容完全由清单驱动。
@@ -582,6 +589,7 @@ public partial class App : Application
             _quickSearch?.Close();
             _fileIndex?.Dispose();
             _catalog?.Dispose();
+            _httpAccess?.Dispose();
             clipboardMonitor.Dispose();
         };
 

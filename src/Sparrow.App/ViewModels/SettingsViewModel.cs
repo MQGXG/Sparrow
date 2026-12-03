@@ -90,6 +90,7 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
         _captureUiInScroll = settings.CaptureUiInScroll;
         _doubleCtrlSearchEnabled = settings.DoubleCtrlSearchEnabled;
         _trimMemoryWhenIdle = settings.TrimMemoryWhenIdle;
+        _allowPluginNetwork = settings.AllowPluginNetwork;
 
         // 文件索引盘：空表示自动选择所有固定盘
         foreach (var drive in MftFileIndex.DiscoverDrives())
@@ -457,7 +458,8 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     /// <summary>按钮文字：未装时「下载」，装好后变「已安装」。</summary>
     public string FormulaModelActionText => FormulaModelInstalled ? "已安装" : "下载";
 
-    public bool CanDownloadFormulaModel => !FormulaModelInstalled && !FormulaModelBusy;
+    public bool CanDownloadFormulaModel =>
+        !FormulaModelInstalled && !FormulaModelBusy && AllowPluginNetwork;
 
     /// <summary>
     /// 下载公式识别模型。走声明了 <c>ToolCapabilities.FormulaModelDownload</c> 的工具
@@ -529,7 +531,9 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
 
         FormulaModelStatusText = FormulaModelInstalled
             ? "已安装（约 120 MB）：在截图里按 Shift+F 或「更多识别 → 公式」"
-            : "未安装：约 120 MB，下载后可离线识别截图里的公式";
+            : AllowPluginNetwork
+                ? "未安装：约 120 MB，下载后可离线识别截图里的公式"
+                : "未安装：约 120 MB。需要先打开下方「允许插件联网」，下载走宿主代理。";
     }
 
     /// <summary>设置页「模型」分段的离线模型列表。</summary>
@@ -673,6 +677,14 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     [ObservableProperty]
     private bool _trimMemoryWhenIdle = true;
 
+    /// <summary>
+    /// 允许插件通过宿主代理联网。默认关；打开后需要联网的工具才会变成可用
+    /// （目前是 OCR 的公式模型下载）。
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadFormulaModel))]
+    private bool _allowPluginNetwork;
+
     partial void OnDoubleCtrlSearchEnabledChanged(bool value)
     {
         _settings = _settings with { DoubleCtrlSearchEnabled = value };
@@ -684,6 +696,16 @@ public partial class SettingsViewModel : ObservableObject, IClipboardExclusionSt
     {
         _settings = _settings with { TrimMemoryWhenIdle = value };
         _store.Save(_settings);
+    }
+
+    partial void OnAllowPluginNetworkChanged(bool value)
+    {
+        _settings = _settings with { AllowPluginNetwork = value };
+        _store.Save(_settings);
+
+        // 下载按钮与状态文案都跟这个开关走；正在下载时不要被覆盖
+        if (!FormulaModelBusy)
+            RefreshFormulaModel();
     }
 
     /// <summary>设置页的索引盘选项。</summary>

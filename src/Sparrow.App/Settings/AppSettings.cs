@@ -232,4 +232,13 @@ public sealed record AppSettings
     /// 判断条件见 <c>IdleTrimPolicy</c>：系统内存紧张、刚裁过都不裁。
     /// </summary>
     public bool TrimMemoryWhenIdle { get; init; } = true;
+
+    /// <summary>
+    /// 允许插件通过宿主代理访问网络（默认关闭）。
+    ///
+    /// 关着的时候 <c>IToolHost.Http.IsAvailable</c> 为 false，需要联网的工具
+    /// （比如 OCR 的公式模型下载）会被标记为不可用并给出原因，而不是静默失败。
+    /// 打开后只放行 HTTPS，连接池与超时仍由宿主统一管理。
+    /// </summary>
+    public bool AllowPluginNetwork { get; init; }
 }

@@ -502,11 +502,33 @@ public sealed class SettingsViewModelTests
 
         try
         {
+            // 下载需要宿主联网能力：默认关闭时按钮不可点
+            viewModel.AllowPluginNetwork = true;
             viewModel.RefreshFormulaModel(folder);
 
             viewModel.FormulaModelInstalled.ShouldBeFalse();
             viewModel.FormulaModelActionText.ShouldBe("下载");
             viewModel.CanDownloadFormulaModel.ShouldBeTrue();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
+    public void 未开启插件联网时不能下载公式模型()
+    {
+        var (viewModel, _, _) = Create();
+        var folder = NewTempFolder();
+
+        try
+        {
+            viewModel.AllowPluginNetwork = false;
+            viewModel.RefreshFormulaModel(folder);
+
+            viewModel.CanDownloadFormulaModel.ShouldBeFalse();
+            viewModel.FormulaModelStatusText.ShouldContain("允许插件联网");
         }
         finally
         {
@@ -542,6 +564,9 @@ public sealed class SettingsViewModelTests
     public async Task 没有公式模型工具时给出可操作的提示()
     {
         var (viewModel, _, _) = Create();
+
+        // 先让下载入口可用，才会走到「按能力找工具」这一步
+        viewModel.AllowPluginNetwork = true;
 
         await viewModel.DownloadFormulaModelCommand.ExecuteAsync(null);
 
