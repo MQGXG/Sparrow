@@ -12,6 +12,7 @@
 | 理解插件为什么隔离、ALC 怎么回收 | [plugin-model.md](plugin-model.md)、[plugin-isolation.md](plugin-isolation.md) |
 | 改安装包、更新器、发版 | [packaging.md](packaging.md) |
 | 发版前逐条打勾 | [release-checklist.md](release-checklist.md) |
+| 写发行说明 | [release-notes/](release-notes/)，最新一份是 [1.0.2](release-notes/1.0.2.md) |
 | 改界面前 | [ui-spec.md](ui-spec.md) |
 | 改性能敏感路径、判断优化收益 | [performance.md](performance.md) |
 | 避开已知的坑 | [pitfalls.md](pitfalls.md)（6 个专题） |
