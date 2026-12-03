@@ -29,7 +29,8 @@ public partial class App
             foreach (var window in visible)
             {
                 window.ResetForReopen();
-                window.Hide();
+                // 修改：工具栏是独立窗口，Hide 不会联动，必须一起收
+                window.HidePresenter();
             }
             return;
         }
@@ -45,8 +46,10 @@ public partial class App
             {
                 for (var index = 0; index < screens.Count; index++)
                 {
+                    // 修改：只调 ShowOn。ShowOn 内部已经 Show()+Activate() 并带出工具栏；
+                    // 原来这里再补一次 Show()，会把全屏墨迹窗口提到置顶带最上层，
+                    // 把工具栏整条压在下面（关闭再打开后工具条点不动）。
                     _presenters[index].ShowOn(screens[index]);
-                    _presenters[index].Show();
                 }
                 return;
             }

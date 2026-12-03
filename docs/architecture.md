@@ -124,6 +124,12 @@ App 级，否则图标 `Path` 没有 `Stroke`——有几何但画不出来；�
 窗口的 `Width`/`Height` 是 `NaN`，输入区域换算必须用客户区实际尺寸，否则
 `SetWindowRgn` 会得到空区域，整个窗口鼠标穿透（看得见、点不到）。
 
+③ 演示白板的工具栏必须 `Show(owner)` 挂在主窗口名下。两个窗口都是 `Topmost`，
+谁最后 `Show`/激活谁在上面；复用路径里多调一次 `window.Show()` 就会把全屏墨迹
+窗口提到工具栏之上，整条按钮都点不到（关闭再打开必现，冷启动第一次正常）。
+同理，主窗口 `Hide()` 不会连带隐藏独立窗口：关演示要显式收工具栏，且工具栏
+只建一次，否则每开关一次就泄漏一条。
+
 **标注共享渲染层**（`Views/Rendering/`）：模型（`IAnnotation` record 族）、几何
 （`AnnotationGeometry`）、位图合成（`AnnotationRenderer`，导出用）、**实时自绘**
 （`AnnotationPainter`：IAnnotation → DrawingContext）与命中（`AnnotationHitTest`）

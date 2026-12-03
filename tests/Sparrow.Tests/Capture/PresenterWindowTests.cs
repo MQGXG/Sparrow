@@ -87,6 +87,73 @@ public sealed class PresenterWindowTests
         toolbar.Close();
     }
 
+    /// <summary>
+    /// 回归：关闭演示必须把工具栏一起收掉。工具栏是独立窗口，
+    /// 主窗口 Hide() 不会联动——曾经关掉演示后工具栏一直留在屏幕上。
+    /// </summary>
+    [AvaloniaFact]
+    public void 收起演示时工具栏一起隐藏()
+    {
+        var window = new PresenterWindow();
+        window.Show();
+        window.EnsureToolbar().Show();
+        Dispatcher.UIThread.RunJobs();
+
+        window.ToolbarVisible.ShouldBeTrue();
+
+        window.HidePresenter();
+        Dispatcher.UIThread.RunJobs();
+
+        window.ToolbarVisible.ShouldBeFalse();
+        window.IsVisible.ShouldBeFalse();
+
+        window.Close();
+    }
+
+    /// <summary>
+    /// 回归：工具栏必须以主窗口为所有者。两个窗口都是 Topmost 时，谁最后 Show 谁在上；
+    /// 工具栏被压在全屏墨迹窗口下面时，整条按钮都点不到（关闭再打开必现）。
+    /// </summary>
+    [AvaloniaFact]
+    public void 工具栏是主窗口的所有者窗口()
+    {
+        var window = new PresenterWindow();
+
+        try
+        {
+            window.ShowOn();
+            Dispatcher.UIThread.RunJobs();
+
+            window.ToolbarVisible.ShouldBeTrue();
+            window.ToolbarOwner.ShouldBeSameAs(window);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// 回归：隐藏复用时反复 ShowOn 只能有一个工具栏。
+    /// 原来每次 ShowOn 都 new 一个，旧的既不 Close 也不 Hide，窗口越开越多。
+    /// </summary>
+    [AvaloniaFact]
+    public void 反复打开复用同一个工具栏()
+    {
+        var window = new PresenterWindow();
+        window.Show();
+
+        var first = window.EnsureToolbar();
+        first.Show();
+
+        var second = window.EnsureToolbar();
+
+        second.ShouldBeSameAs(first);
+        window.ToolbarVisible.ShouldBeTrue();
+
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void 按W切白板_按K切黑板_再按回透明()
     {

@@ -92,44 +92,79 @@ public partial class PresenterWindow : Window
     /// <summary>铺满指定屏幕（含任务栏）；不传就用主屏。坐标按该屏的物理像素换算。</summary>
     public void ShowOn(Screen? screen = null)
     {
-        screen ??= Screens.Primary;
-
-        if (screen is null)
+        if (screen is not null)
         {
-            Show();
-            Activate();
-            return;
+            var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
+
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Position = new PixelPoint(screen.Bounds.X, screen.Bounds.Y);
+            Width = screen.Bounds.Width / scaling;
+            Height = screen.Bounds.Height / scaling;
         }
-
-        var scaling = screen.Scaling > 0 ? screen.Scaling : 1;
-
-        WindowStartupLocation = WindowStartupLocation.Manual;
-        Position = new PixelPoint(screen.Bounds.X, screen.Bounds.Y);
-        Width = screen.Bounds.Width / scaling;
-        Height = screen.Bounds.Height / scaling;
 
         Show();
         Activate();
 
-        _toolbar = new PresenterToolbarWindow();
-        _toolbar.ClearRequested += (_, _) => ClearInk();
-        _toolbar.UndoRequested += (_, _) => Undo();
-        _toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
-        _toolbar.BoardRequested += (_, _) => CycleBoard();
-        _toolbar.LaserToggled += (_, _) => ToggleLaser();
-        _toolbar.ToolSelected += (_, tool) => SetTool(tool);
-        _toolbar.CloseRequested += (_, _) => Close();
-        _toolbar.InkColorSelected += (_, color) => SetInkStyle(color, _inkWidth);
-        _toolbar.InkWidthSelected += (_, width) => SetInkStyle(_inkColor, width);
-        _toolbar.Show();
-        _toolbar.SetTool(_tool);
-        _toolbar.SetInkColor(_inkColor);
-        _toolbar.SetInkWidth(_inkWidth);
+        // 修改：工具栏只建一次。原来每次 ShowOn 都 new 一个，隐藏复用路径会原地
+        // 叠一条新的、旧的永远不 Close（窗口泄漏），而且工具栏是独立窗口，
+        // 主窗口 Hide 不会带着它一起消失。
+        var toolbar = EnsureToolbar();
+
+        // 以 owned 窗口显示：所有者（铺满屏幕的墨迹窗口）永远在它下面，
+        // 之后任何激活/重绘都不会把工具栏压下去——被压住时整条都点不到。
+        toolbar.Show(this);
+        toolbar.SetTool(_tool);
+        toolbar.SetInkColor(_inkColor);
+        toolbar.SetInkWidth(_inkWidth);
         PositionToolbar();
 
         // SizeToContent 首次量测完成后再校一次居中
-        _toolbar.LayoutUpdated += OnToolbarLayoutMeasured;
+        _toolbar?.LayoutUpdated -= OnToolbarLayoutMeasured;
+        if (_toolbar is not null)
+            _toolbar.LayoutUpdated += OnToolbarLayoutMeasured;
         PositionToolbar();
+    }
+
+    /// <summary>创建并接线工具栏（只建一次）；测试也可直接调用。</summary>
+    internal PresenterToolbarWindow EnsureToolbar()
+    {
+        if (_toolbar is not null)
+            return _toolbar;
+
+        var toolbar = new PresenterToolbarWindow();
+        toolbar.ClearRequested += (_, _) => ClearInk();
+        toolbar.UndoRequested += (_, _) => Undo();
+        toolbar.ThroughToggled += (_, _) => SetClickThrough(!_clickThrough);
+        toolbar.BoardRequested += (_, _) => CycleBoard();
+        toolbar.LaserToggled += (_, _) => ToggleLaser();
+        toolbar.ToolSelected += (_, tool) => SetTool(tool);
+        toolbar.CloseRequested += (_, _) => Close();
+        toolbar.InkColorSelected += (_, color) => SetInkStyle(color, _inkWidth);
+        toolbar.InkWidthSelected += (_, width) => SetInkStyle(_inkColor, width);
+        toolbar.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_toolbar, toolbar))
+                _toolbar = null;
+        };
+
+        _toolbar = toolbar;
+        return toolbar;
+    }
+
+    /// <summary>工具栏当前是否可见（测试用）。</summary>
+    internal bool ToolbarVisible => _toolbar?.IsVisible == true;
+
+    /// <summary>工具栏的所有者（测试用）：必须是主窗口，否则会被墨迹窗口压住。</summary>
+    internal WindowBase? ToolbarOwner => _toolbar?.Owner;
+
+    /// <summary>
+    /// 收起整个演示：工具栏是独立窗口，必须显式 Hide，
+    /// 否则主窗口隐藏后它会留在屏幕上，下一次打开又会再建一条。
+    /// </summary>
+    internal void HidePresenter()
+    {
+        _toolbar?.Hide();
+        Hide();
     }
 
     /// <summary>当前墨迹条数，供测试判断撤销/清空是否生效。</summary>
