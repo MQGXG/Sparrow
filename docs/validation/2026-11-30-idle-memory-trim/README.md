@@ -1,5 +1,8 @@
 # 空闲内存裁剪
 
+> 已被 [`2026-12-03-idle-trim-memory-pressure`](../2026-12-03-idle-trim-memory-pressure/README.md)
+> 取代：本轮的「系统内存 < 70% 才裁」条件已移除，其余数据与结论仍然有效。
+
 2026-11-30（测量），Windows 11 专业工作站版 10.0.28000，
 Release 构建（.NET 10.0.402 / Avalonia 12.1.6），测量时系统内存占用 45%。
 

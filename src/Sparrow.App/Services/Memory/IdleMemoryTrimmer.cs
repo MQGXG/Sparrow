@@ -149,9 +149,10 @@ internal sealed class IdleMemoryTrimmer : IDisposable
             return false;
 
         var workingSet = _workingSetBytes();
-        var load = _memoryLoadPercent();
 
-        if (!IdleTrimPolicy.ShouldTrim(enabled: true, anyWindowVisible: false, load, workingSet))
+        // 修改：系统内存负载不再参与判断（原「≥70% 不裁」让内存紧张的机器永远不裁），
+        // 负载只留在日志里当证据。
+        if (!IdleTrimPolicy.ShouldTrim(enabled: true, anyWindowVisible: false, workingSet))
             return false;
 
         _trim();
@@ -159,7 +160,7 @@ internal sealed class IdleMemoryTrimmer : IDisposable
 
         _log.Info(
             $"空闲裁剪：WorkingSet {MemoryProbe.ToMegabytes(workingSet):F0}MB → " +
-            $"{MemoryProbe.ToMegabytes(_workingSetBytes()):F0}MB，系统内存 {load}%");
+            $"{MemoryProbe.ToMegabytes(_workingSetBytes()):F0}MB，系统内存 {_memoryLoadPercent()}%");
 
         return true;
     }

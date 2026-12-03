@@ -65,6 +65,9 @@ docs/validation/<YYYY-MM-DD>-<任务名>/
   静态审查 + 修复记录，含每条问题的量化代价、复测脚本、仍待真机复测的项。
 - [2026-11-30-idle-memory-trim](2026-11-30-idle-memory-trim/README.md)：
   托盘空闲工作集 134 MB → 16 MB 的实测表、日志证据与未验证项。
+  （已被 2026-12-03 一轮取代其裁剪条件。）
+- [2026-12-03-idle-trim-memory-pressure](2026-12-03-idle-trim-memory-pressure/README.md)：
+  移除「系统内存 ≥70% 不裁」的条件，473 MB 静置 → 19–21 MB，含 87% 负载下的日志证据。
 - [2026-12-03-background-cost](2026-12-03-background-cost/README.md)：
   空闲裁剪间隔、OCR 保活、录制节拍的改动与 3 秒录制自检结果，明确标注没有前后对比基线。
 - [2026-12-01-formula-recognition](2026-12-01-formula-recognition/README.md)：

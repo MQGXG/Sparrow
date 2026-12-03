@@ -12,16 +12,34 @@ public sealed class IdleMemoryTrimmerTests
     private const long SmallWorkingSet = 10L * 1024 * 1024;
 
     [Theory]
-    [InlineData(false, false, 40, BigWorkingSet, false)] // 开关关掉
-    [InlineData(true, true, 40, BigWorkingSet, false)]   // 有窗口可见
-    [InlineData(true, false, 85, BigWorkingSet, false)]  // 系统内存紧张
-    [InlineData(true, false, 70, BigWorkingSet, false)]  // 正好到阈值也不裁
-    [InlineData(true, false, 40, SmallWorkingSet, false)] // 工作集本来不大
-    [InlineData(true, false, 40, BigWorkingSet, true)]    // 都满足
-    [InlineData(true, false, -1, BigWorkingSet, true)]    // 读不到占用率按不紧张处理
-    public void 判断条件(bool enabled, bool visible, int load, long workingSet, bool expected)
+    [InlineData(false, false, BigWorkingSet, false)]        // 开关关掉
+    [InlineData(true, true, BigWorkingSet, false)]          // 有窗口可见
+    [InlineData(true, false, SmallWorkingSet, false)]       // 工作集本来不大
+    [InlineData(true, false, IdleTrimPolicy.TrimAboveBytes, false)] // 正好到阈值不裁
+    [InlineData(true, false, BigWorkingSet, true)]          // 都满足
+    public void 判断条件(bool enabled, bool visible, long workingSet, bool expected)
     {
-        IdleTrimPolicy.ShouldTrim(enabled, visible, load, workingSet).ShouldBe(expected);
+        IdleTrimPolicy.ShouldTrim(enabled, visible, workingSet).ShouldBe(expected);
+    }
+
+    /// <summary>
+    /// 回归：系统内存负载高（这台机器实测 79–85%）时也必须裁。
+    /// 早期版本在负载 ≥70% 时直接返回 false，导致托盘常驻 400 MB 以上且永不回落。
+    /// </summary>
+    [Theory]
+    [InlineData(45)]
+    [InlineData(70)]
+    [InlineData(85)]
+    [InlineData(-1)] // 读不到占用率
+    public void 内存负载不影响裁剪(int memoryLoad)
+    {
+        var bench = new Bench { MemoryLoad = memoryLoad };
+
+        bench.Trimmer.Step().ShouldBeFalse(); // 开始计时
+        bench.Now = bench.Now.AddSeconds(21);
+
+        bench.Trimmer.Step().ShouldBeTrue();
+        bench.Trims.ShouldBe(1);
     }
 
     [Fact]
