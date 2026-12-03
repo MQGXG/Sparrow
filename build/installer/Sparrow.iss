@@ -99,7 +99,9 @@ OutputDir={#SourcePath}..\..\artifacts\installer
 OutputBaseFilename=Sparrow-Setup-{#Version}{#OutputSuffix}
 #endif
 SetupIconFile={#SourcePath}..\..\src\Sparrow.App\Assets\sparrow.ico
-UninstallDisplayIcon={app}\Sparrow.App.exe
+; 单独放一份图标：UninstallDisplayIcon 指向它而不是 Sparrow.App.exe，
+; 主程序被手动删除或杀软隔离时，控制面板里的条目不会退回系统通用图标。
+UninstallDisplayIcon={app}\sparrow.ico
 UninstallDisplayName={#SparrowAppName}
 #if WizardMotion == "D"
 ; ---------- 动效 D：全窗背景 ----------
@@ -155,6 +157,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 控制面板/卸载项图标：和主程序分开存放，主程序被删也不影响「应用和功能」里的显示
+Source: "{#SourcePath}..\..\src\Sparrow.App\Assets\sparrow.ico"; DestDir: "{app}"; DestName: "sparrow.ico"; Flags: ignoreversion
 #ifndef TestInstall
 #if WizardAnimated == "1"
 #if WizardMotion == "D"

@@ -209,6 +209,18 @@ try {
     Assert-True (Test-Path (Join-Path $appDir 'unins000.exe')) '卸载器已生成'
     Assert-True ((Get-Content (Join-Path $appDir 'Sparrow.App.exe') -Raw).Trim() -eq 'payload-v1') '落地的是 v1 内容'
 
+    # 控制面板图标：独立文件 + 卸载注册项指向它（不指向主程序）
+    $iconFile = Join-Path $appDir 'sparrow.ico'
+    Assert-True (Test-Path $iconFile) '图标文件 sparrow.ico 已落地'
+
+    $uninstallEntry = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
+        ForEach-Object { Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue } |
+        Where-Object { $_.DisplayName -eq 'Sparrow Test' } |
+        Select-Object -First 1
+
+    Assert-True ($null -ne $uninstallEntry) '找到了测试安装的卸载注册项'
+    Assert-True ($uninstallEntry.DisplayIcon -eq $iconFile) "DisplayIcon 指向 sparrow.ico（实际：$($uninstallEntry.DisplayIcon)）"
+
     Write-Step '放一个用户插件，再覆盖升级到 9.9.2'
     $userPlugin = Join-Path $appDir 'plugins\my-plugin'
     New-Item -ItemType Directory -Force $userPlugin | Out-Null

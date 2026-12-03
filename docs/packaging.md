@@ -64,6 +64,21 @@ index-service/           ← 可选，设置页里手动安装为 Windows 服务
 FFmpeg 不随安装包分发：录制/视频工具首次使用时会下载到
 `%LOCALAPPDATA%\Sparrow\ffmpeg`，卸载不会删除。
 
+### 图标
+
+| 位置 | 来源 |
+|---|---|
+| 安装包 / 卸载器 exe | `src/Sparrow.App/Assets/sparrow.ico`（`SetupIconFile`） |
+| 开始菜单、桌面快捷方式 | `{app}\Sparrow.App.exe` 的内嵌图标（`ApplicationIcon`） |
+| **设置 → 应用 → 已安装的应用** | `{app}\sparrow.ico`（`UninstallDisplayIcon`） |
+
+控制面板那一项单独指向 `{app}\sparrow.ico` 而不是主程序：主程序被手动删除或被
+杀软隔离时，条目不会退回系统通用图标。`sparrow.ico` 含 16–256 共 9 档 32bpp 帧，
+控制面板用的 32/48 是原生帧，不会拉伸糊掉。
+
+`tools/verify-installer.ps1` 会断言图标文件落地、且卸载注册项的 `DisplayIcon`
+指向它。
+
 ### 安装向导外观
 
 #### 两套动效（`-Motion`）
